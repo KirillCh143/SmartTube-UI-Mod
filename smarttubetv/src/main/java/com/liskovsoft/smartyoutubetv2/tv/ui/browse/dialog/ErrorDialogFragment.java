@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog;
 
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.View;
@@ -51,6 +52,11 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
     @Override
     public void onStart() {
         super.onStart();
+
+        // Same background as the pages with content (not the translucent black)
+        if (getContext() != null) {
+            setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(getContext(), Helpers.getThemeAttr(getContext(), R.attr.shelfBackground))));
+        }
 
         setDialogContent();
     }

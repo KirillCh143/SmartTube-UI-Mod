@@ -88,6 +88,10 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
         cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
+        if (VERSION.SDK_INT >= 23) {
+            // No press highlight (gray plate under the thumbnail when OK is pressed)
+            cardView.setForeground(null);
+        }
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
@@ -229,7 +233,8 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {
-        return MainUIData.instance(context).isCardTextAutoScrollEnabled();
+        // The "TV home" look: long titles of the focused card are not scrolled (they are ellipsized)
+        return false;
     }
 
     protected int getCardPreviewType(Context context) {
