@@ -2,11 +2,14 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,9 +22,11 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
@@ -61,6 +66,14 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private DateTimeView mGlobalClock;
     private DateTimeView mGlobalDate;
     private SearchOrbView mSearchOrbView;
+    private View mSearchPill;
+    private TextView mAccountName;
+    private Colors mAccountNormalColors;
+    // Where the focus was before it came to the header (the sidebar or the content)
+    private boolean mFocusWasInSidebar;
+    private View mAccountGroup;
+    private boolean mIsSidebarExpanded = true;
+    private String mAccountNameText;
     private boolean mInitDone;
     private int mFlags = FULL_VIEW_VISIBLE;
     private int mIconWidth;
@@ -123,8 +136,31 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
+        // MOD: the profile is focused only when coming from the sidebar (upward).
+        // When coming from the content (video cards) the search bar is focused.
+        boolean fromSidebar = mFocusWasInSidebar;
+
+        if (fromSidebar) {
+            if (mAccountView != null && mAccountView.getVisibility() == View.VISIBLE && mAccountView.requestFocus()) {
+                return true;
+            }
+        } else if (mSearchPill != null && mSearchPill.getVisibility() == View.VISIBLE && mSearchPill.requestFocus()) {
+            return true;
+        }
+
         // Gives focus to the SearchOrb first....if not...default to normal descendant focus search
         return getSearchAffordanceView().requestFocus() || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
+    }
+
+    private static boolean isInsideSidebar(View view) {
+        while (view != null) {
+            if (view.getId() == androidx.leanback.R.id.browse_headers) {
+                return true;
+            }
+            view = view.getParent() instanceof View ? (View) view.getParent() : null;
+        }
+
+        return false;
     }
 
     @Override
@@ -172,6 +208,15 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsGlobalClockEnabled) {
             mGlobalDate.setVisibility(mBrandingVisibility);
         }
+
+        updateSearchPillVisibility();
+    }
+
+    private void updateSearchPillVisibility() {
+        if (mSearchPill != null) {
+            // NOTE: mIsSearchOrbEnabled actually means "search button is hidden by user"
+            mSearchPill.setVisibility(mIsSearchOrbEnabled ? View.GONE : mSearchVisibility);
+        }
     }
 
     private void init() {
@@ -180,6 +225,9 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         }
 
         MediaServiceManager.instance().addAccountListener(this);
+
+        // Fixed header: rows that scroll under it must be hidden
+        setBackgroundColor(ContextCompat.getColor(getContext(), Helpers.getThemeAttr(getContext(), R.attr.shelfBackground)));
 
         setupButtons();
 
@@ -194,13 +242,24 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mSearchOrbView = findViewById(R.id.title_orb);
 
+        mAccountName = findViewById(R.id.account_name);
+        mAccountGroup = findViewById(R.id.account_group);
+        applySidebarState();
+
+        mSearchPill = findViewById(R.id.title_search_pill);
+        mSearchPill.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+
         mAccountView = findViewById(R.id.account_orb);
+        // The avatar is smaller than the other orbs
+        setOrbSize(mAccountView, getResources().getDimensionPixelSize(R.dimen.title_account_orb_size));
+        setupAccountFocus(mAccountView);
+        setupOrbFocus(mSearchOrbView);
         mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
         mAccountView.setOnOrbLongClickedListener(v -> {
             AccountSettingsPresenter.instance(getContext()).show();
             return true;
         });
-        TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.settings_accounts));
+        // No tooltip for the profile: the account name is already shown next to the avatar
 
         mLanguageView = findViewById(R.id.language_orb);
         mLanguageView.setOnOrbClickedListener(v -> LanguageSettingsPresenter.instance(getContext()).show());
@@ -229,14 +288,18 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mIsSearchOrbEnabled = !mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
         mIsAccountViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS);
         mIsLanguageViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
-        mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
+        // The header has no time and date (the views stay hidden whatever the "global clock" option says)
+        mIsGlobalClockEnabled = false;
 
         mSearchOrbView.setVisibility(mIsSearchOrbEnabled ? View.VISIBLE : View.GONE);
+        updateSearchPillVisibility();
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
         mGlobalDate.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
 
+        // Show the right icon size and text at once (otherwise the icon changes size a moment after the app start)
+        updateAccountIcon();
         Utils.postDelayed(this::updateAccountIcon, 1_000); // give a time to engine to fetch an updated icon url
         //updateAccountIcon();
         updateLanguageIcon();
@@ -286,16 +349,211 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         Account current = MediaServiceManager.instance().getSelectedAccount();
 
         if (current != null && current.getAvatarImageUrl() != null) {
+            applyAccountOrbSize(false);
             loadIcon(mAccountView, current.getAvatarImageUrl(), false);
             String accountName = current.getName() != null ? current.getName() : current.getEmail();
-            //TooltipCompatHandler.setTooltipText(mAccountView, Utils.updateTooltip(getContext(), accountName));
-            TooltipCompatHandler.setTooltipText(mAccountView, accountName);
+            updateAccountName(accountName);
         } else {
+            // Not signed in: the gray circle has the same size as the voice search button
+            applyAccountOrbSize(true);
+            // The text next to the icon invites to sign in
+            updateAccountName(getContext().getString(R.string.dialog_add_account));
             Colors orbColors = mAccountView.getOrbColors();
             mAccountView.setOrbColors(new Colors(orbColors.color, orbColors.brightColor, ContextCompat.getColor(getContext(), R.color.orb_icon_color)));
             mAccountView.setOrbIcon(ContextCompat.getDrawable(getContext(), R.drawable.browse_title_account));
-            TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.dialog_account_none));
         }
+    }
+
+    /**
+     * Focused profile: expanded sidebar - white "pill" over the whole row (avatar + name), like the sidebar items.<br/>
+     * Collapsed sidebar (only the avatar is visible) - the same white plate/ring as the other orbs.<br/>
+     * NOTE: the focus is taken by an inner view of the orb, so a global focus listener is used.
+     */
+    private void setupAccountFocus(SearchOrbView orb) {
+        if (orb == null) {
+            return;
+        }
+
+        getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+            if (newFocus != null && !isInside(newFocus, this)) {
+                mFocusWasInSidebar = isInsideSidebar(newFocus);
+            }
+
+            boolean hadFocus = isInside(oldFocus, orb);
+            boolean hasFocus = isInside(newFocus, orb);
+
+            if (hasFocus != hadFocus) {
+                onAccountFocusChanged(orb, hasFocus);
+            }
+        });
+    }
+
+    private static boolean isInside(View view, View parent) {
+        while (view != null) {
+            if (view == parent) {
+                return true;
+            }
+            view = view.getParent() instanceof View ? (View) view.getParent() : null;
+        }
+
+        return false;
+    }
+
+    private void onAccountFocusChanged(SearchOrbView orb, boolean hasFocus) {
+        Colors current = orb.getOrbColors();
+
+        if (hasFocus) {
+            boolean pill = mIsSidebarExpanded && mAccountGroup != null && mAccountName != null && mAccountName.getVisibility() == View.VISIBLE;
+
+            if (pill) {
+                mAccountGroup.setBackgroundResource(R.drawable.account_pill_bg);
+                mAccountName.setTextColor(ContextCompat.getColor(getContext(), R.color.orb_focused_icon_color));
+
+                // Default (not signed in) icon: dark outline on the plate that has the same color as the pill
+                if (current.iconColor != Color.TRANSPARENT) {
+                    mAccountNormalColors = current;
+                    int plate = ContextCompat.getColor(getContext(), R.color.orb_focused_color);
+                    orb.setOrbColors(new Colors(plate, plate, ContextCompat.getColor(getContext(), R.color.orb_focused_icon_color)));
+                }
+            } else {
+                mAccountNormalColors = current;
+                int plate = ContextCompat.getColor(getContext(), R.color.orb_focused_color);
+                // Transparent icon color means the avatar photo (should not be tinted)
+                int icon = current.iconColor == Color.TRANSPARENT ? Color.TRANSPARENT : ContextCompat.getColor(getContext(), R.color.orb_focused_icon_color);
+                orb.setOrbColors(new Colors(plate, plate, icon));
+                if (Build.VERSION.SDK_INT >= 23) {
+                    orb.setForeground(ContextCompat.getDrawable(getContext(), R.drawable.orb_focus_ring));
+                }
+            }
+        } else {
+            if (mAccountGroup != null) {
+                mAccountGroup.setBackground(null);
+            }
+            if (mAccountName != null) {
+                mAccountName.setTextColor(Color.WHITE);
+            }
+            if (mAccountNormalColors != null) {
+                int icon = current.iconColor == ContextCompat.getColor(getContext(), R.color.orb_focused_icon_color) ? mAccountNormalColors.iconColor : current.iconColor;
+                orb.setOrbColors(new Colors(mAccountNormalColors.color, mAccountNormalColors.brightColor, icon));
+                mAccountNormalColors = null;
+            }
+            if (Build.VERSION.SDK_INT >= 23) {
+                orb.setForeground(null);
+            }
+        }
+    }
+
+    /**
+     * Orbs aren't zoomed on focus, so the focus is shown by the white "plate" with the dark icon.
+     */
+    private void setupOrbFocus(SearchOrbView orb) {
+        if (orb == null) {
+            return;
+        }
+
+        final Colors[] normal = new Colors[1];
+
+        orb.setOnFocusChangeListener((v, hasFocus) -> {
+            Colors current = orb.getOrbColors();
+
+            if (hasFocus) {
+                normal[0] = current;
+                int plate = ContextCompat.getColor(getContext(), R.color.orb_focused_color);
+                int icon = ContextCompat.getColor(getContext(), R.color.orb_focused_icon_color);
+                orb.setOrbColors(new Colors(plate, plate, icon));
+            } else if (normal[0] != null) {
+                int icon = current.iconColor == ContextCompat.getColor(getContext(), R.color.orb_focused_icon_color) ? normal[0].iconColor : current.iconColor;
+                orb.setOrbColors(new Colors(normal[0].color, normal[0].brightColor, icon));
+                normal[0] = null;
+            }
+
+            if (Build.VERSION.SDK_INT >= 23) {
+                orb.setForeground(hasFocus ? ContextCompat.getDrawable(getContext(), R.drawable.orb_focus_ring) : null);
+            }
+        });
+    }
+
+    /**
+     * The orb size is fixed by the dimension shared by all orbs. Change it for the single view.
+     */
+    private void setOrbSize(SearchOrbView orb, int sizePx) {
+        ViewGroup.LayoutParams params = orb.getLayoutParams();
+        params.width = sizePx;
+        params.height = sizePx;
+        orb.setLayoutParams(params);
+
+        // First child is the orb background
+        View background = orb.getChildCount() > 0 ? orb.getChildAt(0) : null;
+        if (background != null && background.getLayoutParams() != null) {
+            background.getLayoutParams().width = sizePx;
+            background.getLayoutParams().height = sizePx;
+            background.requestLayout();
+        }
+    }
+
+    /**
+     * The avatar is 28dp, the gray circle (not signed in) is as big as the other orbs.<br/>
+     * The circle center and the start of the account name stay at the same places.
+     */
+    private void applyAccountOrbSize(boolean defaultIcon) {
+        if (mAccountView == null || mAccountName == null) {
+            return;
+        }
+
+        Resources res = getResources();
+        int orbSize = res.getDimensionPixelSize(defaultIcon ? R.dimen.lb_search_orb_size : R.dimen.title_account_orb_size);
+        int center = res.getDimensionPixelSize(R.dimen.title_account_orb_center);
+        int nameStart = res.getDimensionPixelSize(R.dimen.title_account_name_start);
+
+        setOrbSize(mAccountView, orbSize);
+        mIconWidth = orbSize; // the avatar is loaded at the size of the circle
+        mIconHeight = orbSize;
+
+        // NOTE: setLayoutParams is needed to resolve the new start margin (otherwise the old left margin is used)
+        if (mAccountView.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mAccountView.getLayoutParams();
+            params.setMarginStart(center - orbSize / 2);
+            mAccountView.setLayoutParams(params);
+        }
+        if (mAccountName.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mAccountName.getLayoutParams();
+            params.setMarginStart(nameStart - center - orbSize / 2);
+            mAccountName.setLayoutParams(params);
+        }
+    }
+
+    private void updateAccountName(String name) {
+        mAccountNameText = name;
+
+        if (mAccountName != null) {
+            mAccountName.setText(name);
+            mAccountName.setVisibility(name != null && mIsAccountViewEnabled && mIsSidebarExpanded ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    /**
+     * Expanded sidebar: avatar + name, mic and search start at the content edge.<br/>
+     * Collapsed sidebar (icons only): the account name is hidden and mic and search move to the left.
+     */
+    public void setSidebarExpanded(boolean expanded) {
+        mIsSidebarExpanded = expanded;
+
+        applySidebarState();
+    }
+
+    private void applySidebarState() {
+        if (mAccountGroup == null) {
+            return;
+        }
+
+        int width = getResources().getDimensionPixelSize(mIsSidebarExpanded ? R.dimen.title_account_group_width : R.dimen.lb_browse_rail_width);
+        ViewGroup.LayoutParams params = mAccountGroup.getLayoutParams();
+        if (params != null && params.width != width) {
+            params.width = width;
+            mAccountGroup.setLayoutParams(params);
+        }
+
+        updateAccountName(mAccountNameText);
     }
 
     private void updateLanguageIcon() {

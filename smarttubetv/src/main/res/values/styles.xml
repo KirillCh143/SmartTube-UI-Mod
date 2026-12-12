@@ -22,6 +22,9 @@
     <!-- Decrease header spacing in BrowseView -->
     <style name="BrowseHeaderStyle" parent="Widget.Leanback.Headers.VerticalGridView">
         <item name="android:verticalSpacing">@dimen/browse_headers_vertical_spacing</item>
+        <!-- Sidebar "pill" margins: 16dp from the screen edge, content starts at 267dp -->
+        <item name="android:paddingStart">@dimen/browse_header_item_margin_start</item>
+        <item name="android:paddingEnd">29dp</item>
     </style>
 
     <!-- Color scheme: Teal (Default) -->
@@ -47,9 +50,11 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
     <style name="App.Theme.Leanback.Browse" parent="Theme.Leanback.Browse">
+        <!-- Rows and their titles start right after the sidebar rail -->
+        <item name="browsePaddingStart">0dp</item>
         <item name="android:windowBackground">@color/shelf_background_dark</item>
         <item name="brandColor">@color/fastlane_background_dark</item>
-        <item name="brandAccentColor">@color/fastlane_background</item>
+        <item name="brandAccentColor">@color/orb_color</item>
         <item name="shelfBackground">@color/shelf_background_dark</item>
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
@@ -115,12 +120,13 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/semi_red</item>
     </style>
     <style name="App.Theme.DarkGrey.Browse" parent="App.Theme.Leanback.Browse">
-        <item name="android:windowBackground">@color/scheme_grey_shelf_background_dark</item>
-        <item name="brandColor">@color/scheme_grey_background_dark</item>
-        <item name="brandAccentColor">@color/semi_red</item>
+        <!-- Reference "TV home" look: #0F0F0F background, no plate under the sidebar, grey orbs -->
+        <item name="android:windowBackground">@color/shelf_background_dark</item>
+        <item name="brandColor">@color/shelf_background_dark</item>
+        <item name="brandAccentColor">@color/orb_color</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Dark</item>
-        <item name="shelfBackground">@color/scheme_grey_shelf_background_dark</item>
-        <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
+        <item name="shelfBackground">@color/shelf_background_dark</item>
+        <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="appLogo">@mipmap/app_logo_semi_red</item>
     </style>
     <style name="ProgressBarHorizontal.Dark" parent="@android:style/Widget.ProgressBar.Horizontal">
@@ -170,6 +176,10 @@
 
     <!--  Color scheme: Dark Grey (OLED)  -->
     <style name="App.Theme.DarkGrey.OLED.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="brandColor">@color/scheme_grey_background_dark</item>
+        <item name="shelfBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="brandAccentColor">@color/semi_transparent</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
         <item name="appLogo">@null</item>

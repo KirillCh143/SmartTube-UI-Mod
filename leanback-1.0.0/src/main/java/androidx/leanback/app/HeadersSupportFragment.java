@@ -186,11 +186,8 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         if (listView != null) {
             getView().setVisibility(mHeadersGone ? View.GONE : View.VISIBLE);
             if (!mHeadersGone) {
-                if (mHeadersEnabled) {
-                    listView.setChildrenVisibility(View.VISIBLE);
-                } else {
-                    listView.setChildrenVisibility(View.INVISIBLE);
-                }
+                // MOD: icons of the sidebar rail stay visible even when the content has the focus
+                listView.setChildrenVisibility(View.VISIBLE);
             }
         }
     }

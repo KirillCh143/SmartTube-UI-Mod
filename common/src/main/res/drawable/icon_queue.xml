@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source: icons/Очередь воспроизведения.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 16 15.395 a 0.5 0.5 0 0 1 0.762 -0.426 L 22.5 18.5 l -5.738 3.531 a 0.5 0.5 0 0 1 -0.762 -0.425 v -6.212 Z M 14 19 H 4 a 1 1 0 1 1 0 -2 h 10 v 2 Z m 6 -8 a 1 1 0 1 1 0 2 H 4 a 1 1 0 1 1 0 -2 h 16 Z m 0 -6 a 1 1 0 1 1 0 2 H 4 a 1 1 0 0 1 0 -2 h 16 Z"/>
+</vector>

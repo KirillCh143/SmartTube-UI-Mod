@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source: icons/Видеоигры.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 15.97 2.615 L 12 4.998 L 8.03 2.615 a 2 2 0 0 0 -2.06 0 l -5 3 A 2 2 0 0 0 0 7.33 v 7.34 a 2 2 0 0 0 0.97 1.715 l 10 6 c 0.634 0.38 1.426 0.38 2.06 0 l 10 -6 A 1.998 1.998 0 0 0 24 14.67 V 7.33 a 2 2 0 0 0 -0.97 -1.715 l -5 -3 a 2 2 0 0 0 -2.06 0 Z M 12 7.33 l 5 -3 l 5 3 v 7.34 l -10 6 l -10 -6 V 7.33 l 5 -3 l 5 3 Z M 7 7.5 a 1 1 0 0 0 -1 1 v 1.502 H 4.5 a 1 1 0 0 0 0 2 H 6 V 13.5 a 1 1 0 1 0 2 0 v -1.498 h 1.5 a 1 1 0 0 0 0 -2 H 8 V 8.5 a 1 1 0 0 0 -1 -1 Z m 11.5 1.502 a 1.5 1.5 0 1 0 0 3 a 1.5 1.5 0 0 0 0 -3 Z m -4 2 a 1.5 1.5 0 1 0 0 3 a 1.5 1.5 0 0 0 0 -3 Z"/>
+</vector>

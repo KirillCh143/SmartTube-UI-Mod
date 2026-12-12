@@ -31,6 +31,7 @@ public final class ProgressBarManager {
     boolean mUserProvidedProgressBar;
     boolean mIsShowing;
     private int mPosition = Gravity.CENTER;
+    private int mHorizontalOffset;
 
     private final Runnable showRunnable = new Runnable() {
         @Override
@@ -42,6 +43,7 @@ public final class ProgressBarManager {
             if (mIsShowing) {
                 if (mProgressBarView == null) {
                     mProgressBarView = createProgressBar(rootView, mPosition);
+                    mProgressBarView.setTranslationX(mHorizontalOffset);
                 } else if (mUserProvidedProgressBar) {
                     mProgressBarView.setVisibility(View.VISIBLE);
                 }
@@ -145,6 +147,18 @@ public final class ProgressBarManager {
 
     public void setPosition(int position) {
         mPosition = position;
+    }
+
+    /**
+     * Shifts the progress bar horizontally relative to the center of the root view<br/>
+     * (e.g. to keep it in the center of the content area that is placed to the right of the sidebar).
+     */
+    public void setHorizontalOffset(int offsetPx) {
+        mHorizontalOffset = offsetPx;
+
+        if (mProgressBarView != null) {
+            mProgressBarView.setTranslationX(offsetPx);
+        }
     }
 
     public static void setup(androidx.leanback.app.ProgressBarManager manager, ViewGroup rootView) {

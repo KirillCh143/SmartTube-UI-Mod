@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source: icons/Каналы.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 20 2 H 4 a 2 2 0 0 0 -2 2 v 16 a 2 2 0 0 0 2 2 h 16 a 2 2 0 0 0 2 -2 V 4 a 2 2 0 0 0 -2 -2 Z M 4 20 V 4 h 16 v 16 h -1.293 a 7 7 0 0 0 -13.414 0 H 4 Z m 8 -14 a 4 4 0 1 0 0 8 a 4 4 0 0 0 0 -8 Z m 0 2 a 2 2 0 1 1 0 4 a 2 2 0 0 1 0 -4 Z m -0.1 9.001 h -0.002 A 5 5 0 0 1 16.581 20 H 7.417 a 5 5 0 0 1 4.483 -2.999 Z"/>
+</vector>

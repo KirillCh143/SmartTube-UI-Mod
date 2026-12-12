@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers;
 
+import android.content.res.Resources;
+import android.graphics.Rect;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnLayoutChangeListener;
@@ -7,6 +9,8 @@ import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.widget.ItemBridgeAdapter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowHeaderPresenter;
+import androidx.leanback.widget.VerticalGridView;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 
@@ -25,6 +29,35 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
 
     public ExtendedHeadersSupportFragment() {
         Helpers.setField(this, "mAdapterListener", mCustomAdapterListener);
+    }
+
+    /**
+     * The first N items stay in place, the list scrolls only after them.<br/>
+     * Items scrolled up are clipped by the bottom edge of the fixed header.
+     */
+    @Override
+    public void setAlignment(int windowAlignOffsetTop) {
+        super.setAlignment(windowAlignOffsetTop);
+
+        VerticalGridView list = getVerticalGridView();
+        if (list == null) {
+            return;
+        }
+
+        Resources res = list.getResources();
+        int pitch = res.getDimensionPixelSize(R.dimen.browse_header_item_height) + res.getDimensionPixelSize(R.dimen.browse_headers_vertical_spacing);
+        int fixedItems = res.getInteger(R.integer.browse_header_fixed_items);
+
+        // The first item starts at the top padding (low edge), then the selected item is held at the key line
+        list.setClipToPadding(false);
+        // One empty row stays below the last item (when the list is scrolled to the end)
+        list.setPadding(list.getPaddingLeft(), windowAlignOffsetTop, list.getPaddingRight(), pitch);
+        list.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
+        list.setWindowAlignmentOffset(windowAlignOffsetTop + (fixedItems - 1) * pitch);
+        list.setWindowAlignmentOffsetPercent(VerticalGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED);
+
+        // Don't show the part of an item that went above the first slot of the list
+        list.setClipBounds(new Rect(0, windowAlignOffsetTop, 100000, 100000));
     }
 
     public void setOnHeaderLongPressedListener(OnHeaderLongPressedListener listener) {

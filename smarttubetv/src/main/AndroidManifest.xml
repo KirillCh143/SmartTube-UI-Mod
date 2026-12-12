@@ -231,8 +231,8 @@
 
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.HomeLauncherActivity"
-            android:logo="@drawable/icon_home"
-            android:icon="@drawable/icon_home"
+            android:logo="@drawable/icon_home_launcher"
+            android:icon="@drawable/icon_home_launcher"
             android:label="@string/header_home"
             android:exported="true"
             android:launchMode="singleInstance"
@@ -251,8 +251,8 @@
 
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.MusicLauncherActivity"
-            android:logo="@drawable/icon_music"
-            android:icon="@drawable/icon_music"
+            android:logo="@drawable/icon_music_launcher"
+            android:icon="@drawable/icon_music_launcher"
             android:label="@string/header_music"
             android:exported="true"
             android:launchMode="singleInstance"
@@ -301,8 +301,8 @@
 
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.PlaylistsLauncherActivity"
-            android:logo="@drawable/icon_playlist"
-            android:icon="@drawable/icon_playlist"
+            android:logo="@drawable/icon_playlist_launcher"
+            android:icon="@drawable/icon_playlist_launcher"
             android:label="@string/header_playlists"
             android:exported="true"
             android:launchMode="singleInstance"

@@ -3,8 +3,8 @@
     <!-- Default, same as xhdpi -->
     <!-- 320dpi, Amazon Fire TV Stick -->
 
-    <dimen name="card_width">200dp</dimen>
-    <dimen name="card_height">110dp</dimen>
+    <dimen name="card_width">264dp</dimen>
+    <dimen name="card_height">148dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
     <dimen name="card_badge_text_size">14sp</dimen>
 
@@ -33,7 +33,7 @@
     <!-- Card view default size -->
     <!--
     <dimen name="lb_basic_card_title_text_size">14sp</dimen>
-    <dimen name="lb_basic_card_content_text_size">12sp</dimen>
+    <dimen name="lb_basic_card_content_text_size">14sp</dimen>
     -->
 
     <!-- Search items left margin (except first one). Original value: 70dp -->
@@ -48,14 +48,41 @@
 
     <!-- Decrease Browse fragment content top padding. -->
     <!-- Old value: 167dp -->
-    <dimen name="lb_browse_rows_margin_top">130dp</dimen>
+    <dimen name="lb_browse_rows_margin_top">105dp</dimen>
 
     <!-- Increase this value to hide left strip from Browse fragment (when headers collapsed) -->
     <!-- Old value: 238dp -->
-    <dimen name="lb_browse_rows_margin_start">265dp</dimen>
+    <item name="lb_browse_header_unselect_alpha" type="fraction">80%</item>
+
+    <!-- Content start when the sidebar is expanded (icons + labels) -->
+    <dimen name="lb_browse_rows_margin_start">267dp</dimen>
+
+    <!-- Sidebar: icon-only rail when collapsed (content starts right after it), full menu when focused -->
+    <dimen name="lb_browse_rail_width">84dp</dimen>
+    <dimen name="lb_browse_headers_width">267dp</dimen>
+    <dimen name="lb_browse_header_padding_end">0dp</dimen>
+    <dimen name="lb_browse_header_fading_length">0dp</dimen>
+    <dimen name="browse_header_item_height">40dp</dimen>
+    <!-- = headers width - start margin - end margin (see BrowseHeaderStyle) -->
+    <dimen name="browse_header_item_width">222dp</dimen>
+    <!-- Number of sidebar items that stay in place, the list scrolls after them -->
+    <integer name="browse_header_fixed_items">5</integer>
+    <dimen name="browse_header_item_margin_start">16dp</dimen>
 
     <!-- Make search bar more compact so more buttons could be added after it. -->
     <dimen name="lb_search_bar_items_width">600dp</dimen>
+
+    <!-- Top bar: search pill -->
+    <dimen name="lb_search_orb_size">36dp</dimen>
+    <dimen name="title_account_group_width">265dp</dimen>
+    <!-- Avatar: 6dp gaps to the top and bottom of the 40dp "pill", its center is on the same line with the sidebar icons -->
+    <dimen name="title_account_orb_size">28dp</dimen>
+    <!-- Center of the avatar (on the same line with the sidebar icons) and the start of the name (on the same line with the sidebar labels) -->
+    <dimen name="title_account_orb_center">42dp</dimen>
+    <dimen name="title_account_name_start">84dp</dimen>
+    <dimen name="title_search_pill_width">315dp</dimen>
+    <dimen name="browse_title_height">84dp</dimen>
+    <dimen name="title_search_pill_height">36dp</dimen>
 
     <!-- Increase player time text size -->
     <dimen name="lb_playback_controls_time_text_size">16sp</dimen>
@@ -81,13 +108,15 @@
     You can also override ShadowOverlayHelper.Options createShadowOverlayOptions() in
     ListRowPresenter which gives you some ability to change corner radius and focused and unfocused z.
     -->
-    <dimen name="lb_rounded_rect_corner_radius">12dp</dimen>
+    <dimen name="lb_rounded_rect_corner_radius">8dp</dimen>
 
     <!-- MOD: Zoom factor of focused button (SearchOrbView, default: 120%) -->
-    <!--<item name="lb_search_orb_focused_zoom" type="fraction">120%</item>-->
+    <!-- Orbs (profile, voice search...) are not zoomed on focus -->
+    <item name="lb_search_orb_focused_zoom" type="fraction">100%</item>
 
     <!-- MOD: Zoom factor of focused sidebar header (default: 1.2) -->
-    <!--<item format="float" name="lb_browse_header_select_scale" type="dimen">1.2</item>-->
+    <!-- The selected sidebar item must not be zoomed, otherwise its "pill" is clipped by the sidebar edge -->
+    <item format="float" name="lb_browse_header_select_scale" type="dimen">1.0</item>
 
     <!--
     Space between cards. Origin: 8dp More info:
@@ -95,21 +124,21 @@
     -->
     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
-    <dimen name="grid_item_horizontal_spacing">15dp</dimen>
+    <dimen name="grid_item_horizontal_spacing">18dp</dimen>
     <dimen name="grid_item_vertical_spacing">15dp</dimen>
     <dimen name="grid_horizontal_margin">25dp</dimen>
 
     <!-- Browse headers spacing. Origin: 21dp -->
     <!--<dimen name="lb_browse_headers_vertical_spacing">10dp</dimen>-->
-    <dimen name="browse_headers_vertical_spacing">10dp</dimen>
+    <dimen name="browse_headers_vertical_spacing">4dp</dimen>
 
     <!-- Vine card widget values -->
     <dimen name="lb_basic_card_main_width">140dp</dimen>
     <dimen name="lb_basic_card_main_height">188dp</dimen>
-    <dimen name="lb_basic_card_info_height">52dp</dimen>
-    <dimen name="lb_basic_card_info_padding">6dp</dimen>
+    <dimen name="lb_basic_card_info_height">72dp</dimen>
+    <dimen name="lb_basic_card_info_padding">2dp</dimen>
     <dimen name="lb_basic_card_info_text_margin">2dp</dimen>
-    <dimen name="lb_basic_card_title_text_size">16sp</dimen>
+    <dimen name="lb_basic_card_title_text_size">18sp</dimen>
     <dimen name="lb_basic_card_content_text_size">12sp</dimen>
     <dimen name="lb_basic_card_info_badge_size">16dp</dimen>
 

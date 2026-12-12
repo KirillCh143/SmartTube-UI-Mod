@@ -17,6 +17,10 @@
 <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView xmlns:android="http://schemas.android.com/apk/res/android"
                                                                        android:id="@+id/browse_title_group"
                                                                        android:layout_width="match_parent"
-                                                                       android:layout_height="wrap_content"
+                                                                       android:layout_height="@dimen/browse_title_height"
+                                                                       android:paddingTop="0dp"
+                                                                       android:paddingBottom="0dp"
+                                                                       android:clipToPadding="false"
+                                                                       android:clipChildren="false"
                                                                        style="?attr/browseTitleViewStyle" />
 

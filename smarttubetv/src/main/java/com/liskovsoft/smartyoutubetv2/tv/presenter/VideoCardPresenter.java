@@ -3,9 +3,12 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.util.Pair;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -51,11 +54,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         mDefaultBackgroundColor =
             ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardDefaultBackground));
         mDefaultTextColor =
-                ContextCompat.getColor(context, R.color.card_default_text);
+                ContextCompat.getColor(context, R.color.card_title_unselected);
         mSelectedBackgroundColor =
                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground));
         mSelectedTextColor =
-                ContextCompat.getColor(context, R.color.card_selected_text_grey);
+                ContextCompat.getColor(context, R.color.card_title_selected);
 
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
@@ -88,13 +91,39 @@ public class VideoCardPresenter extends LongClickPresenter {
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
+        applyCardTextStyle(cardView);
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
     }
 
+    /**
+     * "TV home" look: the text sits right on the dark background (no card plate), bigger title, dimmed subtitle.
+     */
+    private void applyCardTextStyle(ComplexImageCardView view) {
+        Context context = view.getContext();
+
+        TextView titleText = view.findViewById(R.id.title_text);
+        if (titleText != null) {
+            titleText.setTextSize(TypedValue.COMPLEX_UNIT_PX, context.getResources().getDimension(R.dimen.lb_basic_card_title_text_size));
+            titleText.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        }
+        TextView contentText = view.findViewById(R.id.content_text);
+        if (contentText != null) {
+            contentText.setTextSize(TypedValue.COMPLEX_UNIT_PX, context.getResources().getDimension(R.dimen.lb_basic_card_content_text_size));
+            contentText.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        }
+    }
+
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
-        int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
+        Context context = view.getContext();
         int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
+        int subtitleColor = ContextCompat.getColor(context, selected ? R.color.card_subtitle_selected : R.color.card_subtitle_unselected);
+
+        // White rounded frame around the thumbnail of the focused card
+        View imageWrapper = view.findViewById(R.id.main_image_wrapper);
+        if (imageWrapper != null && VERSION.SDK_INT >= 23) {
+            imageWrapper.setForeground(selected ? ContextCompat.getDrawable(context, R.drawable.card_focus_outline) : null);
+        }
 
         // Both background colors should be set because the view's
         // background is temporarily visible during animations.
@@ -103,7 +132,8 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         View infoField = view.findViewById(R.id.info_field);
         if (infoField != null) {
-            infoField.setBackgroundColor(backgroundColor);
+            infoField.setBackgroundColor(Color.TRANSPARENT);
+            infoField.setPadding(0, infoField.getPaddingTop(), 0, 0);
         }
 
         TextView titleText = view.findViewById(R.id.title_text);
@@ -112,7 +142,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
         TextView contentText = view.findViewById(R.id.content_text);
         if (contentText != null) {
-            contentText.setTextColor(textColor);
+            contentText.setTextColor(subtitleColor);
         }
     }
 

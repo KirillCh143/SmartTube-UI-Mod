@@ -139,8 +139,8 @@ public class ComplexImageCardView extends ImageCardView {
             return;
         }
 
+        // Don't force the exact number of lines: a one-line title must not leave an empty line below it
         titleView.setMaxLines(lines);
-        titleView.setLines(lines);
     }
 
     public void setContentLinesNum(int lines) {
@@ -151,7 +151,6 @@ public class ComplexImageCardView extends ImageCardView {
         }
 
         contentView.setMaxLines(lines);
-        contentView.setLines(lines);
     }
 
     public void enableBadge(boolean enabled) {

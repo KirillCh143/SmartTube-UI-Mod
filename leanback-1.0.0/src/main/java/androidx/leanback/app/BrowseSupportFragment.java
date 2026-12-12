@@ -1372,6 +1372,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     }
 
     void updateTitleViewVisibility() {
+        // MOD: the header (avatar, search...) is fixed and always visible
+        if (true) {
+            showTitle(TitleViewAdapter.FULL_VIEW_VISIBLE);
+            return;
+        }
         if (!mShowingHeaders) {
             boolean showTitleView;
             if (mIsPageRow && mMainFragmentAdapter != null) {
@@ -1451,7 +1456,8 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         View containerList;
         containerList = mHeadersSupportFragment.getView();
         lp = (MarginLayoutParams) containerList.getLayoutParams();
-        lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+        // MOD: keep the icon-only sidebar rail always visible (do not slide it off screen)
+        lp.setMarginStart(0);
         containerList.setLayoutParams(lp);
     }
 
@@ -1462,9 +1468,24 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         expandMainFragment(!show);
     }
 
+    /**
+     * MOD: called when the sidebar switches between the icon-only rail and the full menu.
+     */
+    protected void onSidebarExpandedChanged(boolean expanded) {
+    }
+
     private void expandMainFragment(boolean expand) {
         MarginLayoutParams params = (MarginLayoutParams) mScaleFrameLayout.getLayoutParams();
-        params.setMarginStart(!expand ? mContainerListMarginStart : 0);
+        // MOD: collapsed sidebar is an icon-only rail (content starts right after it),
+        // expanded sidebar pushes the content to the right
+        final int railWidth = getResources().getDimensionPixelSize(R.dimen.lb_browse_rail_width);
+        params.setMarginStart(expand ? railWidth : mContainerListMarginStart);
+        onSidebarExpandedChanged(!expand);
+        View headersView = mHeadersSupportFragment != null ? mHeadersSupportFragment.getView() : null;
+        if (headersView != null && android.os.Build.VERSION.SDK_INT >= 18) {
+            // Show only the icons of the sidebar when it is collapsed
+            headersView.setClipBounds(expand ? new android.graphics.Rect(0, 0, railWidth, 100000) : null);
+        }
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 

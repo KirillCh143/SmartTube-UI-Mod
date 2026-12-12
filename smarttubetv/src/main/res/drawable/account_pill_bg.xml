@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White "pill" of the focused profile row (same geometry as the sidebar item: starts at 16dp, ends before the content edge).
+     NOTE: layer-list is used instead of <inset> because the inset adds padding to the view and shifts the content. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="@dimen/browse_header_item_margin_start"
+        android:right="27dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/orb_focused_color"/>
+            <corners android:radius="12dp"/>
+        </shape>
+    </item>
+</layer-list>

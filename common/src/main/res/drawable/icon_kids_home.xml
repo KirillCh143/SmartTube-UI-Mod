@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Детям. Drawn in the style of the icons from the icons/ folder (24x24, 2dp outline). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"/>
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.3 14.3c0.9 1.5 2.2 2.3 3.7 2.3s2.8-0.8 3.7-2.3"/>
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12 3c0-1.4 1-2.2 2.6-2"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9 10.2a1.1 1.1 0 1 0 0.01 0z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15 10.2a1.1 1.1 0 1 0 0.01 0z"/>
+</vector>

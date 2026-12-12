@@ -7,7 +7,7 @@
     <color name="default_background_gradient_start">#000000</color>
     <color name="default_background_gradient_end">#DDDDDD</color>
     <color name="fastlane_background">#0096a6</color>
-    <color name="fastlane_background_dark">#004B53</color>
+    <color name="fastlane_background_dark">#0F0F0F</color>
     <color name="default_light_grey">#343434</color>
     <color name="search_opaque">#0096a6</color>
     <color name="search_opaque_yellow">#ffaa3f</color>
@@ -20,12 +20,12 @@
     <color name="card_selected_text_black">#000000</color>
     <color name="card_selected_text_grey">#343434</color>
     <color name="card_default_background">#0096a6</color>
-    <color name="card_default_background_dark">#004B53</color>
+    <color name="card_default_background_dark">#00000000</color>
     <color name="card_default_text">#FFFFFF</color>
 
     <!-- Browse fragment colors -->
     <color name="shelf_background">#282828</color>
-    <color name="shelf_background_dark">#131313</color>
+    <color name="shelf_background_dark">#0F0F0F</color>
     <color name="icon_background">#4A4F51</color>
     <color name="icon_alt_background">#2A2F51</color>
     <color name="player_background">#FF000000</color>
@@ -60,12 +60,23 @@
     <color name="foreground_material_light_mod">@android:color/black</color>
 
     <!-- Default Orb buttons colors: search, accounts, search settings etc -->
-    <color name="orb_color">@color/grey</color>
-    <color name="orb_bright_color">@color/grey</color>
+    <color name="orb_color">#272727</color>
+    <color name="orb_bright_color">#3F3F3F</color>
     <color name="orb_icon_color">@color/white</color>
 
     <!-- Search page mic button color -->
     <color name="lb_speech_orb_not_recording">@color/orb_color</color>
     <color name="lb_speech_orb_not_recording_pulsed">@color/orb_bright_color</color>
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
+
+    <!-- Reference "TV home" look -->
+    <color name="card_title_selected">#FFFFFF</color>
+    <color name="card_title_unselected">#AAAAAA</color>
+    <color name="card_subtitle_selected">#AAAAAA</color>
+    <color name="card_subtitle_unselected">#717171</color>
+    <color name="search_pill_bg">#272727</color>
+    <color name="search_pill_bg_focused">#3F3F3F</color>
+    <color name="search_pill_text">#AAAAAA</color>
+    <color name="orb_focused_color">#F1F1F1</color>
+    <color name="orb_focused_icon_color">#0F0F0F</color>
 </resources>

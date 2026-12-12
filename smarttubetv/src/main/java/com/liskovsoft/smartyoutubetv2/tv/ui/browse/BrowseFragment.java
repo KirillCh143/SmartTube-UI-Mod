@@ -37,6 +37,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers.ExtendedHeadersSupportFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
 
 import java.util.HashMap;
@@ -55,6 +56,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private ProgressBarManager mProgressBarManager;
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
+    private boolean mIsSidebarExpanded = true;
     private CrashRestorer mCrashRestorer;
 
     @Override
@@ -95,6 +97,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         View root = super.onCreateView(inflater, container, savedInstanceState);
 
         mProgressBarManager.setRootView((ViewGroup) root);
+        updateProgressBarOffset();
 
         return root;
     }
@@ -115,6 +118,31 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             selectSectionItem(video);
         });
         mCrashRestorer.restorePlayback();
+    }
+
+    @Override
+    protected void onSidebarExpandedChanged(boolean expanded) {
+        mIsSidebarExpanded = expanded;
+        updateProgressBarOffset();
+
+        View title = getTitleView();
+
+        if (title instanceof NavigateTitleView) {
+            ((NavigateTitleView) title).setSidebarExpanded(expanded);
+        }
+    }
+
+    /**
+     * The page is placed to the right of the sidebar, but its frame still has the full screen width.<br/>
+     * So move the loading animation to the center of the visible part of the page.
+     */
+    private void updateProgressBarOffset() {
+        if (getContext() == null || mProgressBarManager == null) {
+            return;
+        }
+
+        int contentStart = getResources().getDimensionPixelSize(mIsSidebarExpanded ? R.dimen.lb_browse_rows_margin_start : R.dimen.lb_browse_rail_width);
+        mProgressBarManager.setHorizontalOffset(contentStart / 2);
     }
 
     @Override

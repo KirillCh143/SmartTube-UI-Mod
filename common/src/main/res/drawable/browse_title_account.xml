@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile icon of the header (not signed in). Shape of icons/user (111).svg (512x512; the traced outline was ~44 units thick).
+     It is rebuilt with strokes to make the line thinner: the outer size is kept, the line is ~1.5dp at the 18dp size. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="430"
+    android:viewportHeight="430">
+    <group
+        android:translateX="-40"
+        android:translateY="-48">
+        <!-- Head: center (256,150), outer radius 107 -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="35"
+            android:pathData="M165 150a91 91 0 1 0 182 0a91 91 0 1 0 -182 0z"/>
+        <!-- Shoulders: center (256,374), outer radii 172x97 -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="35"
+            android:pathData="M100 374a156 81 0 1 0 312 0a156 81 0 1 0 -312 0z"/>
+    </group>
+</vector>
