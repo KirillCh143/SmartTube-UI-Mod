@@ -18,6 +18,7 @@ public class SkeletonView extends View {
     public static final int TYPE_GRID = 1;
     public static final int TYPE_CHANNELS = 2;
     public static final int TYPE_SHORTS = 3;
+    public static final int TYPE_SEARCH = 4;
 
     private static final int COLOR = 0xFF2A2A2A;
     private static final int DIVIDER_COLOR = 0xFF2A2A2A;
@@ -126,6 +127,9 @@ public class SkeletonView extends View {
             case TYPE_CHANNELS:
                 drawChannels(canvas);
                 break;
+            case TYPE_SEARCH:
+                drawSearch(canvas);
+                break;
             case TYPE_SHORTS:
                 drawShorts(canvas);
                 break;
@@ -181,6 +185,21 @@ public class SkeletonView extends View {
                 round(canvas, x, top + 243f, 84f, 18f);
                 round(canvas, x, top + 272f, 96f, 14f);
             }
+        }
+    }
+
+    /** Search results: the view is placed inside of the results frame (its top is moved with the page) */
+    private void drawSearch(Canvas canvas) {
+        float width = getWidth() / mDensity;
+
+        // Header of the row
+        round(canvas, 0, 20.5f, 271f, 22f);
+
+        for (float x = 0; x < width; x += 287.5f) {
+            round(canvas, x, 56f, 270f, 148f);
+            round(canvas, x, 56f + 163f, 250f, 20f);
+            round(canvas, x, 56f + 187f, 180f, 20f);
+            round(canvas, x, 56f + 212f, 100f, 13f);
         }
     }
 

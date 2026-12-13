@@ -74,7 +74,16 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View root = super.onCreateView(inflater, container, savedInstanceState);
 
-        mProgressBarManager.setRootView((ViewGroup) root);
+        // MOD: skeleton of the results instead of the spinner (it lives in the results frame that moves with the page)
+        View resultsFrame = root.findViewById(androidx.leanback.R.id.lb_results_frame);
+        mProgressBarManager.setRootView((ViewGroup) (resultsFrame instanceof ViewGroup ? resultsFrame : root));
+        mProgressBarManager.setViewFactory(frame -> {
+            com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView skeleton =
+                    new com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView(frame.getContext());
+            skeleton.setType(com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView.TYPE_SEARCH);
+            frame.addView(skeleton, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            return skeleton;
+        }, 200);
 
         mPageController = new SearchPageController(root, new SearchPageController.Host() {
             @Override
