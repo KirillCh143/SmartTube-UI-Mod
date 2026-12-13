@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/settings_page_top_padding">
+
+    <androidx.leanback.widget.VerticalGridView
+        android:id="@+id/settings_list"
+        android:layout_width="@dimen/settings_list_width"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/settings_list_item_height"/>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="12dp"
+        android:background="#333333"/>
+
+    <androidx.leanback.widget.VerticalGridView
+        android:id="@+id/settings_panel_list"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:layout_marginStart="12dp"
+        android:clipToPadding="false"
+        android:focusable="false"
+        android:paddingBottom="@dimen/settings_list_item_height"/>
+</LinearLayout>

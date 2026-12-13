@@ -1486,6 +1486,8 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             // Show only the icons of the sidebar when it is collapsed
             headersView.setClipBounds(expand ? new android.graphics.Rect(0, 0, railWidth, 100000) : null);
         }
+        mScaleFrameLayout.setTopLeftMask(expand ? 0 : mContainerListMarginStart,
+                expand ? 0 : getResources().getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top));
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 

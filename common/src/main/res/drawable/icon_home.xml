@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Главная. Drawn in the style of the icons from the icons/ folder (24x24, 2dp outline). -->
+<!-- Source: icons/Главная.svg -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M4 10L12 3.5L20 10V20.5H14.5V14H9.5V20.5H4Z"/>
+        android:fillColor="#FFFFFF"
+        android:pathData="m 11.485 2.143 -8 4.8 -2 1.2 a 1 1 0 0 0 1.03 1.714 L 3 9.567 V 20 a 2 2 0 0 0 2 2 h 6 v -7 h 2 v 7 h 6 a 2 2 0 0 0 2 -2 V 9.567 l .485 .29 a 1 1 0 0 0 1.03 -1.714 l -2 -1.2 -8 -4.8 a 1 1 0 0 0 -1.03 0 Z M 5 8.366 l 7 -4.2 7 4.2 V 20 h -4 v -5.5 a 1.5 1.5 0 0 0 -1.5 -1.5 h -3 A 1.5 1.5 0 0 0 9 14.5 V 20 H 5 V 8.366 Z"/>
 </vector>

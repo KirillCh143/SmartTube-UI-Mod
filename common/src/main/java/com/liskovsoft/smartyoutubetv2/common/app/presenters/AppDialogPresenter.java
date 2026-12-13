@@ -38,6 +38,19 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     private boolean mBackupIsOverlay;
     private boolean mBackupIsExpandable;
 
+    /**
+     * MOD: receives the content of a dialog instead of showing it (used for inline previews on the settings page)
+     */
+    public interface OnCaptureListener {
+        void onCapture(CharSequence title, List<OptionCategory> categories);
+    }
+
+    private static OnCaptureListener sCaptureListener;
+
+    public static void setCaptureListener(OnCaptureListener listener) {
+        sCaptureListener = listener;
+    }
+
     public AppDialogPresenter(Context context) {
         super(context);
         mCategories = new ArrayList<>();
@@ -122,6 +135,13 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     }
 
     public void showDialog(CharSequence dialogTitle, Runnable onFinish) {
+        if (sCaptureListener != null) {
+            List<OptionCategory> captured = mCategories;
+            resetData();
+            sCaptureListener.onCapture(dialogTitle, captured);
+            return;
+        }
+
         mTitle = dialogTitle;
         mOnFinish.add(onFinish);
         

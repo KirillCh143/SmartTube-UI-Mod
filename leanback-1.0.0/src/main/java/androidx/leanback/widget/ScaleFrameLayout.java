@@ -52,6 +52,33 @@ public class ScaleFrameLayout extends FrameLayout {
         super(context, attrs, defStyle);
     }
 
+    private int mMaskRight;
+    private int mMaskBottom;
+
+    /**
+     * MOD: while the sidebar is expanded, don't draw content in the area (parent coordinates)
+     * above the first menu item and to the left of the content start.
+     */
+    public void setTopLeftMask(int right, int bottom) {
+        if (mMaskRight != right || mMaskBottom != bottom) {
+            mMaskRight = right;
+            mMaskBottom = bottom;
+            invalidate();
+        }
+    }
+
+    @Override
+    protected void dispatchDraw(android.graphics.Canvas canvas) {
+        if (mMaskRight > 0 && mMaskBottom > 0) {
+            int save = canvas.save();
+            canvas.clipRect(-getLeft(), -getTop(), mMaskRight - getLeft(), mMaskBottom - getTop(), android.graphics.Region.Op.DIFFERENCE);
+            super.dispatchDraw(canvas);
+            canvas.restoreToCount(save);
+        } else {
+            super.dispatchDraw(canvas);
+        }
+    }
+
     public void setLayoutScaleX(float scaleX) {
         if (scaleX != mLayoutScaleX) {
             mLayoutScaleX = scaleX;

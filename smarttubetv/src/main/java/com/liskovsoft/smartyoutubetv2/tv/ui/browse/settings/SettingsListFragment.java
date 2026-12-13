@@ -1,0 +1,420 @@
+package com.liskovsoft.smartyoutubetv2.tv.ui.browse.settings;
+
+import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.leanback.app.BrowseSupportFragment;
+import androidx.leanback.widget.ArrayObjectAdapter;
+import androidx.leanback.widget.ItemBridgeAdapter;
+import androidx.leanback.widget.Presenter;
+import androidx.leanback.widget.VerticalGridView;
+import android.widget.ImageView;
+import androidx.core.content.ContextCompat;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.SettingsSection;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Settings page: list of settings on the left, sub items of the focused setting on the right.<br/>
+ * Sub items become active (focusable) after the setting is clicked.
+ */
+public class SettingsListFragment extends Fragment implements SettingsSection,
+        BrowseSupportFragment.MainFragmentAdapterProvider {
+    private final BrowseSupportFragment.MainFragmentAdapter<Fragment> mMainFragmentAdapter =
+            new BrowseSupportFragment.MainFragmentAdapter<>(this);
+    private final ArrayObjectAdapter mAdapter = new ArrayObjectAdapter(new ItemPresenter());
+    private final ArrayObjectAdapter mPanelAdapter = new ArrayObjectAdapter(new PanelItemPresenter());
+    private final List<SettingsGroup> mPendingUpdates = new ArrayList<>();
+    private VerticalGridView mList;
+    private VerticalGridView mPanelList;
+    private SettingsItem mFocusedItem;
+    private View mFocusedView;
+    private boolean mPanelActive;
+    private int mLoadToken;
+    private final android.os.Handler mHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable mDisarmRunnable = () -> AppDialogPresenter.setCaptureListener(null);
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getMainFragmentAdapter().getFragmentHost() != null) {
+            getMainFragmentAdapter().getFragmentHost().notifyDataReady(getMainFragmentAdapter());
+        }
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View root = inflater.inflate(R.layout.settings_page, container, false);
+
+        mList = root.findViewById(R.id.settings_list);
+        mPanelList = root.findViewById(R.id.settings_panel_list);
+
+        mList.setAdapter(new ItemBridgeAdapter(mAdapter));
+        mPanelList.setAdapter(new ItemBridgeAdapter(mPanelAdapter));
+
+        // The page frame keeps the full screen width but is shifted by the sidebar.
+        // So keep the right panel inside the visible area.
+        root.getViewTreeObserver().addOnPreDrawListener(() -> {
+            updatePanelEndMargin();
+            return true;
+        });
+        setPanelActive(false);
+
+        // Apply updates that came before the view was ready
+        for (SettingsGroup group : mPendingUpdates) {
+            update(group);
+        }
+        mPendingUpdates.clear();
+
+        if (getMainFragmentAdapter().getFragmentHost() != null) {
+            getMainFragmentAdapter().getFragmentHost().notifyViewCreated(getMainFragmentAdapter());
+        }
+
+        return root;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Settings could be changed in a dialog
+        if (mFocusedItem != null) {
+            loadPanel(mFocusedItem);
+        }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        disarmCapture();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        disarmCapture();
+        mList = null;
+        mPanelList = null;
+        mFocusedView = null;
+    }
+
+    @Override
+    public BrowseSupportFragment.MainFragmentAdapter<Fragment> getMainFragmentAdapter() {
+        return mMainFragmentAdapter;
+    }
+
+    @Override
+    public void update(SettingsGroup group) {
+        if (mList == null) {
+            mPendingUpdates.add(group);
+            return;
+        }
+
+        mAdapter.clear();
+
+        if (group != null) {
+            for (SettingsItem item : group.getItems()) {
+                mAdapter.add(item);
+            }
+        }
+
+        if (mAdapter.size() > 0) {
+            loadPanel((SettingsItem) mAdapter.get(0));
+        }
+    }
+
+    @Override
+    public void clear() {
+        mAdapter.clear();
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return mAdapter.size() == 0 && mPendingUpdates.isEmpty();
+    }
+
+    /**
+     * Collect the content of the settings dialog without showing it.<br/>
+     * Some presenters build the dialog asynchronously, so the capture stays armed for a while.
+     */
+    private void loadPanel(SettingsItem item) {
+        mFocusedItem = item;
+
+        disarmCapture();
+
+        if (mPanelList == null) {
+            return;
+        }
+
+        mPanelAdapter.clear();
+
+        // Don't expose settings content if the password is set
+        if (item == null || GeneralData.instance(getContext()).getSettingsPassword() != null) {
+            return;
+        }
+
+        final int token = ++mLoadToken;
+
+        AppDialogPresenter.setCaptureListener((title, categories) -> {
+            AppDialogPresenter.setCaptureListener(null);
+
+            if (token != mLoadToken || mPanelList == null || categories == null) {
+                return;
+            }
+
+            mPanelAdapter.clear();
+
+            for (OptionCategory category : categories) {
+                if (category.options != null && !category.options.isEmpty()) {
+                    mPanelAdapter.add(category);
+                }
+            }
+        });
+
+        mHandler.postDelayed(mDisarmRunnable, 3000);
+
+        try {
+            item.onClick.run();
+        } catch (Exception e) {
+            disarmCapture();
+        }
+    }
+
+    private void disarmCapture() {
+        mHandler.removeCallbacks(mDisarmRunnable);
+        AppDialogPresenter.setCaptureListener(null);
+    }
+
+    private void updatePanelEndMargin() {
+        if (mPanelList == null || mPanelList.getParent() == null) {
+            return;
+        }
+
+        View page = (View) mPanelList.getParent();
+        View frame = page.getParent() instanceof View ? (View) page.getParent() : null;
+
+        if (frame == null || !(frame.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+
+        int shift = ((ViewGroup.MarginLayoutParams) frame.getLayoutParams()).getMarginStart();
+        int margin = shift + getResources().getDimensionPixelSize(R.dimen.settings_panel_end_gap);
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mPanelList.getLayoutParams();
+
+        if (params.getMarginEnd() != margin) {
+            params.setMarginEnd(margin);
+            mPanelList.setLayoutParams(params);
+        }
+    }
+
+    private void setPanelActive(boolean active) {
+        mPanelActive = active;
+
+        if (mPanelList == null) {
+            return;
+        }
+
+        mPanelList.setFocusable(active);
+        mPanelList.setFocusableInTouchMode(active);
+        // Update already bound rows right now (rebind happens later)
+        for (int i = 0; i < mPanelList.getChildCount(); i++) {
+            View child = mPanelList.getChildAt(i);
+            child.setFocusable(active);
+            child.setFocusableInTouchMode(active);
+        }
+        mPanelAdapter.notifyArrayItemRangeChanged(0, mPanelAdapter.size());
+    }
+
+    private void activatePanel() {
+        if (mPanelAdapter.size() == 0) {
+            return;
+        }
+
+        setPanelActive(true);
+        mPanelList.post(() -> {
+            if (mPanelList != null) {
+                mPanelList.setSelectedPosition(0);
+                View first = mPanelList.getChildAt(0);
+                if (first != null) {
+                    first.requestFocus();
+                } else {
+                    mPanelList.requestFocus();
+                }
+            }
+        });
+    }
+
+    private void deactivatePanel() {
+        setPanelActive(false);
+
+        if (mFocusedView != null) {
+            mFocusedView.requestFocus();
+        }
+    }
+
+    private void onItemClicked(SettingsItem item) {
+        disarmCapture();
+        String password = GeneralData.instance(getContext()).getSettingsPassword();
+
+        if (password == null) {
+            if (mPanelAdapter.size() > 0 && item == mFocusedItem) {
+                activatePanel();
+            } else {
+                item.onClick.run();
+            }
+        } else {
+            SimpleEditDialog.showPassword(
+                    getContext(),
+                    getContext().getString(R.string.enter_settings_password),
+                    null,
+                    newValue -> {
+                        if (Utils.passwordMatch(password, newValue)) {
+                            item.onClick.run();
+                            return true;
+                        }
+                        return false;
+                    });
+        }
+    }
+
+    private void onPanelItemClicked(OptionCategory category) {
+        disarmCapture();
+        OptionItem first = category.options.get(0);
+
+        switch (category.type) {
+            case OptionCategory.TYPE_SINGLE_SWITCH:
+                first.onSelect(!first.isSelected());
+                mPanelAdapter.notifyArrayItemRangeChanged(0, mPanelAdapter.size());
+                break;
+            case OptionCategory.TYPE_SINGLE_BUTTON:
+                first.onSelect(true);
+                break;
+            default:
+                AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+                dialog.appendCategory(category);
+                dialog.showDialog(category.title);
+                break;
+        }
+    }
+
+    private final class ItemPresenter extends Presenter {
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.settings_list_item, parent, false);
+            ViewHolder holder = new ViewHolder(view);
+
+            view.setOnFocusChangeListener((v, hasFocus) -> {
+                if (hasFocus && v.getTag() instanceof SettingsItem) {
+                    mFocusedView = v;
+                    SettingsItem item = (SettingsItem) v.getTag();
+                    if (item != mFocusedItem) {
+                        loadPanel(item);
+                    }
+                }
+            });
+            view.setOnClickListener(v -> {
+                if (v.getTag() instanceof SettingsItem) {
+                    onItemClicked((SettingsItem) v.getTag());
+                }
+            });
+
+            return holder;
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder viewHolder, Object item) {
+            viewHolder.view.setTag(item);
+            SettingsItem settingsItem = (SettingsItem) item;
+            ((TextView) viewHolder.view.findViewById(R.id.settings_list_title)).setText(settingsItem.title);
+            ImageView icon = viewHolder.view.findViewById(R.id.settings_list_icon);
+            if (settingsItem.imageResId > 0) {
+                icon.setImageDrawable(ContextCompat.getDrawable(viewHolder.view.getContext(), settingsItem.imageResId));
+                icon.setVisibility(View.VISIBLE);
+            } else {
+                icon.setVisibility(View.INVISIBLE);
+            }
+        }
+
+        @Override
+        public void onUnbindViewHolder(ViewHolder viewHolder) {
+            viewHolder.view.setTag(null);
+        }
+    }
+
+    private final class PanelItemPresenter extends Presenter {
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.settings_panel_item, parent, false);
+
+            view.setOnClickListener(v -> {
+                if (v.getTag() instanceof OptionCategory) {
+                    onPanelItemClicked((OptionCategory) v.getTag());
+                }
+            });
+            view.setOnKeyListener((v, keyCode, event) -> {
+                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_BACK) {
+                    if (event.getAction() == KeyEvent.ACTION_UP) {
+                        deactivatePanel();
+                    }
+                    return true;
+                }
+                return false;
+            });
+
+            return new ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder viewHolder, Object item) {
+            OptionCategory category = (OptionCategory) item;
+            OptionItem first = category.options.get(0);
+            View view = viewHolder.view;
+
+            view.setTag(category);
+            view.setFocusable(mPanelActive);
+            view.setFocusableInTouchMode(mPanelActive);
+
+            CharSequence title = category.title != null ? category.title : first.getTitle();
+            ((TextView) view.findViewById(R.id.settings_panel_item_title)).setText(title);
+
+            TextView value = view.findViewById(R.id.settings_panel_item_value);
+            ImageView toggle = view.findViewById(R.id.settings_panel_item_switch);
+            value.setVisibility(View.GONE);
+            toggle.setVisibility(View.GONE);
+
+            if (category.type == OptionCategory.TYPE_SINGLE_SWITCH) {
+                toggle.setImageResource(first.isSelected() ? R.drawable.settings_check_on : R.drawable.settings_check_off);
+                toggle.setVisibility(View.VISIBLE);
+            } else if (category.type == OptionCategory.TYPE_RADIO_LIST) {
+                for (OptionItem option : category.options) {
+                    if (option.isSelected()) {
+                        value.setText(option.getTitle());
+                        value.setVisibility(View.VISIBLE);
+                        break;
+                    }
+                }
+            }
+        }
+
+        @Override
+        public void onUnbindViewHolder(ViewHolder viewHolder) {
+            viewHolder.view.setTag(null);
+        }
+    }
+}

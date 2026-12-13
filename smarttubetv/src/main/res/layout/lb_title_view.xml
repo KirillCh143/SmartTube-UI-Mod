@@ -59,6 +59,7 @@
                 android:singleLine="true"
                 android:textColor="@android:color/white"
                 android:textSize="19sp"
+                android:paddingBottom="2dp"
                 style="@style/TextAppearance.Leanback.Header"
                 android:visibility="gone" />
         </LinearLayout>

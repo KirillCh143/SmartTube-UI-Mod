@@ -765,4 +765,5 @@
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
     </plurals>
+    <string name="settings_open">Open</string>
 </resources>
