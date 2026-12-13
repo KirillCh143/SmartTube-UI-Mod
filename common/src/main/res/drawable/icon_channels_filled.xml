@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source: icons/filled/Каналы_fill.svg (selected state of the sidebar icon) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 4 2 a 2 2 0 0 0 -2 2 v 16 a 2 2 0 0 0 2 2 h 16 a 2 2 0 0 0 2 -2 V 4 a 2 2 0 0 0 -2 -2 H 4 Z m 8 10.5 a 3.5 3.5 0 1 1 0 -7 3.5 3.5 0 0 1 0 7 Z m -6.467 5.821 A 7.001 7.001 0 0 1 18.928 20 H 5.072 a 7 7 0 0 1 .461 -1.679 Z"/>
+</vector>

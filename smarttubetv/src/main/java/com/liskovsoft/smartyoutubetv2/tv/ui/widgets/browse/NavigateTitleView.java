@@ -400,7 +400,13 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     }
 
     private void onAccountFocusChanged(SearchOrbView orb, boolean hasFocus) {
+        com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter.setTitleFocused(hasFocus);
         Colors current = orb.getOrbColors();
+
+        // Default (not signed in) icon only: the avatar photo stays as is
+        if (current.iconColor != Color.TRANSPARENT) {
+            orb.setOrbIcon(ContextCompat.getDrawable(getContext(), hasFocus ? R.drawable.browse_title_account_filled : R.drawable.browse_title_account));
+        }
 
         if (hasFocus) {
             boolean pill = mIsSidebarExpanded && mAccountGroup != null && mAccountName != null && mAccountName.getVisibility() == View.VISIBLE;
@@ -454,6 +460,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         final Colors[] normal = new Colors[1];
 
         orb.setOnFocusChangeListener((v, hasFocus) -> {
+            com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter.setTitleFocused(hasFocus);
+            orb.setOrbIcon(ContextCompat.getDrawable(getContext(), hasFocus ? R.drawable.browse_title_voice_filled : R.drawable.browse_title_voice));
             Colors current = orb.getOrbColors();
 
             if (hasFocus) {

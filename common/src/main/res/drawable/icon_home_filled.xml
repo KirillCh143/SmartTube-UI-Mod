@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source: icons/filled/Главная_fill.svg (selected state of the sidebar icon) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="m 11.485 2.143 -8 4.8 -2 1.2 a 1 1 0 0 0 1.03 1.714 L 3 9.567 V 20 a 2 2 0 0 0 2 2 h 5 v -8 h 4 v 8 h 5 a 2 2 0 0 0 2 -2 V 9.567 l .485 .29 a 1 1 0 0 0 1.03 -1.714 l -2 -1.2 -8 -4.8 a 1 1 0 0 0 -1.03 0 Z"/>
+</vector>

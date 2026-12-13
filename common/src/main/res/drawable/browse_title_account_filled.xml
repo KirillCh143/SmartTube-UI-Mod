@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile icon of the header (not signed in), selected state of browse_title_account: the same outer shape, solid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="17dp"
+    android:height="17dp"
+    android:viewportWidth="430"
+    android:viewportHeight="430">
+    <group
+        android:translateX="-40"
+        android:translateY="-48">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M149 150a107 107 0 1 0 214 0a107 107 0 1 0 -214 0z"/>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M84 374a172 97 0 1 0 344 0a172 97 0 1 0 -344 0z"/>
+    </group>
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source: icons/filled/Музыка_fill.svg (selected state of the sidebar icon) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 12.514 1.909 A 1 1 0 0 0 11 2.766 v 10.992 a 4.5 4.5 0 1 0 2 3.742 V 9.2 l 5.485 3.291 A 1 1 0 0 0 20 11.634 V 6.966 a 1 1 0 0 0 -.485 -.857 l -7 -4.2 h -.001 Z"/>
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source: icons/filled/Shorts_fill.svg (selected state of the sidebar icon) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="m 19.45 3.88 c 1.12 1.82 .48 4.15 -1.42 5.22 l -1.32 .74 .94 .41 c 1.36 .58 2.27 1.85 2.35 3.27 .08 1.43 -.68 2.77 -1.97 3.49 l -8 4.47 c -1.91 1.06 -4.35 .46 -5.48 -1.35 -1.12 -1.82 -.48 -4.15 1.42 -5.22 l 1.33 -.74 -.94 -.41 c -1.36 -.58 -2.27 -1.85 -2.35 -3.27 -.08 -1.43 .68 -2.77 1.97 -3.49 l 8 -4.47 c 1.91 -1.06 4.35 -.46 5.48 1.35 Z M 10 15 l 5 -3 -5 -3 v 6 Z"/>
+</vector>
