@@ -33,6 +33,7 @@ public class SkeletonView extends View {
     private final float mDensity;
     private int mType = TYPE_ROWS;
     private boolean mListLoaded;
+    private final int mBackgroundColor;
     private java.util.function.IntSupplier mTypeSupplier;
     private float mContentStart;
     private ValueAnimator mAnimator;
@@ -40,6 +41,8 @@ public class SkeletonView extends View {
     public SkeletonView(Context context) {
         super(context);
         mDensity = context.getResources().getDisplayMetrics().density;
+        mBackgroundColor = androidx.core.content.ContextCompat.getColor(context,
+                com.liskovsoft.sharedutils.helpers.Helpers.getThemeAttr(context, com.liskovsoft.smartyoutubetv2.tv.R.attr.shelfBackground));
         setFocusable(false);
         setClickable(false);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -166,6 +169,14 @@ public class SkeletonView extends View {
         float height = getHeight() / mDensity;
 
         if (!mListLoaded) {
+            // The page behind has no list yet: its own divider sits at the wrong place, cover it
+            mPaint.setColor(mBackgroundColor);
+            mPaint.setAlpha(255);
+            mRect.set(0, 84f * mDensity, getWidth(), getHeight());
+            canvas.drawRect(mRect, mPaint);
+            mPaint.setColor(COLOR);
+            mPaint.setAlpha(mAnimator != null ? Math.round(255 * (float) mAnimator.getAnimatedValue()) : 255);
+
             // List of the channels
             for (float y = 99.5f; y < height; y += 40.1f) {
                 round(canvas, 9.1f, y, 241.9f, 30.5f);
@@ -180,7 +191,7 @@ public class SkeletonView extends View {
 
         // Grid
         float width = (getWidth() - mContentStart) / mDensity;
-        for (float top = 99.5f; top < height; top += 246.2f) {
+        for (float top = 105f; top < height; top += 246.2f) {
             for (float x = 274.5f; x < width; x += CARD_PITCH) {
                 round(canvas, x, top, CARD_W, CARD_H);
                 round(canvas, x, top + 157.9f, 239.7f, BAR_H);
