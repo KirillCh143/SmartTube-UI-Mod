@@ -234,6 +234,10 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
 
     @Override
     public void showProgressBar(boolean show) {
+        if (mPageController != null) {
+            mPageController.setLoading(show);
+        }
+
         if (show) {
             mProgressBarManager.show();
         } else {

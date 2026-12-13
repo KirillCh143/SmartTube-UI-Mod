@@ -50,6 +50,7 @@ public class SearchPageController implements SearchKeyboardView.Listener {
 
     private static final int MAX_SUGGESTIONS = 10;
     private static final int MAX_SUGGESTIONS_WITH_RESULTS = 5;
+    private boolean mLoading;
 
     private final Host mHost;
     private final Context mContext;
@@ -292,8 +293,18 @@ public class SearchPageController implements SearchKeyboardView.Listener {
         mSuggestionsAdapter.setItems(null, "");
     }
 
+    /**
+     * The results are being loaded: the short list of the suggestions (the skeleton of the results must stay visible)
+     */
+    public void setLoading(boolean loading) {
+        if (mLoading != loading) {
+            mLoading = loading;
+            refreshSuggestionsLimit();
+        }
+    }
+
     private void refreshSuggestionsLimit() {
-        mSuggestionsAdapter.setLimit(mHost.hasResults() ? MAX_SUGGESTIONS_WITH_RESULTS : MAX_SUGGESTIONS);
+        mSuggestionsAdapter.setLimit(mHost.hasResults() || mLoading ? MAX_SUGGESTIONS_WITH_RESULTS : MAX_SUGGESTIONS);
     }
 
     /** History (empty field) has as many items as the suggestions */
