@@ -39,6 +39,11 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
     public void setAlignment(int windowAlignOffsetTop) {
         super.setAlignment(windowAlignOffsetTop);
 
+        // The sidebar list is moved up
+        if (getVerticalGridView() != null) {
+            windowAlignOffsetTop -= getVerticalGridView().getResources().getDimensionPixelSize(R.dimen.browse_headers_top_shift);
+        }
+
         VerticalGridView list = getVerticalGridView();
         if (list == null) {
             return;
