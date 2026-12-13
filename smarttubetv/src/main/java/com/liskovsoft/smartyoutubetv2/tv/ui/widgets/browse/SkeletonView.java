@@ -17,6 +17,7 @@ public class SkeletonView extends View {
     public static final int TYPE_ROWS = 0;
     public static final int TYPE_GRID = 1;
     public static final int TYPE_CHANNELS = 2;
+    public static final int TYPE_SHORTS = 3;
 
     private static final int COLOR = 0xFF2A2A2A;
     private static final int DIVIDER_COLOR = 0xFF2A2A2A;
@@ -125,6 +126,9 @@ public class SkeletonView extends View {
             case TYPE_CHANNELS:
                 drawChannels(canvas);
                 break;
+            case TYPE_SHORTS:
+                drawShorts(canvas);
+                break;
             case TYPE_GRID:
                 drawCardRows(canvas, false);
                 break;
@@ -162,6 +166,21 @@ public class SkeletonView extends View {
             round(canvas, x, top, CARD_W, CARD_H);
             round(canvas, x, top + 157.8f, 239.7f, BAR_H);
             round(canvas, x, top + 193.6f, 141.3f, BAR_H);
+        }
+    }
+
+    /** Vertical cards: the preview and the title (two lines) + the author */
+    private void drawShorts(Canvas canvas) {
+        float width = (getWidth() - mContentStart) / mDensity;
+        float height = getHeight() / mDensity;
+
+        for (float top = 105f; top < height; top += 318.5f) {
+            for (float x = 0; x < width; x += 143f) {
+                round(canvas, x, top, 125f, 208.5f);
+                round(canvas, x, top + 222f, 112f, 18f);
+                round(canvas, x, top + 243f, 84f, 18f);
+                round(canvas, x, top + 272f, 96f, 14f);
+            }
         }
     }
 

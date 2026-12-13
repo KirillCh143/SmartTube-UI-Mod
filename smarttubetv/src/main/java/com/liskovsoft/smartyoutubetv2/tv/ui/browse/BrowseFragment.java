@@ -160,6 +160,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         if (section != null) {
             if (section.getType() == BrowseSection.TYPE_ROW) {
                 return com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView.TYPE_ROWS;
+            } else if (section.getType() == BrowseSection.TYPE_SHORTS_GRID) {
+                return com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView.TYPE_SHORTS;
             } else if (section.getType() == BrowseSection.TYPE_MULTI_GRID) {
                 return com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView.TYPE_CHANNELS;
             }
