@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same insets as the default Material button; corner radius as the white pill of the sidebar; white when active -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <inset android:insetLeft="4dp" android:insetTop="6dp" android:insetRight="4dp" android:insetBottom="6dp">
+            <shape android:shape="rectangle">
+                <solid android:color="#FFFFFF"/>
+                <corners android:radius="12dp"/>
+            </shape>
+        </inset>
+    </item>
+    <item android:state_pressed="true">
+        <inset android:insetLeft="4dp" android:insetTop="6dp" android:insetRight="4dp" android:insetBottom="6dp">
+            <shape android:shape="rectangle">
+                <solid android:color="#FFFFFF"/>
+                <corners android:radius="12dp"/>
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset android:insetLeft="4dp" android:insetTop="6dp" android:insetRight="4dp" android:insetBottom="6dp">
+            <shape android:shape="rectangle">
+                <solid android:color="#5A595B"/>
+                <corners android:radius="12dp"/>
+            </shape>
+        </inset>
+    </item>
+</selector>

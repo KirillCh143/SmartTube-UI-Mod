@@ -176,7 +176,9 @@ public class ErrorSupportFragment extends BrandedSupportFragment {
         FontMetricsInt metrics = getFontMetricsInt(mTextView);
         int underImageBaselineMargin = container.getResources().getDimensionPixelSize(
                 R.dimen.lb_error_under_image_baseline_margin);
-        setTopMargin(mTextView, underImageBaselineMargin + metrics.ascent);
+        // MOD: the gap between the image and the message equals the gap between the message and the button
+        int imageToMessageTrim = (int) (25 * container.getResources().getDisplayMetrics().density);
+        setTopMargin(mTextView, underImageBaselineMargin + metrics.ascent - imageToMessageTrim);
 
         int underMessageBaselineMargin = container.getResources().getDimensionPixelSize(
                 R.dimen.lb_error_under_message_baseline_margin);
