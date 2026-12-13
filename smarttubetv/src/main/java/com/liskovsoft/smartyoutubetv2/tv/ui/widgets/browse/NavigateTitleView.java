@@ -248,6 +248,9 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mSearchPill = findViewById(R.id.title_search_pill);
         mSearchPill.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+        // The focus is in the title bar: no page icon in the sidebar should look current (filled)
+        mSearchPill.setOnFocusChangeListener((v, hasFocus) ->
+                com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter.setTitleFocused(hasFocus));
 
         mAccountView = findViewById(R.id.account_orb);
         // The avatar is smaller than the other orbs
