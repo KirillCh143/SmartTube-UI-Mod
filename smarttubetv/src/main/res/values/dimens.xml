@@ -131,8 +131,8 @@
     <!-- Browse headers spacing. Origin: 21dp -->
     <!--<dimen name="lb_browse_headers_vertical_spacing">10dp</dimen>-->
     <dimen name="browse_headers_vertical_spacing">4dp</dimen>
-    <!-- Sidebar list is moved up: the first item is centered on the page title -->
-    <dimen name="browse_headers_top_shift">32dp</dimen>
+    <!-- Sidebar list is moved up: the first item top is on the line of the first row previews -->
+    <dimen name="browse_headers_top_shift">-16dp</dimen>
 
     <!-- Vine card widget values -->
     <dimen name="lb_basic_card_main_width">140dp</dimen>
