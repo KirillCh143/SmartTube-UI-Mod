@@ -28,7 +28,7 @@ import androidx.leanback.R;
  * <p>A {@link android.widget.TextView} that adjusts text size automatically in response
  * to certain trigger conditions, such as text that wraps over multiple lines.</p>
  */
-class ResizingTextView extends TextView {
+public class ResizingTextView extends TextView {
 
     /**
      * Trigger text resize when text flows into the last line of a multi-line text view.

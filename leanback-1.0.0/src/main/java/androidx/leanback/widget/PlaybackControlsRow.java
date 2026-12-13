@@ -534,9 +534,9 @@ public class PlaybackControlsRow extends Row {
         public RepeatAction(Context context, int repeatAllColor, int repeatOneColor) {
             super(R.id.lb_control_repeat);
             Drawable[] drawables = new Drawable[3];
-            BitmapDrawable repeatDrawable = (BitmapDrawable) getStyledDrawable(context,
+            BitmapDrawable repeatDrawable = getStyledBitmapDrawable(context,
                     R.styleable.lbPlaybackControlsActionIcons_repeat);
-            BitmapDrawable repeatOneDrawable = (BitmapDrawable) getStyledDrawable(context,
+            BitmapDrawable repeatOneDrawable = getStyledBitmapDrawable(context,
                     R.styleable.lbPlaybackControlsActionIcons_repeat_one);
             drawables[INDEX_NONE] = repeatDrawable;
             drawables[INDEX_ALL] = repeatDrawable == null ? null
@@ -599,7 +599,7 @@ public class PlaybackControlsRow extends Row {
          */
         public ShuffleAction(Context context, int highlightColor) {
             super(R.id.lb_control_shuffle);
-            BitmapDrawable uncoloredDrawable = (BitmapDrawable) getStyledDrawable(context,
+            BitmapDrawable uncoloredDrawable = getStyledBitmapDrawable(context,
                     R.styleable.lbPlaybackControlsActionIcons_shuffle);
             Drawable[] drawables = new Drawable[2];
             drawables[INDEX_OFF] = uncoloredDrawable;
@@ -657,7 +657,7 @@ public class PlaybackControlsRow extends Row {
          */
         public HighQualityAction(Context context, int highlightColor) {
             super(R.id.lb_control_high_quality);
-            BitmapDrawable uncoloredDrawable = (BitmapDrawable) getStyledDrawable(context,
+            BitmapDrawable uncoloredDrawable = getStyledBitmapDrawable(context,
                     R.styleable.lbPlaybackControlsActionIcons_high_quality);
             Drawable[] drawables = new Drawable[2];
             drawables[INDEX_OFF] = uncoloredDrawable;
@@ -718,7 +718,7 @@ public class PlaybackControlsRow extends Row {
          */
         public ClosedCaptioningAction(Context context, int highlightColor) {
             super(R.id.lb_control_closed_captioning);
-            BitmapDrawable uncoloredDrawable = (BitmapDrawable) getStyledDrawable(context,
+            BitmapDrawable uncoloredDrawable = getStyledBitmapDrawable(context,
                     R.styleable.lbPlaybackControlsActionIcons_closed_captioning);
             Drawable[] drawables = new Drawable[2];
             drawables[INDEX_OFF] = uncoloredDrawable;
@@ -751,6 +751,22 @@ public class PlaybackControlsRow extends Row {
             return outValue.data;
         }
         return context.getResources().getColor(R.color.lb_playback_icon_highlight_no_theme);
+    }
+
+    /**
+     * Icons may be vectors, but the recolor code needs bitmaps: rasterize when needed.
+     */
+    static BitmapDrawable getStyledBitmapDrawable(Context context, int index) {
+        Drawable drawable = getStyledDrawable(context, index);
+        if (drawable == null || drawable instanceof BitmapDrawable) {
+            return (BitmapDrawable) drawable;
+        }
+
+        final int size = 192;
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        drawable.setBounds(0, 0, size, size);
+        drawable.draw(new Canvas(bitmap));
+        return new BitmapDrawable(context.getResources(), bitmap);
     }
 
     static Drawable getStyledDrawable(Context context, int index) {

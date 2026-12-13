@@ -16,7 +16,10 @@
 
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import android.text.TextUtils;
+import android.widget.TextView;
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
+import androidx.leanback.widget.ResizingTextView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 
@@ -27,7 +30,14 @@ public class DetailsDescriptionPresenter extends AbstractDetailsDescriptionPrese
         Video video = (Video) item;
 
         if (video != null) {
-            viewHolder.getTitle().setText(video.getTitle());
+            TextView title = viewHolder.getTitle();
+            // Single line title: what does not fit is replaced with "..." (no wrapping, no font shrinking)
+            title.setMaxLines(1);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            if (title instanceof ResizingTextView) {
+                ((ResizingTextView) title).setTriggerConditions(0);
+            }
+            title.setText(video.getTitle());
             viewHolder.getSubtitle().setText(video.getAuthor());
             viewHolder.getBody().setText(video.getSecondTitle());
         }

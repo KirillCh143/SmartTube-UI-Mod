@@ -40,13 +40,13 @@ public class PlaybackModeAction extends MultiAction {
 
         mContext = context;
         Drawable[] drawables = new Drawable[7];
-        BitmapDrawable repeatNoneDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_none);
-        BitmapDrawable repeatOneDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_one);
-        BitmapDrawable repeatAllDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_all);
-        BitmapDrawable repeatPauseDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_pause);
-        BitmapDrawable repeatListDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_list);
-        BitmapDrawable repeatShuffleDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_shuffle);
-        BitmapDrawable reverseListDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_reverse_list);
+        BitmapDrawable repeatNoneDrawable = ActionHelpers.toBitmapDrawable(context, ContextCompat.getDrawable(context, R.drawable.action_mode_none));
+        BitmapDrawable repeatOneDrawable = ActionHelpers.toBitmapDrawable(context, ContextCompat.getDrawable(context, R.drawable.action_mode_one));
+        BitmapDrawable repeatAllDrawable = ActionHelpers.toBitmapDrawable(context, ContextCompat.getDrawable(context, R.drawable.action_mode_all));
+        BitmapDrawable repeatPauseDrawable = ActionHelpers.toBitmapDrawable(context, ContextCompat.getDrawable(context, R.drawable.action_mode_pause));
+        BitmapDrawable repeatListDrawable = ActionHelpers.toBitmapDrawable(context, ContextCompat.getDrawable(context, R.drawable.action_mode_list));
+        BitmapDrawable repeatShuffleDrawable = ActionHelpers.toBitmapDrawable(context, ContextCompat.getDrawable(context, R.drawable.action_mode_shuffle));
+        BitmapDrawable reverseListDrawable = ActionHelpers.toBitmapDrawable(context, ContextCompat.getDrawable(context, R.drawable.action_mode_reverse_list));
         drawables[INDEX_NONE] = ActionHelpers.createDrawable(context, repeatNoneDrawable, selectionColor);
         drawables[INDEX_ONE] = ActionHelpers.createDrawable(context, repeatOneDrawable, selectionColor);
         drawables[INDEX_ALL] = ActionHelpers.createDrawable(context, repeatAllDrawable, selectionColor);

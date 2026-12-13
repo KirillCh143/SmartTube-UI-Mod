@@ -27,6 +27,23 @@ public class ActionHelpers {
         return ContextCompat.getColor(context, R.color.gray);
     }
 
+    /**
+     * Player icons are vectors now, but the recolor code works with bitmaps. Rasterize any drawable.
+     */
+    public static BitmapDrawable toBitmapDrawable(Context context, Drawable drawable) {
+        if (drawable == null || drawable instanceof BitmapDrawable) {
+            return (BitmapDrawable) drawable;
+        }
+
+        final int size = 192;
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        drawable.setBounds(0, 0, size, size);
+        drawable.draw(canvas);
+
+        return new BitmapDrawable(context.getResources(), bitmap);
+    }
+
     public static BitmapDrawable createDrawable(Context context, BitmapDrawable bitmapDrawable, int bitmapColor) {
         return bitmapDrawable == null ? null
                 : new BitmapDrawable(context.getResources(),
