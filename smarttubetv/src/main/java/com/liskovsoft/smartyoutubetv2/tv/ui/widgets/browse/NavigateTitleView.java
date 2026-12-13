@@ -227,7 +227,25 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         MediaServiceManager.instance().addAccountListener(this);
 
         // Fixed header: rows that scroll under it must be hidden
-        setBackgroundColor(ContextCompat.getColor(getContext(), Helpers.getThemeAttr(getContext(), R.attr.shelfBackground)));
+        // The sidebar menu starts at the level of the page title: leave its strip above the header free
+        final int bgColor = ContextCompat.getColor(getContext(), Helpers.getThemeAttr(getContext(), R.attr.shelfBackground));
+        final int stripTop = getResources().getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top)
+                - getResources().getDimensionPixelSize(R.dimen.browse_headers_top_shift);
+        final int sidebarWidth = getResources().getDimensionPixelSize(R.dimen.lb_browse_headers_width);
+        final android.graphics.Paint bgPaint = new android.graphics.Paint();
+        bgPaint.setColor(bgColor);
+        setBackground(new android.graphics.drawable.Drawable() {
+            @Override
+            public void draw(android.graphics.Canvas canvas) {
+                android.graphics.Rect b = getBounds();
+                int cut = Math.min(stripTop, b.height());
+                canvas.drawRect(b.left, b.top, b.right, b.top + cut, bgPaint);
+                canvas.drawRect(b.left + sidebarWidth, b.top + cut, b.right, b.bottom, bgPaint);
+            }
+            @Override public void setAlpha(int alpha) {}
+            @Override public void setColorFilter(android.graphics.ColorFilter cf) {}
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        });
 
         setupButtons();
 
