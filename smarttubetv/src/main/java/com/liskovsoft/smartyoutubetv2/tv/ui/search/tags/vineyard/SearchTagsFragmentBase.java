@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.text.TextUtils;
 import android.view.ViewGroup;
 import androidx.leanback.app.RowsSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -13,6 +14,7 @@ import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.ObjectAdapter;
+import androidx.leanback.widget.RowHeaderPresenter;
 import androidx.leanback.widget.RowPresenter.ViewHolder;
 import androidx.leanback.widget.SpeechRecognitionCallback;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -24,11 +26,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
-import com.liskovsoft.smartyoutubetv2.tv.adapter.vineyard.PaginationAdapter;
-import com.liskovsoft.smartyoutubetv2.tv.adapter.vineyard.TagAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomListRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
-import com.liskovsoft.smartyoutubetv2.tv.presenter.vineyard.TagPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchPageController;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.search.SearchSupportFragment;
 
@@ -46,11 +46,11 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     private static final String TAG = SearchTagsFragmentBase.class.getSimpleName();
     private static final int REQUEST_SPEECH = 0x00000010;
 
-    private TagAdapter mSearchTagsAdapter;
-    //private ObjectAdapter mItemResultsAdapter;
-    private ArrayObjectAdapter mResultsAdapter; // contains tags adapter and results adapter (see attachAdapter method)
+    private ArrayObjectAdapter mResultsAdapter; // contains the results rows (see attachAdapter method)
     private ListRowPresenter mResultsPresenter;
-    private TagPresenter mTagsPresenter;
+    // MOD: suggestions/history are shown by the on-screen keyboard page, not as a row
+    private SearchPageController mPageController;
+    private OnItemLongPressedListener mTagLongPressListener;
 
     private boolean mIsStopping;
     private SearchTagsProvider mSearchTagsProvider;
@@ -62,10 +62,10 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
 
         mProgressBarManager = new ProgressBarManager();
         mResultsPresenter = new CustomListRowPresenter();
+        // MOD: the headers of the results rows are smaller than on the home page
+        mResultsPresenter.setHeaderPresenter(new RowHeaderPresenter(R.layout.search_row_header));
         mResultsPresenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
         mResultsAdapter = new ArrayObjectAdapter(mResultsPresenter);
-        mTagsPresenter = new TagPresenter();
-        mSearchTagsAdapter = new TagAdapter(getContext(), mTagsPresenter, "");
         setSearchResultProvider(this);
         setupListenersAndPermissions();
     }
@@ -76,7 +76,118 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
 
         mProgressBarManager.setRootView((ViewGroup) root);
 
+        mPageController = new SearchPageController(root, new SearchPageController.Host() {
+            @Override
+            public String getQuery() {
+                return getSearchBarText();
+            }
+
+            @Override
+            public void setQuery(String query) {
+                setSearchQuery(query, false);
+            }
+
+            @Override
+            public void submitQuery() {
+                String query = getSearchBarText();
+
+                if (!TextUtils.isEmpty(query)) {
+                    SearchTagsFragmentBase.this.submitQuery(query);
+                }
+            }
+
+            @Override
+            public void submitSuggestion(String query) {
+                onItemViewClicked(new Tag(query));
+                // The suggestions are reloaded: don't lose the focus
+                if (getView() != null) {
+                    getView().post(() -> {
+                        if (mPageController != null) {
+                            mPageController.focusSearchButton();
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void onSuggestionLongClick(Tag tag) {
+                if (mTagLongPressListener != null) {
+                    mTagLongPressListener.onItemLongPressed(null, tag);
+                }
+            }
+
+            @Override
+            public void onAboutResultsClicked() {
+                onSearchSettingsClicked();
+            }
+
+            @Override
+            public void finishPage() {
+                if (getActivity() != null) {
+                    getActivity().finish();
+                }
+            }
+
+            @Override
+            public boolean hasResults() {
+                return SearchTagsFragmentBase.this.hasResults();
+            }
+
+            @Override
+            public int getSelectedRow() {
+                return getRowsSupportFragment() != null ? getRowsSupportFragment().getSelectedPosition() : -1;
+            }
+        });
+
         return root;
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mPageController != null) {
+            mPageController.release();
+            mPageController = null;
+        }
+
+        super.onDestroyView();
+    }
+
+    @Override
+    protected void onSearchLayoutStateChanged() {
+        if (mPageController != null) {
+            mPageController.updateLayout();
+        }
+    }
+
+    @Override
+    protected void onResultsFocusTargetChanged(int viewId) {
+        if (mPageController != null) {
+            mPageController.setResultsFocusId(viewId);
+        }
+    }
+
+    /**
+     * Focus the on-screen keyboard (instead of the native text field)
+     */
+    @Override
+    public void focusOnSearchField() {
+        if (mPageController != null) {
+            mPageController.focusKeyboard();
+        }
+    }
+
+    /**
+     * @return true if the back key is consumed by the page (language picker, keyboard)
+     */
+    public boolean onBackPressed() {
+        return mPageController != null && mPageController.onBackPressed();
+    }
+
+    /**
+     * @return true if the "up" key is consumed by the page (return from the results to the keyboard)
+     */
+    public boolean onDpadUp() {
+        return mPageController != null && mPageController.onDpadUp();
     }
 
     @Override
@@ -130,7 +241,7 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     }
 
     protected void setSearchTagsLongPressListener(OnItemLongPressedListener listener) {
-        mTagsPresenter.setOnItemViewLongPressedListener(listener);
+        mTagLongPressListener = listener;
     }
 
     public boolean isStopping() {
@@ -193,23 +304,21 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     }
 
     private void searchTaggedPosts(String query) {
-        mSearchTagsAdapter.setTag(query);
-        mResultsAdapter.clear();
-        mSearchTagsAdapter.clear();
-        performTagSearch(mSearchTagsAdapter);
+        performTagSearch(query);
     }
 
-    private void performTagSearch(TagAdapter adapter) {
+    /**
+     * MOD: the results rows stay on the screen while the user edits the query
+     */
+    private void performTagSearch(String query) {
         if (mSearchTagsProvider == null) {
             return;
         }
 
-        String query = adapter.getAdapterOptions().get(PaginationAdapter.KEY_TAG);
         mSearchTagsProvider.search(query, results -> {
-            adapter.addAllItems(results);
-            attachAdapter(0, adapter);
-            // Same suggestions in the keyboard
-            //displayCompletions(toCompletions(results));
+            if (mPageController != null) {
+                mPageController.setSuggestions(results, query);
+            }
         });
     }
 
@@ -266,17 +375,14 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     }
 
     protected void clearTags() {
-        if (containsAdapter(mSearchTagsAdapter)) {
-            detachAdapter(0);
+        if (mPageController != null) {
+            mPageController.clearSuggestions();
         }
     }
 
     protected void removeTag(Tag tag) {
-        if (containsAdapter(mSearchTagsAdapter)) {
-            mSearchTagsAdapter.remove(tag);
-            if (mSearchTagsAdapter.size() == 0) {
-                detachAdapter(0);
-            }
+        if (mPageController != null) {
+            mPageController.removeSuggestion(tag);
         }
     }
 

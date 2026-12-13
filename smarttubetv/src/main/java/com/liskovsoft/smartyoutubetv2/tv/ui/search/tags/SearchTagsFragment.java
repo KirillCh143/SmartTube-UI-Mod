@@ -342,7 +342,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             return;
         }
 
-        HeaderItem rowHeader = new HeaderItem(group.getTitle());
+        HeaderItem rowHeader = new HeaderItem(getRowTitle(group));
         int mediaGroupId = group.getId(); // Create unique int from category.
 
         VideoGroupObjectAdapter existingAdapter = mSearchGroupAdapters.get(mediaGroupId);
@@ -358,6 +358,19 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
 
             existingAdapter.add(group); // continue row
         }
+    }
+
+    /**
+     * The first row of the results has the title: "Search results for ..."
+     */
+    private String getRowTitle(VideoGroup group) {
+        String title = group.getTitle();
+
+        if (TextUtils.isEmpty(title) && mSearchGroupAdapters.isEmpty() && !TextUtils.isEmpty(mSearchQuery) && getContext() != null) {
+            return getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.search_results_for, mSearchQuery);
+        }
+
+        return title;
     }
 
     private void loadSearchResult(String searchQuery) {

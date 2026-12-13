@@ -26,8 +26,6 @@
             android:focusable="true"
             android:focusableInTouchMode="false"
             >
-        <!-- Should be commented out? Fix voice search activation after fragment restore? -->
-        <requestFocus/>
     </androidx.leanback.widget.SpeechOrbView>
 
     <!-- MOD: rounded search bg (old value: lb_in_app_search_bg) -->
@@ -40,7 +38,7 @@
             android:layout_marginStart="@dimen/lb_search_bar_items_margin_start"
             android:layout_marginTop="@dimen/lb_search_bar_inner_margin_top"
             android:layout_marginBottom="@dimen/lb_search_bar_inner_margin_bottom"
-            android:background="@drawable/rounded_search_bg"
+            android:background="@drawable/search_field_bg"
             >
 
         <ImageView
@@ -61,13 +59,14 @@
                     android:layout_gravity="center_vertical|start"
                     android:layout_marginStart="@dimen/lb_search_bar_edit_text_margin_start"
                     android:layout_centerVertical="true"
-                    android:cursorVisible="true"
+                    android:cursorVisible="false"
                     android:layout_toEndOf="@+id/lb_search_bar_badge"
                     android:editable="true"
                     android:background="@null"
                     android:fontFamily="sans-serif"
-                    android:focusable="true"
-                    android:focusableInTouchMode="true"
+                    android:focusable="false"
+                    android:focusableInTouchMode="false"
+                    android:textStyle="bold"
                     android:imeOptions="normal|flagNoExtractUi|actionSearch"
                     android:inputType="text|textAutoComplete"
                     android:singleLine="true"
@@ -87,7 +86,8 @@
         android:layout_centerVertical="true"
         android:layout_marginEnd="@dimen/search_bar_right_items_margin"
         android:layout_toStartOf="@+id/lb_search_bar_search_orb"
-        android:focusable="true"
+        android:focusable="false"
+        android:visibility="gone"
         android:focusableInTouchMode="false"
         app:searchOrbIcon="@drawable/search_bar_settings_orb"
         app:searchOrbColor="@color/orb_color"
@@ -102,9 +102,41 @@
         android:layout_centerVertical="true"
         android:layout_marginEnd="@dimen/search_bar_right_items_margin"
         android:layout_alignParentEnd="true"
-        android:focusable="true"
+        android:focusable="false"
+        android:visibility="gone"
         android:focusableInTouchMode="false"
         app:searchOrbColor="@color/orb_color"
         app:searchOrbBrightColor="@color/orb_bright_color"
         app:searchOrbIconColor="@color/orb_icon_color" />
+
+    <!-- "About these results": round info button + label. Shown only when the results are on the screen -->
+    <LinearLayout
+        android:id="@+id/search_about_results"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@+id/lb_search_bar_items"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="@dimen/lb_search_bar_items_margin_start"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <ImageView
+            android:id="@+id/search_about_icon"
+            android:layout_width="@dimen/search_round_button_size"
+            android:layout_height="@dimen/search_round_button_size"
+            android:background="@drawable/search_circle_bg"
+            android:duplicateParentState="true"
+            android:padding="9dp"
+            android:src="@drawable/action_info"
+            android:tint="@color/search_item_text"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="@string/search_about_results"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"/>
+    </LinearLayout>
 </merge>

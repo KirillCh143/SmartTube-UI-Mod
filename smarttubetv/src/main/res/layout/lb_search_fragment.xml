@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MOD: "TV" search page.
+    - the top panel (search bar + suggestions + on-screen keyboard) is drawn over the results frame
+    - the results rows live in lb_results_frame, its top margin is changed from code
+      (SearchSupportFragment.updateSearchLayout) when the panel is collapsed/expanded
+    The ids of the original leanback layout are kept: lb_search_frame, lb_results_frame, lb_search_bar.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+             android:id="@+id/lb_search_frame"
+             android:layout_width="match_parent"
+             android:layout_height="match_parent"
+             android:clipChildren="false"
+             android:clipToPadding="false">
+
+    <FrameLayout
+        android:id="@+id/search_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+    <FrameLayout
+        android:id="@+id/lb_results_frame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/search_suggestions_start"/>
+
+    <FrameLayout
+        android:id="@+id/search_top_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <androidx.leanback.widget.SearchBar
+            android:id="@+id/lb_search_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/search_bar_height"
+            android:clipChildren="false"/>
+
+        <!-- Suggestions / history (left) and the on-screen keyboard (center) -->
+        <FrameLayout
+            android:id="@+id/search_keyboard_area"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/search_keyboard_top"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/search_suggestions"
+                android:layout_width="@dimen/search_suggestions_width"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/search_suggestions_start"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:overScrollMode="never"/>
+
+            <com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchKeyboardView
+                android:id="@+id/search_keyboard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/search_keyboard_start"/>
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- Round "back" button on the left edge -->
+    <ImageView
+        android:id="@+id/search_back_button"
+        android:layout_width="@dimen/search_round_button_size"
+        android:layout_height="@dimen/search_round_button_size"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="21dp"
+        android:background="@drawable/search_circle_bg"
+        android:contentDescription="@string/lb_search_bar_hint"
+        android:focusable="true"
+        android:padding="10dp"
+        android:src="@drawable/ic_search_back"
+        android:tint="@color/search_item_text"/>
+    </FrameLayout>
+
+    <!-- Language picker (dims the page and slides in from the right) -->
+    <FrameLayout
+        android:id="@+id/search_language_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B3000000"
+        android:clickable="true"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="@dimen/search_language_panel_width"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:layout_margin="18dp"
+            android:background="@drawable/search_lang_panel_bg">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/search_language_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingBottom="18dp"
+                android:paddingEnd="18dp"
+                android:paddingStart="18dp"
+                android:paddingTop="18dp"/>
+        </FrameLayout>
+    </FrameLayout>
+</FrameLayout>

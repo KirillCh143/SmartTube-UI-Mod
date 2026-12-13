@@ -766,4 +766,15 @@
         <item quantity="other">%s seconds</item>
     </plurals>
     <string name="settings_open">Open</string>
+    <string name="search_about_results">About these results</string>
+    <string name="search_language_title">Choose search language</string>
+    <string name="search_language_desc">This is the language of the keyboard layout, voice search and suggestions.</string>
+    <string name="search_language_recent">Recent</string>
+    <string name="search_language_all">All</string>
+    <string name="search_key_space">SPACE</string>
+    <string name="search_key_clear">CLEAR</string>
+    <string name="search_key_search">SEARCH</string>
+    <string name="search_key_symbols">&amp;123</string>
+    <string name="search_key_letters">ABC</string>
+    <string name="search_results_for">Search results for \"%1$s\"</string>
 </resources>

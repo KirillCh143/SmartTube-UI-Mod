@@ -79,4 +79,12 @@
     <color name="search_pill_text">#FFFFFF</color>
     <color name="orb_focused_color">#FFFFFF</color>
     <color name="orb_focused_icon_color">#000000</color>
+
+    <!-- "TV" search page: white typed text, grey hint, solid pill (see lb_search_bar.xml) -->
+    <color name="lb_search_bar_text">#FFFFFF</color>
+    <color name="lb_search_bar_text_speech_mode">#FFFFFF</color>
+    <color name="lb_search_bar_hint">#777777</color>
+    <color name="lb_search_bar_hint_speech_mode">#777777</color>
+    <integer name="lb_search_bar_speech_mode_background_alpha">255</integer>
+    <integer name="lb_search_bar_text_mode_background_alpha">255</integer>
 </resources>

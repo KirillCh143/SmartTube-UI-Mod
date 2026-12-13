@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header of the results row on the search page: smaller than on the home page -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <androidx.leanback.widget.RowHeaderView
+        android:id="@+id/row_header"
+        style="?rowHeaderStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:fontFamily="sans-serif"
+        android:paddingTop="5dp"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"/>
+
+    <TextView
+        android:id="@+id/row_header_description"
+        style="?rowHeaderDescriptionStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"/>
+</LinearLayout>

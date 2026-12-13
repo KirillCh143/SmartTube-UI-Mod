@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source: icons/head_voice.svg (the same as the home screen voice search button) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 18.063 14.5 a 1 1 0 1 1 1.73 1 A 8.998 8.998 0 0 1 13 19.942 V 22 a 1 1 0 1 1 -2 0 v -2.058 A 8.999 8.999 0 0 1 4.206 15.5 l 0.866 -0.5 l 0.865 -0.5 a 7.002 7.002 0 0 0 12.125 0 Z M 12 1 a 5 5 0 0 1 5 5 v 5 a 5 5 0 0 1 -10 0 V 6 a 5 5 0 0 1 5 -5 Z M 4.572 14.134 a 1 1 0 0 1 1.365 0.366 l -1.731 1 a 1 1 0 0 1 0.366 -1.366 Z M 12 3 a 3 3 0 0 0 -3 3 v 5 a 3 3 0 1 0 6 0 V 6 a 3 3 0 0 0 -3 -3 Z"/>
+</vector>

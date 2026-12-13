@@ -70,7 +70,7 @@
     <dimen name="browse_header_item_margin_start">16dp</dimen>
 
     <!-- Make search bar more compact so more buttons could be added after it. -->
-    <dimen name="lb_search_bar_items_width">600dp</dimen>
+    <dimen name="lb_search_bar_items_width">492dp</dimen>
 
     <!-- Top bar: search pill -->
     <dimen name="lb_search_orb_size">36dp</dimen>
@@ -168,4 +168,31 @@
     <dimen name="settings_page_top_padding">105dp</dimen>
     <dimen name="settings_panel_top_padding">8dp</dimen>
     <dimen name="settings_panel_end_gap">24dp</dimen>
+
+    <!-- ===== "TV" search page (all values are px of the 1920x1080 reference / 2) ===== -->
+    <dimen name="lb_search_bar_items_height">35dp</dimen>
+    <dimen name="lb_search_bar_items_margin_start">9dp</dimen>
+    <dimen name="lb_search_bar_speech_orb_margin_start">78dp</dimen>
+    <dimen name="lb_search_bar_speech_orb_size">36dp</dimen>
+    <dimen name="lb_search_bar_edit_text_margin_start">16dp</dimen>
+    <dimen name="lb_search_bar_text_size">17sp</dimen>
+    <dimen name="lb_search_bar_inner_margin_top">0dp</dimen>
+    <dimen name="lb_search_bar_inner_margin_bottom">0dp</dimen>
+    <!-- Search bar: its vertical center is the center of the pill -->
+    <dimen name="search_bar_height">102dp</dimen>
+    <dimen name="search_keyboard_top">84.5dp</dimen>
+    <dimen name="search_suggestions_start">78dp</dimen>
+    <dimen name="search_suggestions_width">279dp</dimen>
+    <dimen name="search_keyboard_start">357dp</dimen>
+    <dimen name="search_round_button_size">36dp</dimen>
+    <!-- "About these results" next to the field: in the keyboard mode its round icon is centered over the right key column (backspace, 123, language) -->
+    <dimen name="search_about_margin_keyboard">15dp</dimen>
+    <dimen name="search_language_panel_width">342dp</dimen>
+    <!-- Compact search field (the on-screen keyboard is hidden: results are focused) -->
+    <dimen name="search_compact_field_width">314dp</dimen>
+    <!-- Selected results row is aligned to the top of the results frame -->
+    <dimen name="lb_search_browse_rows_align_top">40dp</dimen>
+    <!-- Results rows: where the first row header is placed, keyboard shown / hidden -->
+    <dimen name="search_results_top_expanded">251.5dp</dimen>
+    <dimen name="search_results_top_collapsed">83.5dp</dimen>
 </resources>

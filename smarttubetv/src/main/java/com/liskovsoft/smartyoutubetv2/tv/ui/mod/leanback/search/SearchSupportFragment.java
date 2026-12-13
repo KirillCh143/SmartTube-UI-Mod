@@ -152,6 +152,7 @@ public class SearchSupportFragment extends Fragment {
                 updateFocus();
             }
             updateSearchBarNextFocusId();
+            onSearchLayoutStateChanged();
         }
     };
 
@@ -775,6 +776,22 @@ public class SearchSupportFragment extends Fragment {
         // NOP
     }
 
+    /**
+     * MOD: the results or the visibility of the search bar have been changed
+     */
+    protected void onSearchLayoutStateChanged() {
+        // NOP
+    }
+
+    /**
+     * MOD: the view that should take the focus when the user moves down from the search panel
+     *
+     * @param viewId id of the results grid or 0
+     */
+    protected void onResultsFocusTargetChanged(int viewId) {
+        // NOP
+    }
+
     public void focusOnSearchField() {
         mSearchTextEditor.requestFocus(); // MOD: focus on search field
     }
@@ -873,6 +890,7 @@ public class SearchSupportFragment extends Fragment {
         try {
             mSearchBar.setVisibility(position <=0 || mResultAdapter == null
                     || mResultAdapter.size() == 0 ? View.VISIBLE : View.GONE);
+            onSearchLayoutStateChanged();
         } catch (NullPointerException e) {
             // Fatal Exception: java.lang.NullPointerException
             // Attempt to invoke interface method 'void android.view.autofill.IAutoFillManager.addClient(android.view.autofill
@@ -890,6 +908,7 @@ public class SearchSupportFragment extends Fragment {
                         ? 0 : mRowsSupportFragment.getVerticalGridView().getId();
         
         mSearchBar.setNextFocusDownId(viewId);
+        onResultsFocusTargetChanged(viewId);
     }
 
     void updateFocus() {

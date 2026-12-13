@@ -772,4 +772,15 @@
         <item quantity="other">%s секунды</item>
     </plurals>
     <string name="settings_open">Открыть</string>
+    <string name="search_about_results">Об этих результатах</string>
+    <string name="search_language_title">Выберите язык поиска</string>
+    <string name="search_language_desc">Это язык раскладки клавиатуры, голосового поиска и подсказок.</string>
+    <string name="search_language_recent">Последние</string>
+    <string name="search_language_all">Все</string>
+    <string name="search_key_space">ПРОБЕЛ</string>
+    <string name="search_key_clear">ОЧИСТИТЬ</string>
+    <string name="search_key_search">ПОИСК</string>
+    <string name="search_key_symbols">&amp;123</string>
+    <string name="search_key_letters">АБВ</string>
+    <string name="search_results_for">Результаты поиска по запросу \"%1$s\"</string>
 </resources>
