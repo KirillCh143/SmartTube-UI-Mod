@@ -7,6 +7,7 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -54,6 +55,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private BrowseSectionFragmentFactory mSectionFragmentFactory;
     private Handler mHandler;
     private ProgressBarManager mProgressBarManager;
+    private com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView mSkeletonView;
+    private int mSkeletonContentStart;
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private boolean mIsSidebarExpanded = true;
@@ -97,6 +100,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         View root = super.onCreateView(inflater, container, savedInstanceState);
 
         mProgressBarManager.setRootView((ViewGroup) root);
+        mProgressBarManager.setViewFactory(this::createSkeleton, 200);
         updateProgressBarOffset();
 
         return root;
@@ -143,6 +147,42 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         int contentStart = getResources().getDimensionPixelSize(mIsSidebarExpanded ? R.dimen.lb_browse_rows_margin_start : R.dimen.lb_browse_rail_width);
         mProgressBarManager.setHorizontalOffset(contentStart / 2);
+        mSkeletonContentStart = contentStart;
+
+        if (mSkeletonView != null) {
+            mSkeletonView.setContentStart(contentStart);
+        }
+    }
+
+    private int getSkeletonType() {
+        BrowseSection section = mBrowsePresenter.getCurrentSection();
+
+        if (section != null) {
+            if (section.getType() == BrowseSection.TYPE_ROW) {
+                return com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView.TYPE_ROWS;
+            } else if (section.getType() == BrowseSection.TYPE_MULTI_GRID) {
+                return com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView.TYPE_CHANNELS;
+            }
+        }
+
+        return com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView.TYPE_GRID;
+    }
+
+    /**
+     * Instead of the spinner show the "skeleton" of the page that is going to be loaded
+     */
+    private View createSkeleton(ViewGroup root) {
+        com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView skeleton =
+                new com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView(root.getContext());
+
+        skeleton.setType(getSkeletonType());
+        skeleton.setContentStart(mSkeletonContentStart);
+        mSkeletonView = skeleton;
+
+        root.addView(skeleton, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        return skeleton;
     }
 
     @Override
@@ -516,7 +556,13 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         Runnable callback;
 
         if (show) {
-            callback = mProgressBarManager::show;
+            callback = () -> {
+                // The skeleton may already be on the screen (page switched while loading)
+                if (mSkeletonView != null && mSkeletonView.isAttachedToWindow()) {
+                    mSkeletonView.setType(getSkeletonType());
+                }
+                mProgressBarManager.show();
+            };
         } else {
             callback = mProgressBarManager::hide;
         }

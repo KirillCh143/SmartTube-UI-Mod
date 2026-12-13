@@ -32,6 +32,8 @@ public final class ProgressBarManager {
     boolean mIsShowing;
     private int mPosition = Gravity.CENTER;
     private int mHorizontalOffset;
+    private java.util.function.Function<ViewGroup, View> mViewFactory;
+    private long mShowDelayMs = SHOW_DELAY_MS;
 
     private final Runnable showRunnable = new Runnable() {
         @Override
@@ -42,8 +44,13 @@ public final class ProgressBarManager {
 
             if (mIsShowing) {
                 if (mProgressBarView == null) {
-                    mProgressBarView = createProgressBar(rootView, mPosition);
-                    mProgressBarView.setTranslationX(mHorizontalOffset);
+                    if (mViewFactory != null) {
+                        // Custom view (e.g. the page skeleton) is placed by the factory
+                        mProgressBarView = mViewFactory.apply(rootView);
+                    } else {
+                        mProgressBarView = createProgressBar(rootView, mPosition);
+                        mProgressBarView.setTranslationX(mHorizontalOffset);
+                    }
                 } else if (mUserProvidedProgressBar) {
                     mProgressBarView.setVisibility(View.VISIBLE);
                 }
@@ -97,7 +104,7 @@ public final class ProgressBarManager {
         if (mEnableProgressBar) {
             mIsShowing = true;
             Utils.removeCallbacks(hideRunnable);
-            Utils.postDelayed(showRunnable, System.currentTimeMillis() - mHideTimeMs > HIDE_DELAY_MS ? SHOW_DELAY_MS : 0);
+            Utils.postDelayed(showRunnable, System.currentTimeMillis() - mHideTimeMs > HIDE_DELAY_MS ? mShowDelayMs : 0);
         }
     }
 
@@ -145,6 +152,14 @@ public final class ProgressBarManager {
         mEnableProgressBar = true;
     }
 
+    /**
+     * Creates (adds to the root view) the view shown instead of the spinner. Called each time the loading indicator appears.
+     */
+    public void setViewFactory(java.util.function.Function<ViewGroup, View> factory, long showDelayMs) {
+        mViewFactory = factory;
+        mShowDelayMs = showDelayMs;
+    }
+
     public void setPosition(int position) {
         mPosition = position;
     }
@@ -156,7 +171,7 @@ public final class ProgressBarManager {
     public void setHorizontalOffset(int offsetPx) {
         mHorizontalOffset = offsetPx;
 
-        if (mProgressBarView != null) {
+        if (mProgressBarView != null && mViewFactory == null) {
             mProgressBarView.setTranslationX(offsetPx);
         }
     }
