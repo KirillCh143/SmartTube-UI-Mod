@@ -18,13 +18,28 @@
         android:layout_marginStart="12dp"
         android:background="#333333"/>
 
-    <androidx.leanback.widget.VerticalGridView
-        android:id="@+id/settings_panel_list"
+    <FrameLayout
+        android:id="@+id/settings_panel_container"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="match_parent"
         android:layout_marginStart="12dp"
-        android:clipToPadding="false"
-        android:focusable="false"
-        android:paddingBottom="@dimen/settings_list_item_height"/>
+        android:clipChildren="true">
+
+        <androidx.leanback.widget.VerticalGridView
+            android:id="@+id/settings_panel_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:focusable="false"
+            android:paddingBottom="@dimen/settings_list_item_height"/>
+
+        <androidx.leanback.widget.VerticalGridView
+            android:id="@+id/settings_sub_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/settings_list_item_height"
+            android:visibility="invisible"/>
+    </FrameLayout>
 </LinearLayout>

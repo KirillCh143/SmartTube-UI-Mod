@@ -42,12 +42,23 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
     private final List<SettingsGroup> mPendingUpdates = new ArrayList<>();
     private VerticalGridView mList;
     private VerticalGridView mPanelList;
+    private VerticalGridView mSubList;
+    private View mPanelContainer;
+    private final ArrayObjectAdapter mSubAdapter = new ArrayObjectAdapter(new SubItemPresenter());
+    private final java.util.Map<OptionCategory, OptionItem> mRadioOverride = new java.util.HashMap<>();
+    private OptionCategory mSubCategory;
+    private boolean mSubOpen;
+    private int mSubDescendantFocusability;
     private SettingsItem mFocusedItem;
     private View mFocusedView;
     private boolean mPanelActive;
-    private int mLoadToken;
+    // Dialogs requested by loadPanel() that have not arrived yet (each one must be captured, otherwise it opens for real)
+    private int mPendingCaptures;
     private final android.os.Handler mHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable mDisarmRunnable = () -> AppDialogPresenter.setCaptureListener(null);
+    private final Runnable mDisarmRunnable = () -> {
+        mPendingCaptures = 0;
+        AppDialogPresenter.setCaptureListener(null);
+    };
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -65,9 +76,12 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
 
         mList = root.findViewById(R.id.settings_list);
         mPanelList = root.findViewById(R.id.settings_panel_list);
+        mSubList = root.findViewById(R.id.settings_sub_list);
+        mPanelContainer = root.findViewById(R.id.settings_panel_container);
 
         mList.setAdapter(new ItemBridgeAdapter(mAdapter));
         mPanelList.setAdapter(new ItemBridgeAdapter(mPanelAdapter));
+        mSubList.setAdapter(new ItemBridgeAdapter(mSubAdapter));
 
         // The page frame keeps the full screen width but is shifted by the sidebar.
         // So keep the right panel inside the visible area.
@@ -111,6 +125,9 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
         disarmCapture();
         mList = null;
         mPanelList = null;
+        mSubList = null;
+        mPanelContainer = null;
+        mSubOpen = false;
         mFocusedView = null;
     }
 
@@ -156,7 +173,8 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
     private void loadPanel(SettingsItem item) {
         mFocusedItem = item;
 
-        disarmCapture();
+        resetSub();
+        mRadioOverride.clear();
 
         if (mPanelList == null) {
             return;
@@ -169,12 +187,21 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             return;
         }
 
-        final int token = ++mLoadToken;
+        // The panel may be loaded several times in a row (page update, resume, fast scroll of the sidebar).
+        // Keep the capture armed until every requested dialog has arrived,
+        // otherwise the late one is shown as a real dialog on the right.
+        mPendingCaptures++;
 
         AppDialogPresenter.setCaptureListener((title, categories) -> {
-            AppDialogPresenter.setCaptureListener(null);
+            mPendingCaptures = Math.max(0, mPendingCaptures - 1);
+            boolean latest = mPendingCaptures == 0;
 
-            if (token != mLoadToken || mPanelList == null || categories == null) {
+            if (latest) {
+                disarmCapture();
+            }
+
+            // Only the result of the last request is shown
+            if (!latest || mPanelList == null || categories == null) {
                 return;
             }
 
@@ -187,26 +214,31 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             }
         });
 
+        mHandler.removeCallbacks(mDisarmRunnable);
         mHandler.postDelayed(mDisarmRunnable, 3000);
 
         try {
             item.onClick.run();
         } catch (Exception e) {
-            disarmCapture();
+            mPendingCaptures = Math.max(0, mPendingCaptures - 1);
+            if (mPendingCaptures == 0) {
+                disarmCapture();
+            }
         }
     }
 
     private void disarmCapture() {
+        mPendingCaptures = 0;
         mHandler.removeCallbacks(mDisarmRunnable);
         AppDialogPresenter.setCaptureListener(null);
     }
 
     private void updatePanelEndMargin() {
-        if (mPanelList == null || mPanelList.getParent() == null) {
+        if (mPanelContainer == null || mPanelContainer.getParent() == null) {
             return;
         }
 
-        View page = (View) mPanelList.getParent();
+        View page = (View) mPanelContainer.getParent();
         View frame = page.getParent() instanceof View ? (View) page.getParent() : null;
 
         if (frame == null || !(frame.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
@@ -215,11 +247,11 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
 
         int shift = ((ViewGroup.MarginLayoutParams) frame.getLayoutParams()).getMarginStart();
         int margin = shift + getResources().getDimensionPixelSize(R.dimen.settings_panel_end_gap);
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mPanelList.getLayoutParams();
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mPanelContainer.getLayoutParams();
 
         if (params.getMarginEnd() != margin) {
             params.setMarginEnd(margin);
-            mPanelList.setLayoutParams(params);
+            mPanelContainer.setLayoutParams(params);
         }
     }
 
@@ -261,6 +293,11 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
     }
 
     private void deactivatePanel() {
+        if (mSubOpen) {
+            closeSub(null);
+            return;
+        }
+
         setPanelActive(false);
 
         if (mFocusedView != null) {
@@ -305,11 +342,216 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             case OptionCategory.TYPE_SINGLE_BUTTON:
                 first.onSelect(true);
                 break;
+            case OptionCategory.TYPE_RADIO_LIST:
+            case OptionCategory.TYPE_CHECKBOX_LIST:
+                openSub(category);
+                break;
             default:
                 AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
                 dialog.appendCategory(category);
                 dialog.showDialog(category.title);
                 break;
+        }
+    }
+
+    private long slideDuration() {
+        return 250;
+    }
+
+    private int slideWidth() {
+        int w = mPanelContainer != null ? mPanelContainer.getWidth() : 0;
+        return w > 0 ? w : getResources().getDisplayMetrics().widthPixels;
+    }
+
+    /**
+     * Current sub items slide under the settings list, new ones come from the right.
+     */
+    private void openSub(OptionCategory category) {
+        if (mSubOpen || mSubList == null) {
+            return;
+        }
+
+        mSubCategory = category;
+        mSubAdapter.clear();
+        int selected = 0;
+        for (int i = 0; i < category.options.size(); i++) {
+            OptionItem option = category.options.get(i);
+            mSubAdapter.add(option);
+            if (category.type == OptionCategory.TYPE_RADIO_LIST && isRadioSelected(category, option)) {
+                selected = i;
+            }
+        }
+
+        mSubOpen = true;
+        mSubDescendantFocusability = mPanelList.getDescendantFocusability();
+        mPanelList.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+
+        final int width = slideWidth();
+        mSubList.setTranslationX(width);
+        mSubList.setVisibility(View.VISIBLE);
+        mSubList.animate().translationX(0).setDuration(slideDuration()).setListener(null).start();
+        mPanelList.animate().translationX(-width).setDuration(slideDuration()).start();
+
+        final int position = selected;
+        mSubList.post(() -> {
+            if (mSubList == null) {
+                return;
+            }
+            mSubList.setSelectedPosition(position);
+            View row = mSubList.getChildAt(Math.max(0, position - mSubList.getChildAdapterPosition(mSubList.getChildAt(0))));
+            if (row != null) {
+                row.requestFocus();
+            } else {
+                mSubList.requestFocus();
+            }
+        });
+    }
+
+    private void closeSub(Runnable onClosed) {
+        if (!mSubOpen || mSubList == null) {
+            return;
+        }
+
+        mSubOpen = false;
+
+        final int width = slideWidth();
+        mPanelList.animate().translationX(0).setDuration(slideDuration()).start();
+        mSubList.animate().translationX(width).setDuration(slideDuration())
+                .setListener(new android.animation.AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(android.animation.Animator animation) {
+                        if (mSubList != null && !mSubOpen) {
+                            mSubList.setVisibility(View.INVISIBLE);
+                        }
+                    }
+                }).start();
+
+        mPanelList.setDescendantFocusability(mSubDescendantFocusability);
+
+        // Return focus to the row that was opened
+        int index = -1;
+        for (int i = 0; i < mPanelAdapter.size(); i++) {
+            if (mPanelAdapter.get(i) == mSubCategory) {
+                index = i;
+                break;
+            }
+        }
+
+        final int position = Math.max(0, index);
+        mPanelList.setSelectedPosition(position);
+        mPanelList.post(() -> {
+            if (mPanelList == null) {
+                return;
+            }
+            View row = mPanelList.findViewHolderForAdapterPosition(position) != null ?
+                    mPanelList.findViewHolderForAdapterPosition(position).itemView : null;
+            if (row != null) {
+                row.requestFocus();
+            }
+        });
+
+        if (onClosed != null) {
+            onClosed.run();
+        }
+    }
+
+    private void resetSub() {
+        if (mSubList == null) {
+            mSubOpen = false;
+            return;
+        }
+
+        if (mSubOpen) {
+            mPanelList.setDescendantFocusability(mSubDescendantFocusability);
+        }
+
+        mSubOpen = false;
+        mSubList.animate().cancel();
+        mPanelList.animate().cancel();
+        mSubList.setVisibility(View.INVISIBLE);
+        mPanelList.setTranslationX(0);
+        mSubAdapter.clear();
+    }
+
+    private boolean isRadioSelected(OptionCategory category, OptionItem option) {
+        OptionItem override = mRadioOverride.get(category);
+        return override != null ? override == option : option.isSelected();
+    }
+
+    private void onSubItemClicked(OptionItem option) {
+        if (mSubCategory == null) {
+            return;
+        }
+
+        if (mSubCategory.type == OptionCategory.TYPE_RADIO_LIST) {
+            option.onSelect(true);
+            mRadioOverride.put(mSubCategory, option);
+            mPanelAdapter.notifyArrayItemRangeChanged(0, mPanelAdapter.size());
+            closeSub(null);
+        } else {
+            boolean selected = !option.isSelected();
+
+            if (selected) {
+                OptionItem[] radioItems = option.getRadio();
+                if (radioItems != null) {
+                    for (OptionItem radioItem : radioItems) {
+                        radioItem.onSelect(false);
+                    }
+                }
+            }
+
+            option.onSelect(selected);
+            mSubAdapter.notifyArrayItemRangeChanged(0, mSubAdapter.size());
+        }
+    }
+
+    private final class SubItemPresenter extends Presenter {
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.settings_panel_item, parent, false);
+            view.setFocusable(true);
+            view.setFocusableInTouchMode(true);
+
+            view.setOnClickListener(v -> {
+                if (v.getTag() instanceof OptionItem) {
+                    onSubItemClicked((OptionItem) v.getTag());
+                }
+            });
+            view.setOnKeyListener((v, keyCode, event) -> {
+                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_BACK) {
+                    if (event.getAction() == KeyEvent.ACTION_UP) {
+                        closeSub(null);
+                    }
+                    return true;
+                }
+                return false;
+            });
+
+            return new ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder viewHolder, Object item) {
+            OptionItem option = (OptionItem) item;
+            View view = viewHolder.view;
+            view.setTag(option);
+
+            ((TextView) view.findViewById(R.id.settings_panel_item_title)).setText(option.getTitle());
+            view.findViewById(R.id.settings_panel_item_value).setVisibility(View.GONE);
+
+            ImageView icon = view.findViewById(R.id.settings_panel_item_switch);
+            icon.setVisibility(View.VISIBLE);
+
+            if (mSubCategory != null && mSubCategory.type == OptionCategory.TYPE_RADIO_LIST) {
+                icon.setImageResource(isRadioSelected(mSubCategory, option) ? R.drawable.settings_radio_on : R.drawable.settings_radio_off);
+            } else {
+                icon.setImageResource(option.isSelected() ? R.drawable.settings_check_on : R.drawable.settings_check_off);
+            }
+        }
+
+        @Override
+        public void onUnbindViewHolder(ViewHolder viewHolder) {
+            viewHolder.view.setTag(null);
         }
     }
 
@@ -403,7 +645,7 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
                 toggle.setVisibility(View.VISIBLE);
             } else if (category.type == OptionCategory.TYPE_RADIO_LIST) {
                 for (OptionItem option : category.options) {
-                    if (option.isSelected()) {
+                    if (isRadioSelected(category, option)) {
                         value.setText(option.getTitle());
                         value.setVisibility(View.VISIBLE);
                         break;
