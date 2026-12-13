@@ -33,6 +33,7 @@ public class SkeletonView extends View {
     private final float mDensity;
     private int mType = TYPE_ROWS;
     private boolean mListLoaded;
+    private java.util.function.IntSupplier mTypeSupplier;
     private float mContentStart;
     private ValueAnimator mAnimator;
 
@@ -50,6 +51,13 @@ public class SkeletonView extends View {
     public void setListLoaded(boolean loaded) {
         mListLoaded = loaded;
         invalidate();
+    }
+
+    /**
+     * The page may be switched while the skeleton is on the screen: the type is polled on each frame
+     */
+    public void setTypeSupplier(java.util.function.IntSupplier supplier) {
+        mTypeSupplier = supplier;
     }
 
     public void setType(int type) {
@@ -94,6 +102,13 @@ public class SkeletonView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if (mTypeSupplier != null) {
+            int type = mTypeSupplier.getAsInt();
+            if (type != mType) {
+                setType(type);
+            }
+        }
+
         mPaint.setColor(COLOR);
         // setColor() resets alpha: restore the pulse value
         if (mAnimator != null) {

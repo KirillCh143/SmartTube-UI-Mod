@@ -176,6 +176,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 new com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.SkeletonView(root.getContext());
 
         skeleton.setType(getSkeletonType());
+        skeleton.setTypeSupplier(this::getSkeletonType);
         skeleton.setContentStart(mSkeletonContentStart);
         mSkeletonView = skeleton;
 
