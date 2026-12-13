@@ -76,7 +76,7 @@
     <dimen name="lb_search_orb_size">36dp</dimen>
     <dimen name="title_account_group_width">265dp</dimen>
     <!-- Avatar: the same size as the gray circle (not signed in) and the voice search button; its center is on the same line with the sidebar icons -->
-    <dimen name="title_account_orb_size">36dp</dimen>
+    <dimen name="title_account_orb_size">35dp</dimen>
     <!-- Center of the avatar (on the same line with the sidebar icons) and the start of the name (on the same line with the sidebar labels) -->
     <dimen name="title_account_orb_center">42dp</dimen>
     <dimen name="title_account_name_start">84dp</dimen>
