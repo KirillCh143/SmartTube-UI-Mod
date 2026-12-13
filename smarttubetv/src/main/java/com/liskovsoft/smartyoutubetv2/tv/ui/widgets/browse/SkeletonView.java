@@ -32,6 +32,7 @@ public class SkeletonView extends View {
     private final RectF mRect = new RectF();
     private final float mDensity;
     private int mType = TYPE_ROWS;
+    private boolean mListLoaded;
     private float mContentStart;
     private ValueAnimator mAnimator;
 
@@ -43,7 +44,18 @@ public class SkeletonView extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
+    /**
+     * Channels page: the list of the channels has arrived, only the grid on the right is still loading
+     */
+    public void setListLoaded(boolean loaded) {
+        mListLoaded = loaded;
+        invalidate();
+    }
+
     public void setType(int type) {
+        if (type != mType) {
+            mListLoaded = false;
+        }
         mType = type;
         invalidate();
     }
@@ -138,16 +150,18 @@ public class SkeletonView extends View {
     private void drawChannels(Canvas canvas) {
         float height = getHeight() / mDensity;
 
-        // List of the channels
-        for (float y = 99.5f; y < height; y += 40.1f) {
-            round(canvas, 9.1f, y, 241.9f, 30.5f);
-        }
+        if (!mListLoaded) {
+            // List of the channels
+            for (float y = 99.5f; y < height; y += 40.1f) {
+                round(canvas, 9.1f, y, 241.9f, 30.5f);
+            }
 
-        // Divider
-        mPaint.setColor(DIVIDER_COLOR);
-        mRect.set(259f * mDensity, 84f * mDensity, 260f * mDensity, getHeight());
-        canvas.drawRect(mRect, mPaint);
-        mPaint.setColor(COLOR);
+            // Divider
+            mPaint.setColor(DIVIDER_COLOR);
+            mRect.set(259f * mDensity, 84f * mDensity, 260f * mDensity, getHeight());
+            canvas.drawRect(mRect, mPaint);
+            mPaint.setColor(COLOR);
+        }
 
         // Grid
         float width = (getWidth() - mContentStart) / mDensity;

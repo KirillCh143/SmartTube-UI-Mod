@@ -378,6 +378,11 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     public void updateSection(VideoGroup group) {
         restoreMainFragment();
 
+        // Channels page: the list on the left is shown, the skeleton stays only under the grid
+        if (mSkeletonView != null && group.getPosition() == 0 && !group.isEmpty() && mSkeletonView.isAttachedToWindow()) {
+            mSkeletonView.setListLoaded(true);
+        }
+
         mSectionFragmentFactory.updateCurrentFragment(group);
 
         fixInvisibleSearchOrb();
