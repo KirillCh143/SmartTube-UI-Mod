@@ -172,6 +172,7 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
      */
     private void loadPanel(SettingsItem item) {
         mFocusedItem = item;
+        markSelectedItem();
 
         resetSub();
         mRadioOverride.clear();
@@ -224,6 +225,20 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             if (mPendingCaptures == 0) {
                 disarmCapture();
             }
+        }
+    }
+
+    /**
+     * Keep the selected setting highlighted while the focus is in its sub items
+     */
+    private void markSelectedItem() {
+        if (mList == null) {
+            return;
+        }
+
+        for (int i = 0; i < mList.getChildCount(); i++) {
+            View child = mList.getChildAt(i);
+            child.setActivated(child.getTag() != null && child.getTag() == mFocusedItem);
         }
     }
 
@@ -582,6 +597,7 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
         @Override
         public void onBindViewHolder(ViewHolder viewHolder, Object item) {
             viewHolder.view.setTag(item);
+            viewHolder.view.setActivated(item == mFocusedItem);
             SettingsItem settingsItem = (SettingsItem) item;
             ((TextView) viewHolder.view.findViewById(R.id.settings_list_title)).setText(settingsItem.title);
             ImageView icon = viewHolder.view.findViewById(R.id.settings_list_icon);

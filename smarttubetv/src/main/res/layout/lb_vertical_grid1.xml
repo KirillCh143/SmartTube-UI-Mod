@@ -26,5 +26,6 @@
     android:layout_height="match_parent"
     android:layout_gravity="top|left"
     android:clipToPadding="false"
+    android:verticalSpacing="0dp"
     lb:columnWidth="wrap_content"
     style="?attr/itemsVerticalGridStyle"/>

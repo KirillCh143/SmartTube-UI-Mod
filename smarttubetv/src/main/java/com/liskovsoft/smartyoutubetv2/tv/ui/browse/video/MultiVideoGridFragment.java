@@ -41,6 +41,8 @@ import java.util.List;
 
 public class MultiVideoGridFragment extends MultiGridFragment implements VideoSection {
     private static final String TAG = MultiVideoGridFragment.class.getSimpleName();
+    // The "TV" look of the channels page has no filter field (the list starts right at the top)
+    private static final boolean SHOW_CHANNELS_FILTER = false;
     private HeaderVideoGroupObjectAdapter mGridAdapter1;
     private VideoGroupObjectAdapter mGridAdapter2;
     private final List<VideoGroup> mPendingUpdates1 = new ArrayList<>();
@@ -167,7 +169,9 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         if (browseGrid != null) {
             // Don't remove padding at all. This could cause weird card zooming.
-            browseGrid.setPadding(browseGrid.getPaddingLeft() / 3, browseGrid.getPaddingTop(), browseGrid.getPaddingRight(), browseGrid.getPaddingBottom());
+            // Gap between the divider line (left edge of the grid) and the videos
+            int dividerGap = Math.round(getResources().getDimension(R.dimen.channels_divider_gap));
+            browseGrid.setPadding(browseGrid.getPaddingLeft() / 3 + dividerGap, browseGrid.getPaddingTop(), browseGrid.getPaddingRight(), browseGrid.getPaddingBottom());
         }
     }
 
@@ -333,7 +337,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     }
 
     private void addSearchHeader() {
-        if (mGridAdapter1 == null || mGridAdapter1.getHeader() != null || !getMainUIData().isChannelsFilterEnabled()) {
+        if (!SHOW_CHANNELS_FILTER || mGridAdapter1 == null || mGridAdapter1.getHeader() != null || !getMainUIData().isChannelsFilterEnabled()) {
             return;
         }
 

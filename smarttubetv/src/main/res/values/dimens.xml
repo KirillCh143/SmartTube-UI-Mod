@@ -14,8 +14,8 @@
     <dimen name="tiny_card_width">150dp</dimen>
     <dimen name="tiny_card_height">25dp</dimen>
 
-    <dimen name="channel_card_width">200dp</dimen>
-    <dimen name="channel_card_height">30dp</dimen>
+    <dimen name="channel_card_width">210dp</dimen>
+    <dimen name="channel_card_height">39dp</dimen>
     <dimen name="channel_card_text_width">140dp</dimen>
 
     <dimen name="settings_image_size">70dp</dimen>
@@ -195,4 +195,6 @@
     <!-- Results rows: where the first row header is placed, keyboard shown / hidden -->
     <dimen name="search_results_top_expanded">251.5dp</dimen>
     <dimen name="search_results_top_collapsed">83.5dp</dimen>
+    <!-- Channels page: gap between the divider line and the videos (32px in the 1920x1080 reference) -->
+    <dimen name="channels_divider_gap">16dp</dimen>
 </resources>
