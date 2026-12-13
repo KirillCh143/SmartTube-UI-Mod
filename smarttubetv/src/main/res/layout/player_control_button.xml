@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One button of the player controls. Icon, text pill or avatar, see ControlButtonPresenter -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:minWidth="@dimen/player_button_size"
+    android:minHeight="@dimen/player_button_size"
+    android:focusable="true"
+    android:clickable="true"
+    android:background="@drawable/player_button_bg"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="@dimen/player_button_icon"
+        android:layout_height="@dimen/player_button_icon"
+        android:layout_gravity="center"
+        android:duplicateParentState="true"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:duplicateParentState="true"
+        android:paddingStart="@dimen/player_button_text_padding"
+        android:paddingEnd="@dimen/player_button_text_padding"
+        android:singleLine="true"
+        android:textColor="@color/player_button_content"
+        android:textSize="13.2sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- Likes / dislikes counter under the focused button -->
+    <TextView
+        android:id="@+id/count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:singleLine="true"
+        android:textColor="@color/player_button_icon"
+        android:textSize="13.2sp"
+        android:visibility="gone" />
+</FrameLayout>

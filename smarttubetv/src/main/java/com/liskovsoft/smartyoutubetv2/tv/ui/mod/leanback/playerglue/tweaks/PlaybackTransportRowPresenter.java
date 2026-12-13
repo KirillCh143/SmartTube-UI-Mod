@@ -30,6 +30,7 @@ import androidx.annotation.ColorInt;
 import androidx.leanback.R;
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
 import androidx.leanback.widget.Action;
+import androidx.leanback.widget.ItemAlignmentFacet;
 import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.OnActionClickedListener;
 import androidx.leanback.widget.PlaybackControlsRow;
@@ -45,6 +46,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.MoreAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.OnControlClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.OnControlLongClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.OnControlSelectedListener;
@@ -88,6 +90,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final ViewGroup mDescriptionDock;
         final ViewGroup mControlsDock;
         final ViewGroup mSecondaryControlsDock;
+        // MOD: groups of the right part of the controls row
+        final ViewGroup mMainControlsDock;
+        final ViewGroup mTailControlsDock;
+        final ViewGroup mExtraControlsDock;
+        final ControlsRowLayout mControlsRow;
         final TextView mTotalTime;
         final TextView mCurrentTime;
         final TextView mEndingTime;
@@ -109,8 +116,20 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final StringBuilder mTempBuilder = new StringBuilder();
         ControlBarPresenter.ViewHolder mControlsVh;
         ControlBarPresenter.ViewHolder mSecondaryControlsVh;
+        ControlBarPresenter.ViewHolder mMainControlsVh;
+        ControlBarPresenter.ViewHolder mTailControlsVh;
+        final ControlBarPresenter.ViewHolder[] mExtraControlsVhs = new ControlBarPresenter.ViewHolder[ControlsClusters.EXTRA_ROWS];
+        ControlsClusters mClusters;
         BoundData mControlsBoundData = new BoundData();
         BoundData mSecondaryBoundData = new BoundData();
+        BoundData mMainBoundData = new BoundData();
+        BoundData mTailBoundData = new BoundData();
+        final BoundData[] mExtraBoundData = new BoundData[ControlsClusters.EXTRA_ROWS];
+        {
+            for (int i = 0; i < mExtraBoundData.length; i++) {
+                mExtraBoundData[i] = new BoundData();
+            }
+        }
         Presenter.ViewHolder mSelectedViewHolder;
         Object mSelectedItem;
         PlaybackControlsRow.PlayPauseAction mPlayPauseAction;
@@ -554,6 +573,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mControlsDock = (ViewGroup) rootView.findViewById(R.id.controls_dock);
             mSecondaryControlsDock =
                     (ViewGroup) rootView.findViewById(R.id.secondary_controls_dock);
+            mMainControlsDock = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.main_controls_dock);
+            mTailControlsDock = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.tail_controls_dock);
+            mExtraControlsDock = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.extra_controls_dock);
+            mControlsRow = (ControlsRowLayout) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.controls_row);
             mDescriptionViewHolder = descriptionPresenter == null ? null :
                     descriptionPresenter.onCreateViewHolder(mDescriptionDock);
             if (mDescriptionViewHolder != null) {
@@ -627,8 +650,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         void setControlsMode(int mode) {
             switch (mode) {
                 case CONTROLS_MODE_FULL:
-                    mControlsVh.view.setVisibility(View.VISIBLE);
-                    mSecondaryControlsVh.view.setVisibility(View.VISIBLE);
+                    mControlsRow.setVisibility(View.VISIBLE);
                     mDescriptionViewHolder.view.setVisibility(View.VISIBLE);
                     mAdditionalInfo.setVisibility(View.VISIBLE);
                     //mTimeInfo.setVisibility(View.VISIBLE);
@@ -638,9 +660,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mThumbsBar.clearThumbBitmaps();
                     break;
                 case CONTROLS_MODE_COMPACT:
-                    mControlsVh.view.setVisibility(View.GONE);
-                    // MOD: use GONE to move previews closer to seek bar
-                    mSecondaryControlsVh.view.setVisibility(View.GONE);
+                    // MOD: INVISIBLE keeps the position of the seek bar
+                    mControlsRow.setVisibility(View.INVISIBLE);
                     mDescriptionViewHolder.view.setVisibility(View.GONE);
                     mAdditionalInfo.setVisibility(View.GONE);
                     //mTimeInfo.setVisibility(View.GONE);
@@ -868,6 +889,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     Presenter mDescriptionPresenter;
     final ControlBarPresenter mPlaybackControlsPresenter;
     final ControlBarPresenter mSecondaryControlsPresenter;
+    final ControlBarPresenter mMainControlsPresenter;
+    final ControlBarPresenter mTailControlsPresenter;
+    final ControlBarPresenter mExtraControlsPresenter;
+    ControlButtonPresenterSelector mButtonPresenters;
+    Action mMoreAction;
     OnActionClickedListener mOnActionClickedListener;
     OnActionLongClickedListener mOnActionLongClickedListener;
 
@@ -891,6 +917,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         public void onControlClicked(Presenter.ViewHolder itemViewHolder, Object item,
                 ControlBarPresenter.BoundData data) {
             ViewHolder vh = ((BoundData) data).mRowViewHolder;
+            if (item == mMoreAction) {
+                toggleExtraControls(vh, itemViewHolder);
+                return;
+            }
             if (vh.getOnItemViewClickedListener() != null) {
                 vh.getOnItemViewClickedListener().onItemClicked(itemViewHolder, item,
                         vh, vh.getRow());
@@ -918,19 +948,42 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         setHeaderPresenter(null);
         setSelectEffectEnabled(false);
 
-        mPlaybackControlsPresenter = new ControlBarPresenter(com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_control_bar);
-        mPlaybackControlsPresenter.setDefaultFocusToMiddle(false);
-        mPlaybackControlsPresenter.setFocusRecovery(true);
-        mSecondaryControlsPresenter = new ControlBarPresenter(com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_control_bar);
-        mSecondaryControlsPresenter.setDefaultFocusToMiddle(false);
-        mSecondaryControlsPresenter.setFocusRecovery(true);
+        int barLayout = com.liskovsoft.smartyoutubetv2.tv.R.layout.player_control_bar;
+        int pillLayout = com.liskovsoft.smartyoutubetv2.tv.R.layout.player_control_pill;
 
-        mPlaybackControlsPresenter.setOnControlSelectedListener(mOnControlSelectedListener);
-        mSecondaryControlsPresenter.setOnControlSelectedListener(mOnControlSelectedListener);
-        mPlaybackControlsPresenter.setOnControlClickedListener(mOnControlClickedListener);
-        mSecondaryControlsPresenter.setOnControlClickedListener(mOnControlClickedListener);
-        mPlaybackControlsPresenter.setOnControlLongClickedListener(mOnControlLongClickedListener);
-        mSecondaryControlsPresenter.setOnControlLongClickedListener(mOnControlLongClickedListener);
+        mPlaybackControlsPresenter = new ControlBarPresenter(barLayout);
+        mSecondaryControlsPresenter = new ControlBarPresenter(barLayout);
+        mMainControlsPresenter = new ControlBarPresenter(pillLayout);
+        mTailControlsPresenter = new ControlBarPresenter(pillLayout);
+        mExtraControlsPresenter = new ControlBarPresenter(pillLayout);
+
+        ControlBarPresenter[] presenters = {mPlaybackControlsPresenter, mSecondaryControlsPresenter,
+                mMainControlsPresenter, mTailControlsPresenter, mExtraControlsPresenter};
+        for (ControlBarPresenter presenter : presenters) {
+            presenter.setDefaultFocusToMiddle(false);
+            presenter.setFocusRecovery(true);
+            // The row remembers the focused button by itself (see ControlsRowLayout)
+            presenter.setSharedFocusEnabled(false);
+            presenter.setOnControlSelectedListener(mOnControlSelectedListener);
+            presenter.setOnControlClickedListener(mOnControlClickedListener);
+            presenter.setOnControlLongClickedListener(mOnControlLongClickedListener);
+        }
+
+        // Standalone buttons have a gap, the buttons of a group are placed next to each other
+        mMainControlsPresenter.setChildGap(0);
+        mTailControlsPresenter.setChildGap(0);
+        mExtraControlsPresenter.setChildGap(0);
+        mMainControlsPresenter.setHideWhenEmpty(true);
+        mTailControlsPresenter.setHideWhenEmpty(true);
+        mExtraControlsPresenter.setHideWhenEmpty(true);
+        mSecondaryControlsPresenter.setHideWhenEmpty(true);
+
+        // The player row has to be moved away from the screen (see createRowViewHolder)
+        ItemAlignmentFacet facet = new ItemAlignmentFacet();
+        ItemAlignmentFacet.ItemAlignmentDef def = new ItemAlignmentFacet.ItemAlignmentDef();
+        def.setItemAlignmentOffsetPercent(100);
+        facet.setAlignmentDefs(new ItemAlignmentFacet.ItemAlignmentDef[]{def});
+        setFacet(ItemAlignmentFacet.class, facet);
     }
 
     /**
@@ -1026,19 +1079,44 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     }
 
     private static int getDefaultSecondaryProgressColor(Context context) {
-        TypedValue outValue = new TypedValue();
-        if (context.getTheme()
-                .resolveAttribute(R.attr.playbackProgressSecondaryColor, outValue, true)) {
-            return context.getResources().getColor(outValue.resourceId);
-        }
-        return context.getResources().getColor(
-                R.color.lb_playback_progress_secondary_color_no_theme);
+        // MOD: the loaded but not played part is gray (the not loaded part is darker gray)
+        return Color.parseColor("#BDBDBD");
     }
 
     @Override
     protected RowPresenter.ViewHolder createRowViewHolder(ViewGroup parent) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(
+        Context context = parent.getContext();
+
+        if (mButtonPresenters == null) {
+            mButtonPresenters = new ControlButtonPresenterSelector(PlayerData.instance(context).isTooltipsEnabled());
+            mMoreAction = new MoreAction(context);
+        }
+
+        View v = LayoutInflater.from(context).inflate(
                 com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_playback_transport_controls_row, parent, false);
+
+        // MOD: The row is as high as the screen (without the bottom padding of the list) plus the hidden part.
+        // The hidden part is under the screen edge when the row is selected (see the alignment facet in the constructor)
+        // and keeps the controls away from the screen when the suggestions are shown.
+        int hiddenPart = context.getResources().getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_row_hidden_part);
+        int bottomPadding = context.getResources().getDimensionPixelSize(R.dimen.lb_playback_controls_padding_bottom);
+        int height = context.getResources().getDisplayMetrics().heightPixels - bottomPadding + hiddenPart;
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp != null) {
+            lp.height = height;
+            v.setLayoutParams(lp);
+        } else {
+            v.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height));
+        }
+        ItemAlignmentFacet facet = (ItemAlignmentFacet) getFacet(ItemAlignmentFacet.class);
+        if (facet != null) {
+            facet.getAlignmentDefs()[0].setItemAlignmentOffset(-hiddenPart);
+        }
+
+        int gap = context.getResources().getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_buttons_gap);
+        mPlaybackControlsPresenter.setChildGap(gap);
+        mSecondaryControlsPresenter.setChildGap(gap);
+
         ViewHolder vh = new ViewHolder(v, mDescriptionPresenter);
         initRow(vh);
         return vh;
@@ -1057,6 +1135,29 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         vh.mSecondaryControlsVh = (ControlBarPresenter.ViewHolder) mSecondaryControlsPresenter
                 .onCreateViewHolder(vh.mSecondaryControlsDock);
         vh.mSecondaryControlsDock.addView(vh.mSecondaryControlsVh.view);
+
+        vh.mMainControlsVh = (ControlBarPresenter.ViewHolder) mMainControlsPresenter
+                .onCreateViewHolder(vh.mMainControlsDock);
+        vh.mMainControlsDock.addView(vh.mMainControlsVh.view);
+
+        vh.mTailControlsVh = (ControlBarPresenter.ViewHolder) mTailControlsPresenter
+                .onCreateViewHolder(vh.mTailControlsDock);
+        vh.mTailControlsDock.addView(vh.mTailControlsVh.view);
+
+        // The additional buttons: rows one under another
+        int rowGap = vh.mExtraControlsDock.getResources().getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_buttons_gap);
+        for (int i = 0; i < vh.mExtraControlsVhs.length; i++) {
+            ControlBarPresenter.ViewHolder rowVh = (ControlBarPresenter.ViewHolder) mExtraControlsPresenter
+                    .onCreateViewHolder(vh.mExtraControlsDock);
+            vh.mExtraControlsDock.addView(rowVh.view);
+            if (i > 0) {
+                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) rowVh.view.getLayoutParams();
+                lp.topMargin = rowGap * 2;
+                rowVh.view.setLayoutParams(lp);
+            }
+            vh.mExtraControlsVhs[i] = rowVh;
+        }
+
         ((PlaybackTransportRowView) vh.view.findViewById(R.id.transport_row))
                 .setOnUnhandledKeyListener(new PlaybackTransportRowView.OnUnhandledKeyListener() {
                 @Override
@@ -1069,6 +1170,35 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     return false;
                 }
             });
+    }
+
+    /**
+     * Switches the right part of the controls: the usual buttons or the additional ones (the three dots button).
+     */
+    private void toggleExtraControls(ViewHolder vh, Presenter.ViewHolder clicked) {
+        if (vh.mClusters == null) {
+            return;
+        }
+
+        boolean show = !vh.mClusters.isExtraShown();
+        vh.mClusters.setExtraShown(show);
+
+        // The buttons were rebuilt: move the focus to the first button of the new group
+        ControlBarPresenter.ViewHolder target = vh.mTailControlsVh;
+        if (show) {
+            // The three dots are the last button of the first row
+            target = vh.mExtraControlsVhs[0];
+        }
+        View focusTarget = null;
+
+        if (target != null && target.mControlBar.getChildCount() > 0) {
+            focusTarget = target.mControlBar.getChildAt(target.mControlBar.getChildCount() - 1);
+        }
+
+        if (focusTarget != null) {
+            final View toFocus = focusTarget;
+            toFocus.post(toFocus::requestFocus);
+        }
     }
 
     @Override
@@ -1097,18 +1227,37 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         vh.mControlsBoundData.adapter = row.getPrimaryActionsAdapter();
         vh.mControlsBoundData.presenter = vh.getPresenter(true);
         vh.mControlsBoundData.mRowViewHolder = vh;
+        vh.mControlsBoundData.presenter = mButtonPresenters.getStandalonePresenter();
         mPlaybackControlsPresenter.onBindViewHolder(vh.mControlsVh, vh.mControlsBoundData);
 
-        vh.mSecondaryBoundData.adapter = row.getSecondaryActionsAdapter();
-        vh.mSecondaryBoundData.presenter = vh.getPresenter(false);
-        vh.mSecondaryBoundData.mRowViewHolder = vh;
-        mSecondaryControlsPresenter.onBindViewHolder(vh.mSecondaryControlsVh,
-                vh.mSecondaryBoundData);
+        // MOD: the secondary actions are split into the groups (left, main, tail and extra)
+        if (vh.mClusters != null) {
+            vh.mClusters.release();
+        }
+        vh.mClusters = new ControlsClusters(row.getSecondaryActionsAdapter(), mMoreAction);
+        bindCluster(vh, vh.mSecondaryBoundData, mSecondaryControlsPresenter, vh.mSecondaryControlsVh,
+                vh.mClusters.getLeft(), mButtonPresenters.getStandalonePresenter());
+        bindCluster(vh, vh.mMainBoundData, mMainControlsPresenter, vh.mMainControlsVh,
+                vh.mClusters.getMain(), mButtonPresenters.getPillPresenter());
+        bindCluster(vh, vh.mTailBoundData, mTailControlsPresenter, vh.mTailControlsVh,
+                vh.mClusters.getTail(), mButtonPresenters.getPillPresenter());
+        for (int i = 0; i < vh.mExtraControlsVhs.length; i++) {
+            bindCluster(vh, vh.mExtraBoundData[i], mExtraControlsPresenter, vh.mExtraControlsVhs[i],
+                    vh.mClusters.getExtra(i), mButtonPresenters.getPillPresenter());
+        }
 
         vh.setTotalTime(row.getDuration());
         vh.setCurrentPosition(row.getCurrentPosition());
         vh.setBufferedPosition(row.getBufferedPosition());
         row.setOnPlaybackProgressChangedListener(vh.mListener);
+    }
+
+    private void bindCluster(ViewHolder vh, BoundData data, ControlBarPresenter presenter,
+                             ControlBarPresenter.ViewHolder controlsVh, ObjectAdapter adapter, Presenter buttons) {
+        data.adapter = adapter;
+        data.presenter = buttons;
+        data.mRowViewHolder = vh;
+        presenter.onBindViewHolder(controlsVh, data);
     }
 
     @Override
@@ -1121,6 +1270,15 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
         mPlaybackControlsPresenter.onUnbindViewHolder(vh.mControlsVh);
         mSecondaryControlsPresenter.onUnbindViewHolder(vh.mSecondaryControlsVh);
+        mMainControlsPresenter.onUnbindViewHolder(vh.mMainControlsVh);
+        mTailControlsPresenter.onUnbindViewHolder(vh.mTailControlsVh);
+        for (ControlBarPresenter.ViewHolder rowVh : vh.mExtraControlsVhs) {
+            mExtraControlsPresenter.onUnbindViewHolder(rowVh);
+        }
+        if (vh.mClusters != null) {
+            vh.mClusters.release();
+            vh.mClusters = null;
+        }
         if (row != null) {
             row.setOnPlaybackProgressChangedListener(null);
         }

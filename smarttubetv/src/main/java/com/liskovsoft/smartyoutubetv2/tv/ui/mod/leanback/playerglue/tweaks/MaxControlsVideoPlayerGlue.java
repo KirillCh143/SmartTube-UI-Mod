@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.text.TextUtils;
+import android.util.TypedValue;
 import android.content.Context;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -55,8 +59,24 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                         PlaybackBaseControlGlue<?> glue = (PlaybackBaseControlGlue<?>) obj;
                         viewHolder.getTitle().setText(glue.getTitle());
                         viewHolder.getSubtitle().setText(glue.getSubtitle());
+                        applyTextStyle(viewHolder);
                         // MOD: add extra title line
                         //viewHolder.getBody().setText(glue.getBody());
+                    }
+
+                    /**
+                     * MOD: bold one-line title, small subtitle
+                     */
+                    private void applyTextStyle(ViewHolder viewHolder) {
+                        viewHolder.getTitle().setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
+                        viewHolder.getTitle().setTypeface(Typeface.DEFAULT_BOLD);
+                        viewHolder.getTitle().setTextColor(Color.WHITE);
+                        viewHolder.getTitle().setSingleLine(true);
+                        viewHolder.getTitle().setEllipsize(TextUtils.TruncateAt.END);
+                        viewHolder.getSubtitle().setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                        viewHolder.getSubtitle().setTextColor(Color.parseColor("#CCFFFFFF"));
+                        viewHolder.getSubtitle().setSingleLine(true);
+                        viewHolder.getSubtitle().setEllipsize(TextUtils.TruncateAt.END);
                     }
 
                     private void fixOverlappedTitle(ViewHolder viewHolder) {

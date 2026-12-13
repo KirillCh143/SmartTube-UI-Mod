@@ -11,8 +11,9 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 public class HighQualityAction extends Action {
     public HighQualityAction(Context context) {
         super(R.id.lb_control_high_quality);
-        BitmapDrawable uncoloredDrawable = ActionHelpers.toBitmapDrawable(context, ActionHelpers.getStyledDrawable(context,
-                R.styleable.lbPlaybackControlsActionIcons_high_quality));
+        // Advanced playback settings: the gear (like in the sidebar)
+        BitmapDrawable uncoloredDrawable = ActionHelpers.toBitmapDrawable(context,
+                androidx.core.content.ContextCompat.getDrawable(context, R.drawable.icon_settings));
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(

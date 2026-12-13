@@ -34,7 +34,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.Con
 class ControlBarPresenter extends Presenter {
 
     // MOD: increase player's controls number. Origin: 7. Leanback version 1.0.0
-    static final int MAX_CONTROLS = 12;
+    static final int MAX_CONTROLS = 24;
 
     /**
      * The data type expected by this presenter.
@@ -157,8 +157,15 @@ class ControlBarPresenter extends Presenter {
                     position++) {
                 bindControlToAction(position, adapter, presenter);
             }
-            mControlBar.setChildMarginFromCenter(
-                    getChildMarginFromCenter(mControlBar.getContext(), adapterSize));
+            if (mChildGapPx >= 0) {
+                mControlBar.setChildGap(mChildGapPx);
+            } else {
+                mControlBar.setChildMarginFromCenter(
+                        getChildMarginFromCenter(mControlBar.getContext(), adapterSize));
+            }
+            if (mHideWhenEmpty) {
+                view.setVisibility(adapterSize == 0 ? View.GONE : View.VISIBLE);
+            }
         }
 
         void bindControlToAction(int position, Presenter presenter) {
@@ -222,6 +229,10 @@ class ControlBarPresenter extends Presenter {
     boolean mDefaultFocusToMiddle = true;
     boolean mFocusRecovery = true;
     boolean mIsSharedFocusEnabled = true;
+    // MOD: fixed gap between the buttons (-1 = old behavior)
+    int mChildGapPx = -1;
+    // MOD: hide the whole bar (e.g. the rounded background of a group) when there are no buttons
+    boolean mHideWhenEmpty;
 
     /**
      * Constructor for a ControlBarPresenter.
@@ -338,6 +349,14 @@ class ControlBarPresenter extends Presenter {
      */
     void setFocusRecovery(boolean focusRecovery) {
         mFocusRecovery = focusRecovery;
+    }
+
+    void setChildGap(int gapPx) {
+        mChildGapPx = gapPx;
+    }
+
+    void setHideWhenEmpty(boolean hide) {
+        mHideWhenEmpty = hide;
     }
 
     /**

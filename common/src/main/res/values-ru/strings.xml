@@ -783,4 +783,7 @@
     <string name="search_key_symbols">&amp;123</string>
     <string name="search_key_letters">АБВ</string>
     <string name="search_results_for">Результаты поиска по запросу \"%1$s\"</string>
+    <string name="player_description_short">Описание</string>
+    <string name="action_more">Ещё</string>
+    <string name="player_subscribed_short">Подписаны</string>
 </resources>

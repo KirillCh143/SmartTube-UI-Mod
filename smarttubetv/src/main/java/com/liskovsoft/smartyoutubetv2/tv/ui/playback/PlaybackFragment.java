@@ -844,7 +844,19 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setTitle(video.getTitleFull() != null ? video.getTitleFull() : "...");
             mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
             mPlayerGlue.setVideo(video);
+            updateLikesCount(video);
         }
+    }
+
+    /**
+     * Likes and dislikes are shown under the focused buttons. The counts are null when the option is disabled.
+     */
+    private void updateLikesCount(Video video) {
+        boolean enabled = PlayerTweaksData.instance(getContext()).isLikesCounterEnabled();
+
+        mPlayerGlue.setLikesCount(
+                enabled ? video.likeCount : null,
+                enabled ? video.dislikeCount : null);
     }
 
     @Override
@@ -862,14 +874,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (getContext() != null && video.isLive) {
             result = TextUtils.concat( result, " ", Video.TERTIARY_TEXT_DELIM, " ", Utils.color(getContext().getString(R.string.badge_live), ContextCompat.getColor(getContext(), R.color.red)));
-        }
-
-        if (getContext() != null && video.likeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.likeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_UP); // color of thumb cannot be changed
-        }
-
-        if (getContext() != null && video.dislikeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.dislikeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_DOWN); // color of thumb cannot be changed
         }
 
         if (getContext() != null && video.subscriberCount != null) {

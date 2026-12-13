@@ -30,6 +30,8 @@ class ControlBar extends LinearLayout {
     }
 
     private int mChildMarginFromCenter;
+    // MOD: fixed gap between the children (-1 = use the margin from center)
+    private int mChildGap = -1;
     private OnChildFocusedListener mOnChildFocusedListener;
     // Can't set to static. Because we have two control bars.
     private int mLastFocusIndex = -1;
@@ -95,7 +97,8 @@ class ControlBar extends LinearLayout {
 
     @Override
     public void addFocusables(ArrayList<View> views, int direction, int focusableMode) {
-        if ((direction == ViewGroup.FOCUS_UP || direction == ViewGroup.FOCUS_DOWN)) {
+        // MOD: with the fixed gap (the new controls row) the buttons are searched geometrically
+        if (mChildGap < 0 && (direction == ViewGroup.FOCUS_UP || direction == ViewGroup.FOCUS_DOWN)) {
             if (getFocusIndex() >= 0 && getFocusIndex() < getChildCount()) {
                 views.add(getChildAt(getFocusIndex()));
             } else if (getChildCount() > 0) {
@@ -108,6 +111,10 @@ class ControlBar extends LinearLayout {
 
     public void setOnChildFocusedListener(OnChildFocusedListener listener) {
         mOnChildFocusedListener = listener;
+    }
+
+    public void setChildGap(int gap) {
+        mChildGap = gap;
     }
 
     public void setChildMarginFromCenter(int marginFromCenter) {
@@ -127,6 +134,18 @@ class ControlBar extends LinearLayout {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (mChildGap >= 0) {
+            for (int i = 1; i < getChildCount(); i++) {
+                LayoutParams lp = (LayoutParams) getChildAt(i).getLayoutParams();
+                if (lp.getMarginStart() != mChildGap) {
+                    lp.setMarginStart(mChildGap);
+                    lp.leftMargin = mChildGap;
+                }
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
+
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         if (mChildMarginFromCenter <= 0) {
             return;

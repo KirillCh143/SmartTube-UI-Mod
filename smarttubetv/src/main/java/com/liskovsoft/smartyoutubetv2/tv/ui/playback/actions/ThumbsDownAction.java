@@ -3,7 +3,9 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions;
 import android.content.Context;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
-public class ThumbsDownAction extends TwoStateAction {
+public class ThumbsDownAction extends TwoStateAction implements CountAction {
+    private CharSequence mCount;
+
     public ThumbsDownAction(Context context) {
         super(context, R.id.action_thumbs_down, R.drawable.lb_ic_thumb_down, false);
 
@@ -12,5 +14,15 @@ public class ThumbsDownAction extends TwoStateAction {
         labels[INDEX_OFF] = context.getString(R.string.action_dislike);
         labels[INDEX_ON] = context.getString(R.string.action_dislike);
         setLabels(labels);
+    }
+
+    @Override
+    public CharSequence getCount() {
+        return mCount;
+    }
+
+    @Override
+    public void setCount(CharSequence count) {
+        mCount = count;
     }
 }

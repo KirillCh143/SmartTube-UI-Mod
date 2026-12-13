@@ -777,4 +777,7 @@
     <string name="search_key_symbols">&amp;123</string>
     <string name="search_key_letters">ABC</string>
     <string name="search_results_for">Search results for \"%1$s\"</string>
+    <string name="player_description_short">Description</string>
+    <string name="action_more">More</string>
+    <string name="player_subscribed_short">Subscribed</string>
 </resources>

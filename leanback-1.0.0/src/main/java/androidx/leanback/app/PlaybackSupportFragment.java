@@ -780,6 +780,9 @@ public class PlaybackSupportFragment extends Fragment {
         listview.setPadding(listview.getPaddingLeft(), listview.getPaddingTop(),
                 listview.getPaddingRight(), mPaddingBottom);
         listview.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_HIGH_EDGE);
+
+        // MOD: the rows under the screen edge are created too (the player row is as high as the screen)
+        listview.setExtraLayoutSpace(getResources().getDisplayMetrics().heightPixels);
     }
 
     @Override

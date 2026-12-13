@@ -10,6 +10,8 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  * An action for displaying a channel icon.
  */
 public class ChannelAction extends PaddingAction {
+    private boolean mIsAvatar;
+
     public ChannelAction(Context context) {
         super(R.id.action_channel);
         Drawable uncoloredDrawable = ContextCompat.getDrawable(context, R.drawable.action_channel);
@@ -17,5 +19,16 @@ public class ChannelAction extends PaddingAction {
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
                 R.string.action_channel));
+    }
+
+    /**
+     * The icon is the picture of the channel (not the default icon)
+     */
+    public boolean isAvatar() {
+        return mIsAvatar;
+    }
+
+    public void setAvatar(boolean avatar) {
+        mIsAvatar = avatar;
     }
 }
