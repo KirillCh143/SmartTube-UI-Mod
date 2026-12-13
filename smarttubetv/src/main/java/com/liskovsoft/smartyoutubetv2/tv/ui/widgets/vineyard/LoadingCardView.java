@@ -43,6 +43,9 @@ public class LoadingCardView extends BaseCardView {
                         styleResId, R.styleable.lbImageCardView);
 
         mProgressBar = (ProgressBar) findViewById(R.id.progress_indicator);
+        mProgressBar.setIndeterminateDrawable(new com.liskovsoft.smartyoutubetv2.tv.ui.widgets.styled.DotsSpinnerDrawable());
+        mProgressBar.setMinimumWidth(300);
+        mProgressBar.setMinimumHeight(300);
         cardAttrs.recycle();
     }
 
