@@ -39,11 +39,6 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
     public void setAlignment(int windowAlignOffsetTop) {
         super.setAlignment(windowAlignOffsetTop);
 
-        // The first item is on the level of the page title (the rows are aligned at the same key line)
-        if (getVerticalGridView() != null) {
-            windowAlignOffsetTop -= getVerticalGridView().getResources().getDimensionPixelSize(R.dimen.browse_headers_top_shift);
-        }
-
         VerticalGridView list = getVerticalGridView();
         if (list == null) {
             return;
