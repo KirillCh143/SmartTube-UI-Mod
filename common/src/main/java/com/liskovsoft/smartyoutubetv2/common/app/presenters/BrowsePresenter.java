@@ -554,11 +554,58 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void enableSection(int sectionId, boolean enable) {
         getSidebarService().enableSection(sectionId, enable);
 
-        if (!enable && mCurrentSection != null && mCurrentSection.getId() == sectionId) {
+        boolean isCurrent = mCurrentSection != null && mCurrentSection.getId() == sectionId;
+
+        if (!enable && isCurrent) {
             mCurrentSection = findNearestSection(sectionId);
         }
 
+        // Toggle only the affected header. A full refresh rebuilds the sidebar and the page
+        // and the focus jumps to the search while the user is still inside the settings.
+        if (!isCurrent && enableSectionInPlace(sectionId, enable)) {
+            return;
+        }
+
         updateSections();
+    }
+
+    private boolean enableSectionInPlace(int sectionId, boolean enable) {
+        if (getView() == null) {
+            return false;
+        }
+
+        if (enable && !Helpers.containsIf(mSections, section -> section.getId() == sectionId)) {
+            // The section was disabled and isn't in the list yet
+            initPinnedData();
+        }
+
+        BrowseSection target = null;
+        int index = mErrorSections.size();
+
+        for (BrowseSection section : mSections) {
+            if (section.getId() == sectionId) {
+                target = section;
+                break;
+            }
+
+            if (section.getId() == MediaGroup.TYPE_SETTINGS || section.isEnabled()) {
+                index++;
+            }
+        }
+
+        if (target == null) {
+            return false;
+        }
+
+        target.setEnabled(enable);
+
+        if (enable) {
+            getView().addSection(index, target);
+        } else {
+            getView().removeSection(target);
+        }
+
+        return true;
     }
 
     public void pinItem(Video item) {

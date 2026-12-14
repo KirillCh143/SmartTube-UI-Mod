@@ -590,6 +590,18 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
                     onItemClicked((SettingsItem) v.getTag());
                 }
             });
+            // RIGHT enters the sub items of the focused setting (no click needed)
+            view.setOnKeyListener((v, keyCode, event) -> {
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && mPanelAdapter.size() > 0
+                        && v.getTag() instanceof SettingsItem && v.getTag() == mFocusedItem) {
+                    if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                        disarmCapture();
+                        activatePanel();
+                    }
+                    return true;
+                }
+                return false;
+            });
 
             return holder;
         }
@@ -631,6 +643,16 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
                         deactivatePanel();
                     }
                     return true;
+                }
+                // RIGHT opens the nested list (same as click)
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getTag() instanceof OptionCategory) {
+                    OptionCategory category = (OptionCategory) v.getTag();
+                    if (category.type == OptionCategory.TYPE_RADIO_LIST || category.type == OptionCategory.TYPE_CHECKBOX_LIST) {
+                        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                            onPanelItemClicked(category);
+                        }
+                    }
+                    return true; // never leave the panel to the right
                 }
                 return false;
             });

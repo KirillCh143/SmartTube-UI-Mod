@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Player icon in the style of the sidebar icons (24x24, 2dp rounded outline) -->
+<!-- Source: icons/playlist_add.svg -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M3 6h12M3 11h12M3 16h7"/>
-    <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M17 14v6M14 17h6"/>
+        android:fillColor="#FFFFFF"
+        android:pathData="M 19 2 H 5 a 2 2 0 0 0 -2 2 v 16.887 c 0 1.266 1.382 2.048 2.469 1.399 L 12 18.366 l 6.531 3.919 c 1.087 .652 2.469 -.131 2.469 -1.397 V 4 a 2 2 0 0 0 -2 -2 Z M 5 20.233 V 4 h 14 v 16.233 l -6.485 -3.89 -.515 -.309 -.515 .309 L 5 20.233 Z"/>
 </vector>
