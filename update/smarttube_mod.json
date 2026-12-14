@@ -1,7 +1,16 @@
 {
     "package": {
         "downloadUrlList": [
-            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.1/SmartTube_stable_32.97s-mod.1_universal.apk"
+            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.2/SmartTube_stable_32.97s-mod.2_universal.apk"
+        ]
+    },
+    "32.97s-mod.2": {
+        "versionCode": 24872,
+        "changelog": [
+            "Fix: the selected account is shown in Settings/Accounts"
+        ],
+        "changelog_ru": [
+            "Исправление: в настройках в разделе «Аккаунты» отображается выбранный аккаунт"
         ]
     },
     "32.97s-mod.1": {
