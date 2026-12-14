@@ -282,6 +282,17 @@ public class MarqueeTextViewCompat extends TextView {
     }
 
     @Override
+    protected void drawableStateChanged() {
+        super.drawableStateChanged();
+        // The inner text view isn't attached, so it doesn't get the focus/selected state. Sync the color by hand
+        // (otherwise the focused text stays white on the white "pill" in the sidebar).
+        if (mTextView != null) {
+            mTextView.setTextColor(getCurrentTextColor());
+            invalidate();
+        }
+    }
+
+    @Override
     public void setTextColor(int color) {
         super.setTextColor(color);
         if (mTextView != null) {
