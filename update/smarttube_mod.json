@@ -1,7 +1,26 @@
 {
     "package": {
         "downloadUrlList": [
-            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.5/SmartTube_stable_32.97s-mod.5_universal.apk"
+            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.6/SmartTube_stable_32.97s-mod.6_universal.apk"
+        ]
+    },
+    "32.97s-mod.6": {
+        "versionCode": 24876,
+        "changelog": [
+            "New: the focused video is prepared in advance, so it starts sooner (Player -> Misc, on by default)",
+            "New: optional fast start buffer, 0.5 s instead of 2.5 s (Player -> Misc, off by default)",
+            "New: an icon for the News section in the sidebar",
+            "New: faster parsing of the video data, so videos start sooner",
+            "Fix: the unusable VISIONOS client is no longer tried when looking for a playable stream",
+            "Fix: the loading skeleton no longer covers Settings while checking for an update"
+        ],
+        "changelog_ru": [
+            "Новое: выбранный ролик готовится заранее, поэтому запускается быстрее (Плеер → Разное, включено по умолчанию)",
+            "Новое: необязательный быстрый старт с буфером 0,5 с вместо 2,5 с (Плеер → Разное, выключено по умолчанию)",
+            "Новое: значок для раздела «Новости» в боковом меню",
+            "Новое: ускорен разбор данных о видео, поэтому ролики запускаются быстрее",
+            "Исправление: непригодный клиент VISIONOS больше не опрашивается при поиске воспроизводимого потока",
+            "Исправление: при проверке обновления заглушка загрузки больше не закрывает настройки"
         ]
     },
     "32.97s-mod.5": {
