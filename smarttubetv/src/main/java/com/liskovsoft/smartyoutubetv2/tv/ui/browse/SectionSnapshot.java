@@ -15,6 +15,7 @@ import java.util.List;
 public final class SectionSnapshot {
     private final boolean mIsRows;
     private final List<Row> mRows;
+    private boolean mIsPartial;
 
     public static final class Row {
         public final int id;
@@ -46,6 +47,17 @@ public final class SectionSnapshot {
 
     public List<Row> getRows() {
         return mRows;
+    }
+
+    /**
+     * The first load of the page wasn't over when the user left it
+     */
+    public boolean isPartial() {
+        return mIsPartial;
+    }
+
+    void setPartial(boolean partial) {
+        mIsPartial = partial;
     }
 
 }

@@ -73,6 +73,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private final BrowseProcessorManager mBrowseProcessor;
     private final List<Disposable> mActions;
     private final Runnable mRefreshSection = this::refresh;
+    private boolean mIsSectionLoading;
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
     private long mLastUpdateTimeMs = -1;
@@ -713,9 +714,17 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void updateSection(BrowseSection section) {
         // The page shows the content saved when the user left the section: it's not reloaded (like in the YouTube app)
-        if (getView().takeRestoredSection(section.getId())) {
+        int restored = getView().takeRestoredSection(section.getId());
+
+        if (restored != BrowseView.RESTORED_NONE) {
             getView().showProgressBar(false);
             updateRefreshTime();
+
+            // The user left the rows before all of them came: load the missing ones, the shown ones stay
+            if (restored == BrowseView.RESTORED_PARTIAL && section.getType() == BrowseSection.TYPE_ROW) {
+                resumeVideoRows(section, mRowMapping.get(section.getId()));
+            }
+
             return;
         }
 
@@ -804,6 +813,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         AtomicInteger groupIndex = new AtomicInteger(-1);
+        mIsSectionLoading = true;
 
         Disposable updateAction = groups
                 .subscribe(
@@ -832,10 +842,75 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         },
                         error -> {
                             Log.e(TAG, "updateRowsHeader error: %s", error.getMessage());
+                            mIsSectionLoading = false;
                             handleLoadError(error);
-                        }, () -> handleLoadError(null));
+                        }, () -> {
+                            mIsSectionLoading = false;
+                            handleLoadError(null);
+                        });
 
         mActions.add(updateAction);
+    }
+
+    /**
+     * The restored page has only a part of the rows: the shown rows stay as is, the rest is added below them.<br/>
+     * The content of a section may differ from load to load, so the first rows of the fresh load are skipped by their number.
+     */
+    private void resumeVideoRows(BrowseSection section, Observable<List<MediaGroup>> groups) {
+        if (groups == null || getView() == null) {
+            return;
+        }
+
+        Log.d(TAG, "resumeVideoRows: load the missing rows of the section: " + section.getTitle());
+
+        AtomicInteger groupIndex = new AtomicInteger(-1);
+        int shownRowsNum = getView().getSectionRowsNum();
+        mIsSectionLoading = true;
+
+        Disposable updateAction = groups
+                .subscribe(
+                        mediaGroups -> {
+                            if (getView() == null) {
+                                return;
+                            }
+
+                            filterHomeIfNeeded(mediaGroups);
+
+                            for (MediaGroup mediaGroup : mediaGroups) {
+                                if (mediaGroup.isEmpty()) {
+                                    continue;
+                                }
+
+                                VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.incrementAndGet());
+
+                                if (TextUtils.isEmpty(videoGroup.getTitle())) {
+                                    videoGroup.setTitle(getContext().getString(R.string.suggestions));
+                                }
+
+                                if (groupIndex.get() < shownRowsNum || getView().hasSectionRow(videoGroup.getTitle())) {
+                                    continue; // already on the page
+                                }
+
+                                videoGroup.setPosition(-1); // below the shown rows
+                                getView().updateSection(videoGroup);
+                                mBrowseProcessor.process(videoGroup);
+
+                                continueGroupIfNeeded(videoGroup, false);
+                            }
+                        },
+                        error -> {
+                            Log.e(TAG, "resumeVideoRows error: %s", error.getMessage());
+                            mIsSectionLoading = false;
+                        }, () -> mIsSectionLoading = false);
+
+        mActions.add(updateAction);
+    }
+
+    /**
+     * The first load of the current section is still running (the continuations of the rows/grids don't count)
+     */
+    public boolean isSectionLoading() {
+        return mIsSectionLoading;
     }
 
     private void updateVideoGrid(BrowseSection section, Observable<MediaGroup> group, int column) {
@@ -862,6 +937,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        mIsSectionLoading = true;
+
         Disposable updateAction = group
                 .subscribe(
                         mediaGroup -> {
@@ -882,8 +959,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         },
                         error -> {
                             Log.e(TAG, "updateGridHeader error: %s", error.getMessage());
+                            mIsSectionLoading = false;
                             handleLoadError(error);
-                        }, () -> handleLoadError(null));
+                        }, () -> {
+                            mIsSectionLoading = false;
+                            handleLoadError(null);
+                        });
 
         mActions.add(updateAction);
     }
@@ -1001,6 +1082,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void disposeActions() {
         RxHelper.disposeActions(mActions);
+        mIsSectionLoading = false;
         Utils.removeCallbacks(mRefreshSection);
         mLastUpdateTimeMs = -1;
         mBrowseProcessor.dispose();

@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
+import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.RestorableSection;
@@ -18,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.SettingsSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.VideoSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.settings.SettingsListFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultiVideoGridFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultipleRowsFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.ShortsGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoRowsFragment;
@@ -37,11 +39,12 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
     private final Map<Integer, SectionSnapshot> mSnapshots = new HashMap<>();
     private int mCurrentSectionId = -1;
     private int mRestoredSectionId = -1;
+    private boolean mIsRestoredPartial;
     private Host mHost;
 
     public interface Host {
         /**
-         * A page that is still loading is not saved (the previous snapshot of the section is kept)
+         * The first load of the page is not over: its snapshot is partial
          */
         boolean isLoading();
 
@@ -174,12 +177,20 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
     }
 
     /**
-     * True once if the page of the section was filled from the saved content (the caller doesn't reload it).
+     * Once: whether the page of the section was filled from the saved content (the caller doesn't reload it).
      */
-    public boolean takeRestoredSection(int sectionId) {
+    public int takeRestoredSection(int sectionId) {
         boolean restored = sectionId != -1 && mRestoredSectionId == sectionId;
         mRestoredSectionId = -1;
-        return restored;
+        return !restored ? BrowseView.RESTORED_NONE : mIsRestoredPartial ? BrowseView.RESTORED_PARTIAL : BrowseView.RESTORED_FULL;
+    }
+
+    public int getRowsNum() {
+        return mCurrentFragment instanceof MultipleRowsFragment ? ((MultipleRowsFragment) mCurrentFragment).getRowsNum() : 0;
+    }
+
+    public boolean hasRow(String title) {
+        return mCurrentFragment instanceof MultipleRowsFragment && ((MultipleRowsFragment) mCurrentFragment).hasRow(title);
     }
 
     public void clearSnapshots() {
@@ -196,15 +207,12 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
             return;
         }
 
-        // Don't save a half loaded page. Keep the previous snapshot: e.g. the user left the restored page before its quiet refresh came.
-        if (mHost != null && mHost.isLoading()) {
-            return;
-        }
-
         SectionSnapshot snapshot = mCurrentFragment instanceof RestorableSection ?
                 ((RestorableSection) mCurrentFragment).getSnapshot() : null;
 
         if (snapshot != null) {
+            // The user leaves the page while its first load is still running (e.g. the rows come in portions)
+            snapshot.setPartial(mHost != null && mHost.isLoading());
             mSnapshots.put(mCurrentSectionId, snapshot);
         } else {
             mSnapshots.remove(mCurrentSectionId);
@@ -222,6 +230,7 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
 
         if (fragment instanceof RestorableSection && ((RestorableSection) fragment).restore(snapshot)) {
             mRestoredSectionId = mCurrentSectionId;
+            mIsRestoredPartial = snapshot.isPartial();
 
             Log.d(TAG, "Section %s: the saved content is shown", mCurrentSectionId);
 

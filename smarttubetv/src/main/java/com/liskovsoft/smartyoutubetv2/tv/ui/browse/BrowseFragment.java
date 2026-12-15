@@ -233,7 +233,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             @Override
             public boolean isLoading() {
                 // Rows come in portions: the progress bar is hidden after the first one
-                return isProgressBarShowing() || mBrowsePresenter.hasPendingActions();
+                return isProgressBarShowing() || mBrowsePresenter.isSectionLoading();
             }
 
             @Override
@@ -525,8 +525,18 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     }
 
     @Override
-    public boolean takeRestoredSection(int sectionId) {
-        return mSectionFragmentFactory != null && mSectionFragmentFactory.takeRestoredSection(sectionId);
+    public int takeRestoredSection(int sectionId) {
+        return mSectionFragmentFactory != null ? mSectionFragmentFactory.takeRestoredSection(sectionId) : RESTORED_NONE;
+    }
+
+    @Override
+    public int getSectionRowsNum() {
+        return mSectionFragmentFactory != null ? mSectionFragmentFactory.getRowsNum() : 0;
+    }
+
+    @Override
+    public boolean hasSectionRow(String title) {
+        return mSectionFragmentFactory != null && mSectionFragmentFactory.hasRow(title);
     }
 
     @Override

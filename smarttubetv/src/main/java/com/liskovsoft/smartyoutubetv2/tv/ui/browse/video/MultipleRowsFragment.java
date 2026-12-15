@@ -133,6 +133,30 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         }
     }
 
+    public int getRowsNum() {
+        return mRowsAdapter != null ? mRowsAdapter.size() : 0;
+    }
+
+    /**
+     * The page has a row with this title
+     */
+    public boolean hasRow(String title) {
+        if (mRowsAdapter == null || title == null) {
+            return false;
+        }
+
+        for (int i = 0; i < mRowsAdapter.size(); i++) {
+            Object item = mRowsAdapter.get(i);
+
+            if (item instanceof ListRow && ((ListRow) item).getHeaderItem() != null
+                    && title.equals(((ListRow) item).getHeaderItem().getName())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private Integer findAdapterId(VideoGroupObjectAdapter adapter) {
         for (Map.Entry<Integer, VideoGroupObjectAdapter> entry : mVideoGroupAdapters.entrySet()) {
             if (entry.getValue() == adapter) {
