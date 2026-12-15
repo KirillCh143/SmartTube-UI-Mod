@@ -109,7 +109,8 @@ public class ExoPlayerInitializer {
         // Default values
         int minBufferMs = 30_000;
         int maxBufferMs = 30_000;
-        int bufferForPlaybackMs = 2_500;
+        // The playback starts as soon as this much is buffered. Less: the video starts sooner, but may stall at the very start on a slow network
+        int bufferForPlaybackMs = mPlayerTweaksData.isFastBufferEnabled() ? 500 : 2_500;
         int bufferForPlaybackAfterRebufferMs = 5_000;
 
         switch (mPlayerData.getVideoBufferType()) {

@@ -494,6 +494,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setPlaybackPrefetchEnabled(option.isSelected()),
                 mPlayerTweaksData.isPlaybackPrefetchEnabled()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.fast_start_buffer),
+                option -> mPlayerTweaksData.setFastBufferEnabled(option.isSelected()),
+                mPlayerTweaksData.isFastBufferEnabled()));
+
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
     }
 

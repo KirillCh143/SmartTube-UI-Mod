@@ -114,6 +114,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsQueueRespectsPlaybackMode;
     private boolean mIsLiveEdgeEnabled;
     private boolean mIsPlaybackPrefetchEnabled;
+    private boolean mIsFastBufferEnabled;
     private final Runnable mPersistDataInt = this::persistDataInt;
 
     private PlayerTweaksData(Context context) {
@@ -708,6 +709,15 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    public boolean isFastBufferEnabled() {
+        return mIsFastBufferEnabled;
+    }
+
+    public void setFastBufferEnabled(boolean enable) {
+        mIsFastBufferEnabled = enable;
+        persistData();
+    }
+
     public boolean isPlaybackPrefetchEnabled() {
         return mIsPlaybackPrefetchEnabled;
     }
@@ -803,6 +813,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsLiveEdgeEnabled = Helpers.parseBoolean(split, 62, false);
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
         mIsPlaybackPrefetchEnabled = Helpers.parseBoolean(split, 64, true);
+        mIsFastBufferEnabled = Helpers.parseBoolean(split, 65, false);
 
         PlaybackPrefetch.setEnabled(mIsPlaybackPrefetchEnabled);
 
@@ -833,7 +844,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
-                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsPlaybackPrefetchEnabled
+                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsPlaybackPrefetchEnabled, mIsFastBufferEnabled
                 ));
     }
 
