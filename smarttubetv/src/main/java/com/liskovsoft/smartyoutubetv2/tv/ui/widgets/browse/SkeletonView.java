@@ -34,6 +34,11 @@ public class SkeletonView extends View {
     private static final float CARD_H = 148f;
     private static final float SHORTS_W = 125f;
     private static final float SHORTS_H = 208.5f;
+    // Channels page: the list of the channels, the divider line and the videos grid after it
+    private static final float CHANNEL_X = 9.1f;
+    private static final float CHANNEL_W = 241.9f;
+    private static final float DIVIDER_X = 259f;
+    private static final float CHANNELS_GRID_X = 274.5f;
     private static final float CARD_GAP = 18f; // grid_item_horizontal_spacing
     private static final float RADIUS = 6.5f;
     private static final float BAR_H = 26.8f;
@@ -52,6 +57,7 @@ public class SkeletonView extends View {
     private final float mCardH;
     private final float mShortsW;
     private final float mShortsH;
+    private final float mChannelW;
 
     public SkeletonView(Context context) {
         super(context);
@@ -65,6 +71,9 @@ public class SkeletonView extends View {
         mCardH = card.second > 0 ? card.second / mDensity : CARD_H;
         mShortsW = shorts.first > 0 ? shorts.first / mDensity : SHORTS_W;
         mShortsH = shorts.second > 0 ? shorts.second / mDensity : SHORTS_H;
+        // The list of the channels is as wide as its cards (ChannelCardPresenter)
+        Pair<Integer, Integer> channel = GridFragmentHelper.getCardDimensPx(context, R.dimen.channel_card_width, R.dimen.channel_card_height, gridScale, true);
+        mChannelW = channel.first > 0 ? channel.first / mDensity : CHANNEL_W;
         mBackgroundColor = androidx.core.content.ContextCompat.getColor(context,
                 com.liskovsoft.sharedutils.helpers.Helpers.getThemeAttr(context, com.liskovsoft.smartyoutubetv2.tv.R.attr.shelfBackground));
         setFocusable(false);
@@ -229,6 +238,7 @@ public class SkeletonView extends View {
 
     private void drawChannels(Canvas canvas) {
         float height = getHeight() / mDensity;
+        float shift = mChannelW - CHANNEL_W; // the divider and the grid move with the width of the list
 
         if (!mListLoaded) {
             // The page behind has no list yet: its own divider sits at the wrong place, cover it
@@ -241,12 +251,12 @@ public class SkeletonView extends View {
 
             // List of the channels
             for (float y = 99.5f; y < height; y += 40.1f) {
-                round(canvas, 9.1f, y, 241.9f, 30.5f);
+                round(canvas, CHANNEL_X, y, mChannelW, 30.5f);
             }
 
             // Divider
             mPaint.setColor(DIVIDER_COLOR);
-            mRect.set(259f * mDensity, 84f * mDensity, 260f * mDensity, getHeight());
+            mRect.set((DIVIDER_X + shift) * mDensity, 84f * mDensity, (DIVIDER_X + shift + 1f) * mDensity, getHeight());
             canvas.drawRect(mRect, mPaint);
             mPaint.setColor(COLOR);
         }
@@ -254,7 +264,7 @@ public class SkeletonView extends View {
         // Grid
         float width = (getWidth() - mContentStart) / mDensity;
         for (float top = 105f; top < height; top += mCardH + (246.2f - CARD_H)) {
-            for (float x = 274.5f; x < width; x += mCardW + CARD_GAP) {
+            for (float x = CHANNELS_GRID_X + shift; x < width; x += mCardW + CARD_GAP) {
                 drawCard(canvas, x, top, 157.9f - CARD_H, 193.7f - CARD_H);
             }
         }
