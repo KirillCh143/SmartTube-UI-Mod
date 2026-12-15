@@ -6,6 +6,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.ClassPresenterSelector;
+import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.OnItemViewClickedListener;
 import androidx.leanback.widget.OnItemViewSelectedListener;
 import androidx.leanback.widget.Presenter;
@@ -81,6 +82,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         super.onViewCreated(view, savedInstanceState);
 
         removePadding();
+        updateDivider();
     }
 
     @Override
@@ -237,6 +239,12 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             presenterSelector.addClassPresenter(SearchFieldCallback.class, new SearchFieldPresenter());
 
             mGridAdapter1 = new HeaderVideoGroupObjectAdapter(presenterSelector);
+            mGridAdapter1.registerObserver(new ObjectAdapter.DataObserver() {
+                @Override
+                public void onChanged() {
+                    updateDivider();
+                }
+            });
             setAdapter1(mGridAdapter1);
         }
 
@@ -244,6 +252,21 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             mGridAdapter2 = new VideoGroupObjectAdapter(mCardPresenter2);
             setAdapter2(mGridAdapter2);
         }
+    }
+
+    /**
+     * The divider line is the background of the videos grid. Without the list of channels the grid is at the wrong place,
+     * the line would be seen alone before the loading skeleton appears. So: only when the list is not empty.
+     */
+    private void updateDivider() {
+        VerticalGridView browseGrid = getBrowseGrid2();
+
+        if (browseGrid == null) {
+            return;
+        }
+
+        boolean listLoaded = mGridAdapter1 != null && mGridAdapter1.size() > 0;
+        browseGrid.setBackgroundResource(listLoaded ? R.drawable.channels_divider_bg : 0);
     }
 
     private void updateGroup1(VideoGroup group) {

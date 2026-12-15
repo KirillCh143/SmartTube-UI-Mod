@@ -93,7 +93,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendUpdateChangelogButton(AppDialogPresenter settingsPresenter) {
-        List<String> changes = GeneralData.instance(getContext()).getChangelog();
+        List<String> changes = GeneralData.instance(getContext()).getChangelog(AppInfoHelpers.getAppVersionName(getContext()));
 
         if (changes == null || changes.isEmpty()) {
             return;

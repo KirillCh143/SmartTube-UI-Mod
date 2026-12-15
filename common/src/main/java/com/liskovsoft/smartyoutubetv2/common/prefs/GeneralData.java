@@ -8,6 +8,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -472,12 +473,31 @@ public class GeneralData implements ProfileChangeListener {
         mSelectedItems.remove(sectionId);
     }
 
-    public List<String> getChangelog() {
-        return mChangelog;
+    /**
+     * The changelog is saved when the update is installed, the version name is its first item.
+     * If the app was replaced some other way (e.g. adb), the saved text belongs to another version: nothing is returned.
+     *
+     * @param versionName the installed version
+     */
+    public List<String> getChangelog(String versionName) {
+        if (mChangelog == null || mChangelog.size() < 2 || versionName == null || !versionName.equals(mChangelog.get(0))) {
+            return null;
+        }
+
+        return mChangelog.subList(1, mChangelog.size());
     }
 
-    public void setChangelog(List<String> changelog) {
-        mChangelog = changelog;
+    /**
+     * @param versionName the version that will be installed
+     */
+    public void setChangelog(String versionName, List<String> changelog) {
+        if (versionName == null || changelog == null) {
+            mChangelog = null;
+        } else {
+            mChangelog = new ArrayList<>();
+            mChangelog.add(versionName);
+            mChangelog.addAll(changelog);
+        }
         // Not delayed: the app is replaced by the installer right after this, the delayed write (10 s) never happens and the old text stays
         persistNow();
     }
