@@ -478,7 +478,8 @@ public class GeneralData implements ProfileChangeListener {
 
     public void setChangelog(List<String> changelog) {
         mChangelog = changelog;
-        persistState();
+        // Not delayed: the app is replaced by the installer right after this, the delayed write (10 s) never happens and the old text stays
+        persistNow();
     }
 
     public boolean isFirstUseTooltipEnabled() {
