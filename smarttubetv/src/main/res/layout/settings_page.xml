@@ -12,11 +12,14 @@
         android:clipToPadding="false"
         android:paddingBottom="@dimen/settings_list_item_height"/>
 
+    <!-- Shown with the list (SettingsListFragment): the line must not be seen alone before the content -->
     <View
+        android:id="@+id/settings_divider"
         android:layout_width="1dp"
         android:layout_height="match_parent"
         android:layout_marginStart="12dp"
-        android:background="#333333"/>
+        android:background="#333333"
+        android:visibility="invisible"/>
 
     <FrameLayout
         android:id="@+id/settings_panel_container"

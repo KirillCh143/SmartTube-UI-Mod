@@ -44,6 +44,7 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
     private VerticalGridView mPanelList;
     private VerticalGridView mSubList;
     private View mPanelContainer;
+    private View mDivider;
     private final ArrayObjectAdapter mSubAdapter = new ArrayObjectAdapter(new SubItemPresenter());
     private final java.util.Map<OptionCategory, OptionItem> mRadioOverride = new java.util.HashMap<>();
     private OptionCategory mSubCategory;
@@ -78,6 +79,7 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
         mPanelList = root.findViewById(R.id.settings_panel_list);
         mSubList = root.findViewById(R.id.settings_sub_list);
         mPanelContainer = root.findViewById(R.id.settings_panel_container);
+        mDivider = root.findViewById(R.id.settings_divider);
 
         mList.setAdapter(new ItemBridgeAdapter(mAdapter));
         mPanelList.setAdapter(new ItemBridgeAdapter(mPanelAdapter));
@@ -127,6 +129,7 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
         mPanelList = null;
         mSubList = null;
         mPanelContainer = null;
+        mDivider = null;
         mSubOpen = false;
         mFocusedView = null;
     }
@@ -154,11 +157,36 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
         if (mAdapter.size() > 0) {
             loadPanel((SettingsItem) mAdapter.get(0));
         }
+
+        updateDivider();
     }
 
     @Override
     public void clear() {
         mAdapter.clear();
+        updateDivider();
+    }
+
+    /**
+     * The divider line goes with the list: before the content comes it would be seen alone.<br/>
+     * The items of the list fade in (item animator), so does the line.
+     */
+    private void updateDivider() {
+        if (mDivider == null) {
+            return;
+        }
+
+        boolean show = mAdapter.size() > 0;
+
+        if (show && mDivider.getVisibility() != View.VISIBLE) {
+            long duration = mList != null && mList.getItemAnimator() != null ? mList.getItemAnimator().getAddDuration() : 0;
+            mDivider.setAlpha(0);
+            mDivider.setVisibility(View.VISIBLE);
+            mDivider.animate().alpha(1).setDuration(duration).start();
+        } else if (!show) {
+            mDivider.animate().cancel();
+            mDivider.setVisibility(View.INVISIBLE);
+        }
     }
 
     @Override
