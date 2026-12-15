@@ -5,13 +5,19 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.util.Pair;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
+
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 
 /**
  * "Skeleton" of a page that is shown while the content is loading (pulsing grey blocks).<br/>
  * The geometry (in dp, 1920x1080 screen at 320dpi) follows the schematic views of the TV design.<br/>
- * The coordinates are relative to the start of the page content.
+ * The coordinates are relative to the start of the page content.<br/>
+ * The cards take the real size of the cards (video grid scale, stretched to fill the row), the text under them doesn't scale.
  */
 public class SkeletonView extends View {
     public static final int TYPE_ROWS = 0;
@@ -23,10 +29,12 @@ public class SkeletonView extends View {
     private static final int COLOR = 0xFF2A2A2A;
     private static final int DIVIDER_COLOR = 0xFF2A2A2A;
 
-    // Cards
+    // Cards (the design values, at video grid scale 1.0)
     private static final float CARD_W = 270f;
     private static final float CARD_H = 148f;
-    private static final float CARD_PITCH = 289f;
+    private static final float SHORTS_W = 125f;
+    private static final float SHORTS_H = 208.5f;
+    private static final float CARD_GAP = 18f; // grid_item_horizontal_spacing
     private static final float RADIUS = 6.5f;
     private static final float BAR_H = 26.8f;
 
@@ -39,10 +47,24 @@ public class SkeletonView extends View {
     private java.util.function.IntSupplier mTypeSupplier;
     private float mContentStart;
     private ValueAnimator mAnimator;
+    // Real size of the cards, dp
+    private final float mCardW;
+    private final float mCardH;
+    private final float mShortsW;
+    private final float mShortsH;
 
     public SkeletonView(Context context) {
         super(context);
         mDensity = context.getResources().getDisplayMetrics().density;
+
+        // Same size as the cards of the pages (VideoCardPresenter, ShortsCardPresenter)
+        float gridScale = MainUIData.instance(context).getVideoGridScale();
+        Pair<Integer, Integer> card = GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, gridScale);
+        Pair<Integer, Integer> shorts = GridFragmentHelper.getCardDimensPx(context, R.dimen.shorts_card_width, R.dimen.shorts_card_height, gridScale);
+        mCardW = card.first > 0 ? card.first / mDensity : CARD_W;
+        mCardH = card.second > 0 ? card.second / mDensity : CARD_H;
+        mShortsW = shorts.first > 0 ? shorts.first / mDensity : SHORTS_W;
+        mShortsH = shorts.second > 0 ? shorts.second / mDensity : SHORTS_H;
         mBackgroundColor = androidx.core.content.ContextCompat.getColor(context,
                 com.liskovsoft.sharedutils.helpers.Helpers.getThemeAttr(context, com.liskovsoft.smartyoutubetv2.tv.R.attr.shelfBackground));
         setFocusable(false);
@@ -144,10 +166,10 @@ public class SkeletonView extends View {
     }
 
     private void drawCardRows(Canvas canvas, boolean withTitles) {
-        float rowPitch = 316.8f;
+        float rowPitch = mCardH + (316.8f - CARD_H); // the card + the text under it + the row title
         float cardsTop = 121f;
 
-        for (int row = 0; row < 3; row++) {
+        for (int row = 0; ; row++) {
             float top = cardsTop + row * rowPitch;
 
             if (top > getHeight() / mDensity) {
@@ -166,10 +188,8 @@ public class SkeletonView extends View {
     private void drawCardsLine(Canvas canvas, float left, float top) {
         float width = (getWidth() - mContentStart) / mDensity;
 
-        for (float x = left; x < width; x += CARD_PITCH) {
-            round(canvas, x, top, CARD_W, CARD_H);
-            round(canvas, x, top + 157.8f, 239.7f, BAR_H);
-            round(canvas, x, top + 193.6f, 141.3f, BAR_H);
+        for (float x = left; x < width; x += mCardW + CARD_GAP) {
+            drawCard(canvas, x, top, 157.8f - CARD_H, 193.6f - CARD_H);
         }
     }
 
@@ -178,12 +198,14 @@ public class SkeletonView extends View {
         float width = (getWidth() - mContentStart) / mDensity;
         float height = getHeight() / mDensity;
 
-        for (float top = 105f; top < height; top += 318.5f) {
-            for (float x = 0; x < width; x += 143f) {
-                round(canvas, x, top, 125f, 208.5f);
-                round(canvas, x, top + 222f, 112f, 18f);
-                round(canvas, x, top + 243f, 84f, 18f);
-                round(canvas, x, top + 272f, 96f, 14f);
+        float k = mShortsW / SHORTS_W; // the text lines are as wide as the card
+
+        for (float top = 105f; top < height; top += mShortsH + (318.5f - SHORTS_H)) {
+            for (float x = 0; x < width; x += mShortsW + CARD_GAP) {
+                round(canvas, x, top, mShortsW, mShortsH);
+                round(canvas, x, top + mShortsH + (222f - SHORTS_H), 112f * k, 18f);
+                round(canvas, x, top + mShortsH + (243f - SHORTS_H), 84f * k, 18f);
+                round(canvas, x, top + mShortsH + (272f - SHORTS_H), 96f * k, 14f);
             }
         }
     }
@@ -195,11 +217,13 @@ public class SkeletonView extends View {
         // Header of the row
         round(canvas, 0, 20.5f, 271f, 22f);
 
-        for (float x = 0; x < width; x += 287.5f) {
-            round(canvas, x, 56f, 270f, 148f);
-            round(canvas, x, 56f + 163f, 250f, 20f);
-            round(canvas, x, 56f + 187f, 180f, 20f);
-            round(canvas, x, 56f + 212f, 100f, 13f);
+        float k = mCardW / CARD_W;
+
+        for (float x = 0; x < width; x += mCardW + CARD_GAP) {
+            round(canvas, x, 56f, mCardW, mCardH);
+            round(canvas, x, 56f + mCardH + 15f, 250f * k, 20f);
+            round(canvas, x, 56f + mCardH + 39f, 180f * k, 20f);
+            round(canvas, x, 56f + mCardH + 64f, 100f * k, 13f);
         }
     }
 
@@ -229,13 +253,21 @@ public class SkeletonView extends View {
 
         // Grid
         float width = (getWidth() - mContentStart) / mDensity;
-        for (float top = 105f; top < height; top += 246.2f) {
-            for (float x = 274.5f; x < width; x += CARD_PITCH) {
-                round(canvas, x, top, CARD_W, CARD_H);
-                round(canvas, x, top + 157.9f, 239.7f, BAR_H);
-                round(canvas, x, top + 193.7f, 141.3f, BAR_H);
+        for (float top = 105f; top < height; top += mCardH + (246.2f - CARD_H)) {
+            for (float x = 274.5f; x < width; x += mCardW + CARD_GAP) {
+                drawCard(canvas, x, top, 157.9f - CARD_H, 193.7f - CARD_H);
             }
         }
+    }
+
+    /**
+     * A video card and two lines of the text under it (the lines are as wide as the card, the gaps don't scale)
+     */
+    private void drawCard(Canvas canvas, float x, float top, float titleGap, float subtitleGap) {
+        float k = mCardW / CARD_W;
+        round(canvas, x, top, mCardW, mCardH);
+        round(canvas, x, top + mCardH + titleGap, 239.7f * k, BAR_H);
+        round(canvas, x, top + mCardH + subtitleGap, 141.3f * k, BAR_H);
     }
 
     private void round(Canvas canvas, float left, float top, float width, float height) {
