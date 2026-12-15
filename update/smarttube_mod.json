@@ -1,7 +1,24 @@
 {
     "package": {
         "downloadUrlList": [
-            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.6/SmartTube_stable_32.97s-mod.6_universal.apk"
+            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.7/SmartTube_stable_32.97s-mod.7_universal.apk"
+        ]
+    },
+    "32.97s-mod.7": {
+        "versionCode": 24877,
+        "changelog": [
+            "New: the profiles screen is redesigned. It opens from the account button in the sidebar and shows all signed-in accounts as large avatars, always centered on the screen",
+            "New: an \"Add account\" tile next to the accounts, and a \"Continue as guest\" button that turns the account off without signing out",
+            "New: the gear under an account opens a side panel with the account's settings: protect it with a password (set per account) and sign out",
+            "New: the sign-in screen is redesigned: the QR code is in a white frame with rounded corners, with \"Login from browser\" and \"Cancel\" buttons; the child account option is removed",
+            "New: Settings -> Accounts now has only two items: separate settings per account, and showing the account selection dialog; when it is on, the profiles screen opens at app start"
+        ],
+        "changelog_ru": [
+            "Новое: переделан экран пользователей. Он открывается кнопкой аккаунта в боковом меню и показывает все добавленные аккаунты крупными аватарками, всегда по центру экрана",
+            "Новое: рядом с аккаунтами плитка «Добавить аккаунт» и кнопка «Войти как гость», которая отключает аккаунт, не выходя из него",
+            "Новое: шестеренка под аккаунтом открывает боковую панель с его настройками: защита паролем (отдельно для каждого аккаунта) и выход из аккаунта",
+            "Новое: переделан экран входа: QR-код в белой рамке со скругленными краями, кнопки «Войти через браузер» и «Отмена», вход в детский аккаунт убран",
+            "Новое: в Настройки → Аккаунты осталось два пункта: раздельные настройки для каждого аккаунта и показ диалога выбора аккаунта; если он включен, экран пользователей открывается при старте приложения"
         ]
     },
     "32.97s-mod.6": {
