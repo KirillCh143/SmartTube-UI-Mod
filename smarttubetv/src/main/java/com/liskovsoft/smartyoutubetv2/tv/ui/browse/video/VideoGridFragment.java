@@ -23,6 +23,8 @@ import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomVerticalGridPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.SectionSnapshot;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.RestorableSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.VideoSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
@@ -30,9 +32,10 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.GridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-public class VideoGridFragment extends GridFragment implements VideoSection {
+public class VideoGridFragment extends GridFragment implements VideoSection, RestorableSection {
     private static final String TAG = VideoGridFragment.class.getSimpleName();
     private static final int RESTORE_MAX_SIZE = 10_000;
     private VideoGroupObjectAdapter mGridAdapter;
@@ -44,6 +47,7 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
     private Video mSelectedItem;
     private float mVideoGridScale;
     private final Runnable mRestoreTask = this::restorePosition;
+    private SectionSnapshot mPendingSnapshot;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -60,6 +64,7 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
 
         setupAdapter();
         setupEventListeners();
+        applyPendingSnapshot();
         applyPendingUpdates();
 
         if (getMainFragmentAdapter().getFragmentHost() != null) {
@@ -69,6 +74,43 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
 
     protected VideoGroupPresenter getMainPresenter() {
         return BrowsePresenter.instance(getContext());
+    }
+
+    private void applyPendingSnapshot() {
+        if (mPendingSnapshot != null) {
+            applySnapshot(mPendingSnapshot);
+            mPendingSnapshot = null;
+        }
+    }
+
+    @Override
+    public SectionSnapshot getSnapshot() {
+        if (mGridAdapter == null || mGridAdapter.isEmpty()) {
+            return null;
+        }
+
+        return new SectionSnapshot(false, Collections.singletonList(
+                new SectionSnapshot.Row(-1, null, mGridAdapter.getAll(), mGridAdapter.getAllGroups())));
+    }
+
+    @Override
+    public boolean restore(SectionSnapshot snapshot) {
+        if (snapshot == null || snapshot.isRows() || snapshot.getRows().size() != 1) {
+            return false;
+        }
+
+        if (mGridAdapter == null) {
+            mPendingSnapshot = snapshot; // applied in onCreate
+        } else {
+            applySnapshot(snapshot);
+        }
+
+        return true;
+    }
+
+    private void applySnapshot(SectionSnapshot snapshot) {
+        SectionSnapshot.Row savedGrid = snapshot.getRows().get(0);
+        mGridAdapter.restore(savedGrid.videos, savedGrid.groups);
     }
 
     private void setupEventListeners() {

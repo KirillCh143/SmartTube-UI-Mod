@@ -229,6 +229,20 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 }
         );
 
+        mSectionFragmentFactory.setHost(new BrowseSectionFragmentFactory.Host() {
+            @Override
+            public boolean isLoading() {
+                // Rows come in portions: the progress bar is hidden after the first one
+                return isProgressBarShowing() || mBrowsePresenter.hasPendingActions();
+            }
+
+            @Override
+            public void onPageRestored() {
+                // The skeleton of a section passed on the way must not cover the restored page
+                showProgressBar(false);
+            }
+        });
+
         getMainFragmentRegistry().registerFragment(PageRow.class, mSectionFragmentFactory);
     }
 
@@ -508,6 +522,23 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         if (foundHeader != null) {
             mSectionRowAdapter.remove(foundHeader);
         }
+    }
+
+    @Override
+    public boolean takeRestoredSection(int sectionId) {
+        return mSectionFragmentFactory != null && mSectionFragmentFactory.takeRestoredSection(sectionId);
+    }
+
+    @Override
+    public void clearSectionCache() {
+        if (mSectionFragmentFactory != null) {
+            mSectionFragmentFactory.clearSnapshots();
+        }
+    }
+
+    @Override
+    public boolean isSidebarShown() {
+        return isShowingHeaders();
     }
 
     @Override

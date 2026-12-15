@@ -86,6 +86,22 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
         notifyOtherAdapters(group, TYPE_ADD);
     }
 
+    /**
+     * Puts back the exact content saved earlier ({@link #getAll()} and {@link #getAllGroups()}).
+     */
+    public void restore(List<Video> videos, List<VideoGroup> groups) {
+        if (videos == null || videos.isEmpty()) {
+            return;
+        }
+
+        int begin = mVideoItems.size();
+        mVideoItems.addAll(videos);
+        if (groups != null) {
+            mVideoGroups.addAll(groups);
+        }
+        notifyItemRangeInserted(begin, videos.size());
+    }
+
     public void add(List<Video> videos) {
         if (videos == null || videos.isEmpty()) {
             return;

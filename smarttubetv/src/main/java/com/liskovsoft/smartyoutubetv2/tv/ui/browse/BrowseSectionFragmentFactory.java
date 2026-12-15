@@ -12,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.RestorableSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.Section;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.SettingsSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.VideoSection;
@@ -21,6 +22,9 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.ShortsGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoRowsFragment;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class BrowseSectionFragmentFactory extends BrowseSupportFragment.FragmentFactory<Fragment> {
     private static final String TAG = BrowseSectionFragmentFactory.class.getSimpleName();
     private final OnSectionSelectedListener mSectionSelectedListener;
@@ -29,6 +33,24 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
     private int mSelectedItemIndex = -1;
     private Video mSelectedItem;
     private Runnable mOnSectionSelected;
+    // Content of the sections the user left, shown at once on return (see SectionSnapshot)
+    private final Map<Integer, SectionSnapshot> mSnapshots = new HashMap<>();
+    private int mCurrentSectionId = -1;
+    private int mRestoredSectionId = -1;
+    private long mRestoredContentMs; // 0: the content of the current page is fresh
+    private Host mHost;
+
+    public interface Host {
+        /**
+         * A page that is still loading is not saved (the previous snapshot of the section is kept)
+         */
+        boolean isLoading();
+
+        /**
+         * The new page shows the saved content
+         */
+        void onPageRestored();
+    }
 
     public interface OnSectionSelectedListener {
         void onSectionSelected(Row row);
@@ -53,6 +75,8 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
         Row row = (Row) rowObj;
 
         HeaderItem header = row.getHeaderItem();
+
+        saveSnapshot(); // the page that is being left
 
         if (header instanceof SectionHeaderItem) {
             mFragmentType = ((SectionHeaderItem) header).getType();
@@ -83,6 +107,9 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
 
         if (fragment != null) {
             mCurrentFragment = fragment;
+            mCurrentSectionId = header != null ? (int) header.getId() : -1;
+
+            restoreSnapshot(fragment);
 
             runListeners(row);
 
@@ -117,6 +144,10 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
             return;
         }
 
+        if (group.getAction() == VideoGroup.ACTION_REPLACE) {
+            mRestoredContentMs = 0; // the page is reloaded
+        }
+
         if (mCurrentFragment == null) {
             Log.e(TAG, "Page row fragment not initialized for group: " + group.getTitle());
             return;
@@ -141,6 +172,74 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
 
     public Fragment getCurrentFragment() {
         return mCurrentFragment;
+    }
+
+    public void setHost(Host host) {
+        mHost = host;
+    }
+
+    /**
+     * True once if the page of the section was filled from the saved content (the caller may refresh it quietly).
+     */
+    public boolean takeRestoredSection(int sectionId) {
+        boolean restored = sectionId != -1 && mRestoredSectionId == sectionId;
+        mRestoredSectionId = -1;
+        return restored;
+    }
+
+    public void clearSnapshots() {
+        mSnapshots.clear();
+        mRestoredSectionId = -1;
+    }
+
+    private void saveSnapshot() {
+        if (mCurrentSectionId == -1) {
+            return;
+        }
+
+        // Don't save a half loaded page. Keep the previous snapshot: e.g. the user left the restored page before its quiet refresh came.
+        if (mHost != null && mHost.isLoading()) {
+            return;
+        }
+
+        SectionSnapshot snapshot = mCurrentFragment instanceof RestorableSection ?
+                ((RestorableSection) mCurrentFragment).getSnapshot() : null;
+
+        if (snapshot != null) {
+            if (mRestoredContentMs != 0) {
+                snapshot.setCreatedMs(mRestoredContentMs);
+            }
+            mSnapshots.put(mCurrentSectionId, snapshot);
+        } else {
+            mSnapshots.remove(mCurrentSectionId);
+        }
+    }
+
+    private void restoreSnapshot(Fragment fragment) {
+        mRestoredSectionId = -1;
+        mRestoredContentMs = 0;
+
+        SectionSnapshot snapshot = mSnapshots.get(mCurrentSectionId);
+
+        if (snapshot == null) {
+            return;
+        }
+
+        if (snapshot.isExpired()) {
+            mSnapshots.remove(mCurrentSectionId);
+            return;
+        }
+
+        if (fragment instanceof RestorableSection && ((RestorableSection) fragment).restore(snapshot)) {
+            mRestoredSectionId = mCurrentSectionId;
+            mRestoredContentMs = snapshot.getCreatedMs();
+
+            Log.d(TAG, "Section %s: the saved content is shown", mCurrentSectionId);
+
+            if (mHost != null) {
+                mHost.onPageRestored();
+            }
+        }
     }
 
     public void cleanup() {

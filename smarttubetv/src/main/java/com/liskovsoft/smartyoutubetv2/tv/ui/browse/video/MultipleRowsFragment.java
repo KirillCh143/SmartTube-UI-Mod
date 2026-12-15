@@ -29,6 +29,8 @@ import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomListRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.SectionSnapshot;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.RestorableSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.VideoSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
@@ -40,7 +42,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public abstract class MultipleRowsFragment extends RowsSupportFragment implements VideoSection {
+public abstract class MultipleRowsFragment extends RowsSupportFragment implements VideoSection, RestorableSection {
     private static final String TAG = MultipleRowsFragment.class.getSimpleName();
     private static final int ROW_PRELOAD_NUM = 5; // about one screen of cards
     private UriBackgroundManager mBackgroundManager;
@@ -53,6 +55,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
     private ShortsCardPresenter mShortsPresenter;
     private int mSelectedRowIndex = -1;
     private ChannelHeaderCallback mChannelHeaderCallback;
+    private SectionSnapshot mPendingSnapshot;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -65,7 +68,79 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
 
         setupAdapter();
         setupEventListeners();
+        applyPendingSnapshot();
         applyPendingUpdates();
+    }
+
+    private void applyPendingSnapshot() {
+        if (mPendingSnapshot != null) {
+            applySnapshot(mPendingSnapshot);
+            mPendingSnapshot = null;
+        }
+    }
+
+    @Override
+    public SectionSnapshot getSnapshot() {
+        if (mRowsAdapter == null || mVideoGroupAdapters == null || mChannelHeaderCallback != null) {
+            return null;
+        }
+
+        List<SectionSnapshot.Row> rows = new ArrayList<>();
+
+        for (int i = 0; i < mRowsAdapter.size(); i++) {
+            Object item = mRowsAdapter.get(i);
+
+            if (!(item instanceof ListRow) || !(((ListRow) item).getAdapter() instanceof VideoGroupObjectAdapter)) {
+                return null; // unknown content
+            }
+
+            ListRow row = (ListRow) item;
+            VideoGroupObjectAdapter adapter = (VideoGroupObjectAdapter) row.getAdapter();
+            Integer id = findAdapterId(adapter);
+
+            if (id == null || adapter.isEmpty()) {
+                continue;
+            }
+
+            rows.add(new SectionSnapshot.Row(id, row.getHeaderItem() != null ? row.getHeaderItem().getName() : null,
+                    adapter.getAll(), adapter.getAllGroups()));
+        }
+
+        return rows.isEmpty() ? null : new SectionSnapshot(true, rows);
+    }
+
+    @Override
+    public boolean restore(SectionSnapshot snapshot) {
+        if (snapshot == null || !snapshot.isRows() || mChannelHeaderCallback != null) {
+            return false;
+        }
+
+        if (mRowsAdapter == null) {
+            mPendingSnapshot = snapshot; // applied in onCreate
+        } else {
+            applySnapshot(snapshot);
+        }
+
+        return true;
+    }
+
+    private void applySnapshot(SectionSnapshot snapshot) {
+        for (SectionSnapshot.Row savedRow : snapshot.getRows()) {
+            VideoGroupObjectAdapter adapter = new VideoGroupObjectAdapter(savedRow.isShorts() ? mShortsPresenter : mCardPresenter);
+            adapter.restore(savedRow.videos, savedRow.groups);
+            mVideoGroupAdapters.put(savedRow.id, adapter); // the key is used by the continuation of the row
+            mRowsAdapter.add(new ListRow(new HeaderItem(savedRow.title), adapter));
+        }
+    }
+
+    private Integer findAdapterId(VideoGroupObjectAdapter adapter) {
+        for (Map.Entry<Integer, VideoGroupObjectAdapter> entry : mVideoGroupAdapters.entrySet()) {
+            if (entry.getValue() == adapter) {
+                return entry.getKey();
+            }
+        }
+
+        return null;
     }
 
     protected void addHeader(ChannelHeaderCallback callback) {

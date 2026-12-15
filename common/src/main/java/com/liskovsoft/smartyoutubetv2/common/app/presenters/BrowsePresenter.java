@@ -52,7 +52,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -304,6 +306,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         // clean up (profile changed etc)
+        getView().clearSectionCache();
         getView().removeAllSections();
 
         int bootSectionId = getSidebarService().getBootSectionId();
@@ -353,6 +356,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     public void updateChannelSorting() {
+        clearSectionCache();
+
         int sortingType = getMainUIData().getChannelCategorySorting();
 
         switch (sortingType) {
@@ -373,6 +378,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     public void updatePlaylistsStyle() {
+        clearSectionCache(); // the page type of the section changes
+
         int playlistsStyle = getMainUIData().getPlaylistsStyle();
 
         switch (playlistsStyle) {
@@ -442,6 +449,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         FocusPlaybackPrefetch.claim(item);
+
+        // After watching, History, Home etc. change: the saved pages of the other sections are out of date
+        clearSectionCache();
 
         // Check that channels new look enabled and we're on the first columnAdd commentMore actions
         if (belongsToChannelUploadsMultiGrid(item)) {
@@ -679,6 +689,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     public void refresh(boolean focusOnContent) {
+        clearSectionCache(); // a refresh always loads the content
         updateCurrentSection();
         if (focusOnContent && getView() != null) {
             getView().focusOnContent();
@@ -701,12 +712,19 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void updateSection(BrowseSection section) {
+        // The page shows the content saved when the user left the section: keep it and refresh it quietly
+        boolean quiet = getView().takeRestoredSection(section.getId()) && (!section.isAuthOnly() || getSignInService().isSigned());
+
         switch (section.getType()) {
             case BrowseSection.TYPE_GRID:
             case BrowseSection.TYPE_SHORTS_GRID:
                 if (mGridMapping.containsKey(section.getId())) {
                     Observable<MediaGroup> group = mGridMapping.get(section.getId());
-                    updateVideoGrid(section, group, section.isAuthOnly());
+                    if (quiet) {
+                        loadVideoGrid(section, group, -1, true);
+                    } else {
+                        updateVideoGrid(section, group, section.isAuthOnly());
+                    }
                 } else if (mLocalGridMappings.containsKey(section.getId())) {
                     Callable<List<Video>> localVideos = mLocalGridMappings.get(section.getId());
                     updateLocalGrid(section, localVideos);
@@ -714,7 +732,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 break;
             case BrowseSection.TYPE_ROW:
                 Observable<List<MediaGroup>> groups = mRowMapping.get(section.getId());
-                updateVideoRows(section, groups, section.isAuthOnly());
+                if (quiet) {
+                    loadVideoRows(section, groups, true);
+                } else {
+                    updateVideoRows(section, groups, section.isAuthOnly());
+                }
                 break;
             case BrowseSection.TYPE_SETTINGS_GRID:
                 Callable<List<SettingsItem>> items = mSettingsGridMapping.get(section.getId());
@@ -763,6 +785,13 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void updateVideoRows(BrowseSection section, Observable<List<MediaGroup>> groups) {
+        loadVideoRows(section, groups, false);
+    }
+
+    /**
+     * @param quiet the page shows the restored content: no skeleton, the fresh content replaces it only if the user is still in the sidebar
+     */
+    private void loadVideoRows(BrowseSection section, Observable<List<MediaGroup>> groups, boolean quiet) {
         Log.d(TAG, "updateRowsHeader: Start loading section: " + section.getTitle());
 
         disposeActions();
@@ -772,12 +801,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             getViewManager().startView(BrowseView.class);
             return;
         }
-        
-        getView().showProgressBar(true);
 
         VideoGroup firstGroup = VideoGroup.from(section);
         firstGroup.setAction(VideoGroup.ACTION_REPLACE);
-        getView().updateSection(firstGroup);
+
+        if (!quiet) {
+            getView().showProgressBar(true);
+            getView().updateSection(firstGroup);
+        } else {
+            getView().showProgressBar(false); // the skeleton of a section passed on the way must not cover the restored page
+        }
 
         if (groups == null) {
             // No group. Maybe just clear.
@@ -786,10 +819,21 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         AtomicInteger groupIndex = new AtomicInteger(-1);
+        AtomicBoolean replaced = new AtomicBoolean(!quiet);
+        AtomicReference<Disposable> actionRef = new AtomicReference<>();
 
         Disposable updateAction = groups
                 .subscribe(
                         mediaGroups -> {
+                            if (!replaced.get()) {
+                                if (!canReplaceRestoredPage()) {
+                                    RxHelper.disposeActions(actionRef.get());
+                                    return;
+                                }
+                                replaced.set(true);
+                                getView().updateSection(firstGroup); // clear the restored page
+                            }
+
                             getView().showProgressBar(false);
 
                             filterHomeIfNeeded(mediaGroups);
@@ -814,13 +858,34 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         },
                         error -> {
                             Log.e(TAG, "updateRowsHeader error: %s", error.getMessage());
-                            handleLoadError(error);
-                        }, () -> handleLoadError(null));
+                            if (replaced.get()) { // keep the restored page on a network error
+                                handleLoadError(error);
+                            }
+                        }, () -> {
+                            if (replaced.get()) {
+                                handleLoadError(null);
+                            }
+                        });
 
+        actionRef.set(updateAction);
         mActions.add(updateAction);
     }
 
+    /**
+     * The fresh content replaces the restored page only while the user is in the sidebar: the page isn't pulled from under the user.
+     */
+    private boolean canReplaceRestoredPage() {
+        return getView() != null && getView().isSidebarShown();
+    }
+
     private void updateVideoGrid(BrowseSection section, Observable<MediaGroup> group, int column) {
+        loadVideoGrid(section, group, column, false);
+    }
+
+    /**
+     * @param quiet the page shows the restored content: no skeleton, the fresh content replaces it only if the user is still in the sidebar
+     */
+    private void loadVideoGrid(BrowseSection section, Observable<MediaGroup> group, int column, boolean quiet) {
         disposeActions();
 
         if (getView() == null) {
@@ -831,12 +896,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         Log.d(TAG, "updateGridHeader: Start loading section: " + section.getTitle());
 
-        getView().showProgressBar(true);
-
         // Stay on the same group in case of multiple subscribe calls
         VideoGroup baseGroup = VideoGroup.from(section, column);
         baseGroup.setAction(VideoGroup.ACTION_REPLACE);
-        getView().updateSection(baseGroup);
+
+        if (!quiet) {
+            getView().showProgressBar(true);
+            getView().updateSection(baseGroup);
+        } else {
+            getView().showProgressBar(false); // the skeleton of a section passed on the way must not cover the restored page
+        }
 
         if (group == null) {
             // No group. Maybe just clear.
@@ -844,9 +913,23 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        AtomicBoolean replaced = new AtomicBoolean(!quiet);
+        AtomicReference<Disposable> actionRef = new AtomicReference<>();
+
         Disposable updateAction = group
                 .subscribe(
                         mediaGroup -> {
+                            boolean replaceNow = false;
+
+                            if (!replaced.get()) {
+                                if (!canReplaceRestoredPage()) {
+                                    RxHelper.disposeActions(actionRef.get());
+                                    return;
+                                }
+                                replaced.set(true);
+                                replaceNow = true;
+                            }
+
                             getView().showProgressBar(false);
 
                             if (getView() == null) {
@@ -856,6 +939,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             }
 
                             VideoGroup videoGroup = VideoGroup.from(baseGroup, mediaGroup);
+                            if (replaceNow) {
+                                videoGroup.setAction(VideoGroup.ACTION_REPLACE); // the restored page is replaced at once (no empty grid)
+                            }
                             appendLocalHistory(videoGroup);
                             getView().updateSection(videoGroup);
                             mBrowseProcessor.process(videoGroup);
@@ -864,9 +950,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         },
                         error -> {
                             Log.e(TAG, "updateGridHeader error: %s", error.getMessage());
-                            handleLoadError(error);
-                        }, () -> handleLoadError(null));
+                            if (replaced.get()) { // keep the restored page on a network error
+                                handleLoadError(error);
+                            }
+                        }, () -> {
+                            if (replaced.get()) {
+                                handleLoadError(null);
+                            }
+                        });
 
+        actionRef.set(updateAction);
         mActions.add(updateAction);
     }
 
@@ -972,6 +1065,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private void continueGroupIfNeeded(VideoGroup group, boolean showLoading) {
         if (MediaServiceManager.instance().shouldContinueTheGroup(getContext(), group, isGridSection())) {
             continueGroup(group, showLoading);
+        }
+    }
+
+    private void clearSectionCache() {
+        if (getView() != null) {
+            getView().clearSectionCache();
         }
     }
 
