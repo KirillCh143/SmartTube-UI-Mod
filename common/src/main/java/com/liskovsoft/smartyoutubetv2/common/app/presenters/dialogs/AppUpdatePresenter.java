@@ -53,6 +53,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
 
         if (forceCheck) {
             LoadingManager.showLoading(getContext(), true);
+            MessageHelpers.showMessage(getContext(), R.string.checking_for_updates);
             mUpdateChecker.forceCheckForUpdates(mUpdateManifestUrls);
         } else {
             mUpdateChecker.checkForUpdates(mUpdateManifestUrls);

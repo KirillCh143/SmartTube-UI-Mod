@@ -565,6 +565,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         if (show) {
             callback = () -> {
+                // Settings have nothing to load: the cards skeleton would cover the settings (e.g. while checking for an update)
+                BrowseSection current = mBrowsePresenter.getCurrentSection();
+                if (current != null && current.getType() == BrowseSection.TYPE_SETTINGS_GRID) {
+                    return;
+                }
+
                 // The skeleton may already be on the screen (page switched while loading)
                 if (mSkeletonView != null && mSkeletonView.isAttachedToWindow()) {
                     mSkeletonView.setType(getSkeletonType());

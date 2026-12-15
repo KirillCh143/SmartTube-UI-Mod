@@ -782,4 +782,5 @@
     <string name="player_subscribed_short">Subscribed</string>
     <string name="playback_prefetch">Prepare the focused video in advance</string>
     <string name="fast_start_buffer">Fast start: begin playback from a 0.5 s buffer</string>
+    <string name="checking_for_updates">Checking for updates…</string>
 </resources>
