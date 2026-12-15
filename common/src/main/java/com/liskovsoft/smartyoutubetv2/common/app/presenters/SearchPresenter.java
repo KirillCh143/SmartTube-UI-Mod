@@ -27,6 +27,7 @@ import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.liskovsoft.smartyoutubetv2.common.utils.FocusPlaybackPrefetch;
 
 public class SearchPresenter extends BasePresenter<SearchView> implements VideoGroupPresenter {
     private static final String TAG = SearchPresenter.class.getSimpleName();
@@ -77,6 +78,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     @Override
     public void onViewDestroyed() {
         super.onViewDestroyed();
+        FocusPlaybackPrefetch.suspend();
         disposeActions();
     }
 
@@ -95,11 +97,13 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
 
     @Override
     public void onVideoItemSelected(Video item) {
+        FocusPlaybackPrefetch.focus(item);
         mCurrentVideo = item;
     }
 
     @Override
     public void onVideoItemClicked(Video item) {
+        FocusPlaybackPrefetch.claim(item);
         if (getView() == null) {
             return;
         }

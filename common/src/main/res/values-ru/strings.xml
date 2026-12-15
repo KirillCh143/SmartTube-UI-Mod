@@ -786,4 +786,5 @@
     <string name="player_description_short">Описание</string>
     <string name="action_more">Ещё</string>
     <string name="player_subscribed_short">Подписаны</string>
+    <string name="playback_prefetch">Заранее готовить выбранный ролик</string>
 </resources>

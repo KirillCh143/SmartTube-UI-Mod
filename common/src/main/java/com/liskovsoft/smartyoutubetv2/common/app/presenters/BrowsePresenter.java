@@ -56,6 +56,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
+import com.liskovsoft.smartyoutubetv2.common.utils.FocusPlaybackPrefetch;
 
 public class BrowsePresenter extends BasePresenter<BrowseView> implements SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private static final String TAG = BrowsePresenter.class.getSimpleName();
@@ -131,6 +132,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     @Override
     public void onViewPaused() {
         super.onViewPaused();
+
+        FocusPlaybackPrefetch.suspend();
 
         saveSelectedItems();
     }
@@ -408,6 +411,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     @Override
     public void onViewDestroyed() {
         super.onViewDestroyed();
+        FocusPlaybackPrefetch.suspend();
         disposeActions();
         saveSelectedItems();
     }
@@ -427,6 +431,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         mCurrentVideo = item;
+
+        FocusPlaybackPrefetch.focus(item);
     }
 
     @Override
@@ -434,6 +440,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (getContext() == null) {
             return;
         }
+
+        FocusPlaybackPrefetch.claim(item);
 
         // Check that channels new look enabled and we're on the first columnAdd commentMore actions
         if (belongsToChannelUploadsMultiGrid(item)) {
@@ -492,6 +500,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onSectionFocused(int sectionId) {
+        FocusPlaybackPrefetch.focus(null); // the focus left the cards
         saveSelectedItems(); // save previous state
         mCurrentSection = findSectionById(sectionId);
         mCurrentVideo = null; // fast scroll through the sections (fix empty selected item)
