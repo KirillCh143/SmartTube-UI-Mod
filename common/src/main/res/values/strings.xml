@@ -101,7 +101,7 @@
     <string name="disable_update_check">Disable update check</string>
     <string name="show_again">Show again</string>
     <string name="check_updates_auto">Notify about updates</string>
-    <string name="select_account_on_boot">Show account selection on boot</string>
+    <string name="select_account_on_boot">Show account selection dialog</string>
     <string name="player_other">Misc</string>
     <string name="player_full_date">Precise date in description</string>
     <string name="open_channel">Open channel</string>
@@ -783,4 +783,14 @@
     <string name="playback_prefetch">Prepare the focused video in advance</string>
     <string name="fast_start_buffer">Fast start: begin playback from a 0.5 s buffer</string>
     <string name="checking_for_updates">Checking for updates…</string>
+
+    <!-- Account screen -->
+    <string name="account_add">Add account</string>
+    <string name="account_guest">Continue as guest</string>
+    <string name="account_remove_password">Remove password protection</string>
+    <string name="signin_add_google_account">Add Google account</string>
+    <string name="signin_add_description">With your own account you can find videos and channels you like.</string>
+    <string name="signin_scan_qr">Scan the QR code or go to</string>
+    <string name="signin_enter_code">Enter the code</string>
+    <string name="signin_cancel">Cancel</string>
 </resources>

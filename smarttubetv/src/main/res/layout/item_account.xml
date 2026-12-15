@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One profile of the account screen: avatar (+ring), name, handle and the gear. Handle and gear are visible only for the active tile -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="175dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingTop="59dp">
+
+    <FrameLayout
+        android:id="@+id/account_avatar_holder"
+        android:layout_width="148dp"
+        android:layout_height="148dp"
+        android:clipChildren="false">
+
+        <ImageView
+            android:id="@+id/account_avatar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:focusable="true"
+            android:clickable="true"/>
+
+        <TextView
+            android:id="@+id/account_letter"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:textSize="64sp"
+            android:visibility="gone"/>
+
+        <View
+            android:id="@+id/account_ring"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/account_ring"/>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/account_name"
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:layout_marginTop="9dp"
+        android:gravity="center"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:textSize="18sp"/>
+
+    <TextView
+        android:id="@+id/account_handle"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:layout_marginTop="3dp"
+        android:gravity="center"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="#B3FFFFFF"
+        android:textSize="12sp"
+        android:visibility="invisible"/>
+
+    <ImageView
+        android:id="@+id/account_gear"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginTop="26dp"
+        android:padding="8dp"
+        android:src="@drawable/ic_acc_settings"
+        android:tint="@color/account_icon_tint"
+        android:background="@drawable/account_gear_bg"
+        android:focusable="true"
+        android:clickable="true"
+        android:visibility="invisible"/>
+</LinearLayout>

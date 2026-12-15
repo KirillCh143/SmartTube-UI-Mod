@@ -257,7 +257,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         setOrbSize(mAccountView, getResources().getDimensionPixelSize(R.dimen.title_account_orb_size));
         setupAccountFocus(mAccountView);
         setupOrbFocus(mSearchOrbView);
-        mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
+        mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).show(true));
         mAccountView.setOnOrbLongClickedListener(v -> {
             AccountSettingsPresenter.instance(getContext()).show();
             return true;

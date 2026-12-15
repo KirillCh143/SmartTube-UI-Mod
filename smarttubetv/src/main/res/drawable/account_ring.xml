@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ring above the avatar: thick light one = focused, thin translucent one = the current account -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true"><shape android:shape="oval"><stroke android:width="3dp" android:color="#F1F1F1"/></shape></item>
+    <item android:state_selected="true"><shape android:shape="oval"><stroke android:width="2dp" android:color="#99FFFFFF"/></shape></item>
+    <item><shape android:shape="oval"><stroke android:width="0dp" android:color="#00000000"/></shape></item>
+</selector>

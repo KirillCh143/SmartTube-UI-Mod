@@ -1,11 +1,146 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/signin_root"
-              android:orientation="vertical"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"/>
-<!--<fragment xmlns:android="http://schemas.android.com/apk/res/android"-->
-<!--    android:id="@+id/signin_fragment"-->
-<!--    android:name="com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInFragment"-->
-<!--    android:layout_width="match_parent"-->
-<!--    android:layout_height="match_parent" />-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/signin_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F0F0F">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/account_bg_2"/>
+
+    <ImageView
+        android:layout_width="90dp"
+        android:layout_height="20dp"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="62dp"
+        android:layout_marginStart="72dp"
+        android:src="@mipmap/app_logo"/>
+
+    <LinearLayout
+        android:layout_width="324dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="103dp"
+        android:layout_marginStart="72dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/signin_add_google_account"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:lineSpacingExtra="4dp"
+            android:textSize="28sp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/signin_add_description"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"/>
+
+        <TextView
+            android:id="@+id/signin_browser"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="17dp"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/login_from_browser"
+            android:textColor="@color/account_btn_text"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:background="@drawable/account_signin_btn_bg"
+            android:focusable="true"
+            android:clickable="true"/>
+
+        <TextView
+            android:id="@+id/signin_cancel"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/signin_cancel"
+            android:textColor="@color/account_btn_text"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:background="@drawable/account_signin_btn_bg"
+            android:focusable="true"
+            android:clickable="true"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="67dp"
+        android:layout_marginEnd="132dp"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <!-- QR code in the white rounded frame -->
+        <FrameLayout
+            android:layout_width="270dp"
+            android:layout_height="270dp"
+            android:padding="14dp"
+            android:background="@drawable/account_qr_frame">
+            <ImageView
+                android:id="@+id/signin_qr"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:src="@drawable/activate_account_qrcode"/>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/signin_scan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/signin_scan_qr"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"/>
+
+        <TextView
+            android:id="@+id/signin_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="23sp"/>
+
+        <TextView
+            android:id="@+id/signin_enter_code"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="@string/signin_enter_code"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"/>
+
+        <TextView
+            android:id="@+id/signin_code"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:text="@string/signin_view_title"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="24sp"/>
+    </LinearLayout>
+</FrameLayout>

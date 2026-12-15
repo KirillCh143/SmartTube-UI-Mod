@@ -101,7 +101,7 @@
     <string name="disable_update_check">Не проверять обновления</string>
     <string name="show_again">Напоминать постоянно</string>
     <string name="check_updates_auto">Сообщать о наличии обновлений</string>
-    <string name="select_account_on_boot">Показывать диалог выбора аккаунта на старте приложения</string>
+    <string name="select_account_on_boot">Показать диалог выбора аккаунта</string>
     <string name="player_other">Разное</string>
     <string name="player_full_date">Точная дата в описании</string>
     <string name="open_channel">Перейти на канал</string>
@@ -789,4 +789,14 @@
     <string name="playback_prefetch">Заранее готовить выбранный ролик</string>
     <string name="fast_start_buffer">Быстрый старт: начинать с буфера 0,5 с</string>
     <string name="checking_for_updates">Проверка обновления…</string>
+
+    <!-- Account screen -->
+    <string name="account_add">Добавить аккаунт</string>
+    <string name="account_guest">Войти как гость</string>
+    <string name="account_remove_password">Снять защиту паролем</string>
+    <string name="signin_add_google_account">Добавить аккаунт Google</string>
+    <string name="signin_add_description">С собственным аккаунтом вы сможете находить видео и каналы, которые нравятся именно вам.</string>
+    <string name="signin_scan_qr">Отсканируйте QR-код или перейдите на страницу</string>
+    <string name="signin_enter_code">Введите код</string>
+    <string name="signin_cancel">Отмена</string>
 </resources>

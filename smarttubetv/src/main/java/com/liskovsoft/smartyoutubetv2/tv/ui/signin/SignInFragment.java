@@ -3,12 +3,14 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.signin;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
-import androidx.leanback.app.GuidedStepSupportFragment;
-import androidx.leanback.widget.GuidanceStylist;
-import androidx.leanback.widget.GuidedAction;
+import androidx.fragment.app.Fragment;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
@@ -21,14 +23,18 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
-import java.util.List;
-
-public class SignInFragment extends GuidedStepSupportFragment implements SignInView {
+/**
+ * "Add Google account" screen: QR code in the rounded frame, the activation page and the code.
+ */
+public class SignInFragment extends Fragment implements SignInView {
     private static final String TAG = SignInFragment.class.getSimpleName();
-    private static final int CONTINUE = 2;
-    private static final int OPEN_BROWSER = 3;
     private SignInPresenter mSignInPresenter;
     private String mFullSignInUrl;
+    private ImageView mQrView;
+    private TextView mUrlView;
+    private TextView mCodeView;
+    private View mScanView;
+    private View mEnterCodeView;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -38,9 +44,32 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
         mSignInPresenter.setView(this);
     }
 
+    @Nullable
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View root = inflater.inflate(R.layout.fragment_signin, container, false);
+
+        mQrView = root.findViewById(R.id.signin_qr);
+        mUrlView = root.findViewById(R.id.signin_url);
+        mCodeView = root.findViewById(R.id.signin_code);
+        mScanView = root.findViewById(R.id.signin_scan);
+        mEnterCodeView = root.findViewById(R.id.signin_enter_code);
+
+        View browser = root.findViewById(R.id.signin_browser);
+        browser.setOnClickListener(v -> {
+            if (mFullSignInUrl != null) {
+                Utils.openLinkExt(getContext(), mFullSignInUrl);
+            }
+        });
+        root.findViewById(R.id.signin_cancel).setOnClickListener(v -> mSignInPresenter.onActionClicked());
+        browser.requestFocus();
+
+        return root;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         mSignInPresenter.onViewInitialized();
     }
@@ -53,76 +82,42 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
 
     @Override
     public void showCode(String userCode, String signInUrl) {
-        setTitle(userCode, signInUrl, null);
+        showCode(userCode, signInUrl, null);
     }
 
     @Override
     public void showCode(String userCode, String signInUrl, String fullSignInUrl) {
-        setTitle(userCode, signInUrl, fullSignInUrl);
-    }
-
-    private void setTitle(String userCode, String signInUrl, String fullSignInUrl) {
-        if (getContext() == null || TextUtils.isEmpty(userCode)) {
+        if (getContext() == null || mCodeView == null || TextUtils.isEmpty(userCode)) {
             return;
         }
 
-        getGuidanceStylist().getTitleView().setText(userCode);
+        mCodeView.setText(userCode);
+
+        boolean hasUrl = !TextUtils.isEmpty(signInUrl);
+        mUrlView.setText(hasUrl ? signInUrl.replaceFirst("^https?://", "") : "");
+        mUrlView.setVisibility(hasUrl ? View.VISIBLE : View.GONE);
+        mScanView.setVisibility(hasUrl ? View.VISIBLE : View.GONE);
+        mEnterCodeView.setVisibility(hasUrl ? View.VISIBLE : View.GONE);
 
         mFullSignInUrl = fullSignInUrl != null ? fullSignInUrl : signInUrl;
 
-        Glide.with(getContext())
+        if (TextUtils.isEmpty(mFullSignInUrl)) {
+            return;
+        }
+
+        Glide.with(this)
                 .load(Utils.toQrCodeLink(mFullSignInUrl))
                 .placeholder(R.drawable.activate_account_qrcode)
                 .apply(ViewUtil.glideOptions())
                 .error(R.drawable.activate_account_qrcode)
                 .listener(mErrorListener)
-                .into(getGuidanceStylist().getIconView());
-
-        String description = getString(R.string.signin_view_description, signInUrl);
-        int start = description.indexOf(signInUrl);
-        int end = start + signInUrl.length();
-        CharSequence coloredDescription = Utils.color(description, ContextCompat.getColor(getContext(), R.color.red), start, end);
-
-        getGuidanceStylist().getDescriptionView().setText(coloredDescription);
+                .into(mQrView);
     }
 
     @Override
     public void close() {
         if (getActivity() != null) {
             getActivity().finish();
-        }
-    }
-
-    @Override
-    @NonNull
-    public GuidanceStylist.Guidance onCreateGuidance(@NonNull Bundle savedInstanceState) {
-        String title = getString(R.string.signin_view_title);
-        String description = getString(R.string.signin_view_description, "");
-        return new GuidanceStylist.Guidance(title, description, "", ContextCompat.getDrawable(getContext(), R.drawable.activate_account_qrcode));
-    }
-
-    @Override
-    public void onCreateActions(@NonNull List<GuidedAction> actions, Bundle savedInstanceState) {
-        GuidedAction login = new GuidedAction.Builder()
-                .id(CONTINUE)
-                .title(getString(R.string.signin_view_action_text))
-                .build();
-        GuidedAction openBrowser = new GuidedAction.Builder()
-                .id(OPEN_BROWSER)
-                .title(getString(R.string.login_from_browser))
-                .build();
-        actions.add(login);
-        actions.add(openBrowser);
-    }
-
-    @Override
-    public void onGuidedActionClicked(GuidedAction action) {
-        if (action.getId() == CONTINUE) {
-            mSignInPresenter.onActionClicked();
-        } else if (action.getId() == OPEN_BROWSER) {
-            if (mFullSignInUrl != null) {
-                Utils.openLinkExt(getContext(), mFullSignInUrl);
-            }
         }
     }
 

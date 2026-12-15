@@ -72,17 +72,29 @@ public class AccountsData implements AccountChangeListener {
     }
 
     public void setAccountPassword(String password) {
-        mPasswords.put(getAccountName(), new PasswordItem(getAccountName(), password));
+        setAccountPassword(getAccountName(), password);
+    }
+
+    public void setAccountPassword(String accountName, String password) {
+        if (accountName == null) {
+            return;
+        }
+
+        mPasswords.put(accountName, new PasswordItem(accountName, password));
 
         persistState();
     }
 
     public String getAccountPassword() {
-        if (getAccountName() == null) {
+        return getAccountPassword(getAccountName());
+    }
+
+    public String getAccountPassword(String accountName) {
+        if (accountName == null) {
             return null;
         }
 
-        PasswordItem passwordItem = mPasswords.get(getAccountName());
+        PasswordItem passwordItem = mPasswords.get(accountName);
 
         return passwordItem != null ? passwordItem.password : null;
     }
