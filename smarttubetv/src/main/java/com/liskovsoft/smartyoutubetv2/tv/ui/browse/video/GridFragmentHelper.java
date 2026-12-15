@@ -8,12 +8,16 @@ import android.util.DisplayMetrics;
 import android.util.Pair;
 import android.view.WindowManager;
 
+import androidx.leanback.widget.Presenter;
+
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -170,6 +174,26 @@ public class GridFragmentHelper {
         }
 
         return existingAdapter;
+    }
+
+    /**
+     * Starts loading the thumbnails of the cards that are about to come into view (cheap when they are in the memory cache already).
+     */
+    public static void preloadThumbnails(Context context, VideoGroupObjectAdapter adapter, int fromIndex, int count) {
+        if (context == null || adapter == null || fromIndex < 0) {
+            return;
+        }
+
+        int toIndex = Math.min(adapter.size(), fromIndex + count);
+
+        for (int i = fromIndex; i < toIndex; i++) {
+            Object item = adapter.get(i);
+            Presenter presenter = item != null ? adapter.getPresenter(item) : null;
+
+            if (presenter instanceof VideoCardPresenter) {
+                ((VideoCardPresenter) presenter).preload(context, (Video) item);
+            }
+        }
     }
 
     private static boolean canMergeWithGroup(VideoGroupObjectAdapter adapter, VideoGroup group) {

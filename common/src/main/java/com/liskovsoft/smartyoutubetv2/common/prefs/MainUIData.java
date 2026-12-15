@@ -429,8 +429,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         String[] split = Helpers.splitData(data);
 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
-        mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
-        mUIScale = Helpers.parseFloat(split, 2, 1.0f);
+        mVideoGridScale = Helpers.parseFloat(split, 1, 0.9f); // MOD: default 0.9 (was 1.0)
+        mUIScale = Helpers.parseFloat(split, 2, 0.9f); // MOD: default 0.9 (was 1.0)
         mColorSchemeIndex = Helpers.parseInt(split, 3, 1);
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);

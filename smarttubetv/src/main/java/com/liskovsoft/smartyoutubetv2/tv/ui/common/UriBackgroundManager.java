@@ -124,7 +124,7 @@ public class UriBackgroundManager {
         int width = mMetrics.widthPixels;
         int height = mMetrics.heightPixels;
 
-        RequestOptions options = ViewUtil.glideOptions()
+        RequestOptions options = ViewUtil.glideCachedOptions()
                 .centerCrop()
                 .error(mDefaultBackground);
 

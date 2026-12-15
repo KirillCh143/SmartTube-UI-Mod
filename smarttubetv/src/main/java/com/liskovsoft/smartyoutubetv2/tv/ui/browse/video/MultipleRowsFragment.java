@@ -42,6 +42,7 @@ import java.util.Map;
 
 public abstract class MultipleRowsFragment extends RowsSupportFragment implements VideoSection {
     private static final String TAG = MultipleRowsFragment.class.getSimpleName();
+    private static final int ROW_PRELOAD_NUM = 5; // about one screen of cards
     private UriBackgroundManager mBackgroundManager;
     private ArrayObjectAdapter mRowsAdapter;
     private ListRowPresenter mRowPresenter;
@@ -362,11 +363,26 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             }
         }
 
+        private void preloadThumbnails(VideoGroupObjectAdapter adapter, int index) {
+            // The rest of the focused row
+            GridFragmentHelper.preloadThumbnails(getContext(), adapter, index + 1, ROW_PRELOAD_NUM);
+
+            // The beginning of the row below
+            int rowIndex = getSelectedPosition();
+            if (mRowsAdapter != null && rowIndex >= 0 && rowIndex + 1 < mRowsAdapter.size()) {
+                Object nextRow = mRowsAdapter.get(rowIndex + 1);
+                if (nextRow instanceof ListRow && ((ListRow) nextRow).getAdapter() instanceof VideoGroupObjectAdapter) {
+                    GridFragmentHelper.preloadThumbnails(getContext(), (VideoGroupObjectAdapter) ((ListRow) nextRow).getAdapter(), 0, ROW_PRELOAD_NUM);
+                }
+            }
+        }
+
         private void checkScrollEnd(Video item) {
             for (VideoGroupObjectAdapter adapter : mVideoGroupAdapters.values()) {
                 int index = adapter.indexOf(item);
 
                 if (index != -1) {
+                    preloadThumbnails(adapter, index);
                     int size = adapter.size();
                     if (index > (size - ViewUtil.ROW_SCROLL_CONTINUE_NUM)) {
                         mMainPresenter.onScrollEnd((Video) adapter.get(size - 1));

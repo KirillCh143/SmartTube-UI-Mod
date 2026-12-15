@@ -173,10 +173,24 @@ public class ViewUtil {
         return true;
     }
 
+    /**
+     * No caches: an animated image (webp, gif) always starts from the beginning.<br/>
+     * Use {@link #glideCachedOptions()} for static images.
+     */
     public static RequestOptions glideOptions() {
         return new RequestOptions()
                 .diskCacheStrategy(DiskCacheStrategy.NONE) // ensure start animation from beginning
                 .skipMemoryCache(true); // ensure start animation from beginning
+    }
+
+    /**
+     * Static images (thumbnails, avatars): the memory and the disk caches are on,<br/>
+     * so a card that comes back into view (scroll back, return to the section) doesn't decode or download its image again.
+     */
+    public static RequestOptions glideCachedOptions() {
+        return new RequestOptions()
+                // Cache makes app crashing on old android versions
+                .diskCacheStrategy(VERSION.SDK_INT > 21 ? DiskCacheStrategy.ALL : DiskCacheStrategy.NONE);
     }
 
     public static void enableTransparentDialog(Context context, View rootView) {

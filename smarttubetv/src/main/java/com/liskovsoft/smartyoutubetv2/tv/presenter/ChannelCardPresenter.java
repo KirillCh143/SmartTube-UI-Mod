@@ -85,7 +85,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
 
         Glide.with(context)
                 .load(video.cardImageUrl)
-                .apply(ViewUtil.glideOptions())
+                .apply(ViewUtil.glideCachedOptions())
                 .apply(RequestOptions.circleCropTransform())
                 .listener(mErrorListener)
                 //.error(R.drawable.card_placeholder) // R.color.lb_grey

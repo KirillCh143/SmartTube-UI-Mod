@@ -16,8 +16,8 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.Presenter;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.DataSource;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
@@ -42,6 +42,8 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mDefaultTextColor = -1;
     private int mSelectedBackgroundColor = -1;
     private int mSelectedTextColor = -1;
+    private int mDefaultSubtitleColor = -1;
+    private int mSelectedSubtitleColor = -1;
     private int mCardPreviewType;
     private int mThumbQuality;
     private int mWidth;
@@ -59,6 +61,10 @@ public class VideoCardPresenter extends LongClickPresenter {
                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground));
         mSelectedTextColor =
                 ContextCompat.getColor(context, R.color.card_title_selected);
+        mDefaultSubtitleColor =
+                ContextCompat.getColor(context, R.color.card_subtitle_unselected);
+        mSelectedSubtitleColor =
+                ContextCompat.getColor(context, R.color.card_subtitle_selected);
 
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
@@ -70,13 +76,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         updateDimensions(context);
 
-        ComplexImageCardView cardView = new ComplexImageCardView(context) {
-            @Override
-            public void setSelected(boolean selected) {
-                updateCardBackgroundColor(this, selected);
-                super.setSelected(selected);
-            }
-        };
+        FocusCardView cardView = new FocusCardView(context);
 
         cardView.setTitleLinesNum(isCardMultilineTitleEnabled ? 2 : 1);
         cardView.setContentLinesNum(isCardMultilineSubtitleEnabled ? 2 : 1);
@@ -96,8 +96,50 @@ public class VideoCardPresenter extends LongClickPresenter {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
         applyCardTextStyle(cardView);
+        cardView.initViews();
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
+    }
+
+    /**
+     * The card keeps its views and the focus frame, so a focus change only sets colors (no lookups, no drawable inflation).
+     */
+    private final class FocusCardView extends ComplexImageCardView {
+        private View mImageWrapper;
+        private TextView mTitleText;
+        private TextView mContentText;
+        private Drawable mFocusOutline;
+        private boolean mIsInitialized;
+
+        FocusCardView(Context context) {
+            super(context);
+        }
+
+        void initViews() {
+            mImageWrapper = findViewById(R.id.main_image_wrapper);
+            mTitleText = findViewById(R.id.title_text);
+            mContentText = findViewById(R.id.content_text);
+            if (VERSION.SDK_INT >= 23) {
+                mFocusOutline = ContextCompat.getDrawable(getContext(), R.drawable.card_focus_outline);
+            }
+
+            // The text sits right on the dark background
+            View infoField = findViewById(R.id.info_field);
+            if (infoField != null) {
+                infoField.setBackgroundColor(Color.TRANSPARENT);
+                infoField.setPadding(0, infoField.getPaddingTop(), 0, 0);
+            }
+
+            mIsInitialized = true;
+        }
+
+        @Override
+        public void setSelected(boolean selected) {
+            if (mIsInitialized) { // the super constructor may call it
+                updateCardBackgroundColor(this, selected);
+            }
+            super.setSelected(selected);
+        }
     }
 
     /**
@@ -118,15 +160,10 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
     }
 
-    private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
-        Context context = view.getContext();
-        int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
-        int subtitleColor = ContextCompat.getColor(context, selected ? R.color.card_subtitle_selected : R.color.card_subtitle_unselected);
-
+    private void updateCardBackgroundColor(FocusCardView view, boolean selected) {
         // White rounded frame around the thumbnail of the focused card
-        View imageWrapper = view.findViewById(R.id.main_image_wrapper);
-        if (imageWrapper != null && VERSION.SDK_INT >= 23) {
-            imageWrapper.setForeground(selected ? ContextCompat.getDrawable(context, R.drawable.card_focus_outline) : null);
+        if (view.mImageWrapper != null && VERSION.SDK_INT >= 23) {
+            view.mImageWrapper.setForeground(selected ? view.mFocusOutline : null);
         }
 
         // Both background colors should be set because the view's
@@ -134,19 +171,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         // NOTE: has visual bug with rounded corners
         //view.setBackgroundColor(backgroundColor);
 
-        View infoField = view.findViewById(R.id.info_field);
-        if (infoField != null) {
-            infoField.setBackgroundColor(Color.TRANSPARENT);
-            infoField.setPadding(0, infoField.getPaddingTop(), 0, 0);
+        if (view.mTitleText != null) {
+            view.mTitleText.setTextColor(selected ? mSelectedTextColor : mDefaultTextColor);
         }
-
-        TextView titleText = view.findViewById(R.id.title_text);
-        if (titleText != null) {
-            titleText.setTextColor(textColor);
-        }
-        TextView contentText = view.findViewById(R.id.content_text);
-        if (contentText != null) {
-            contentText.setTextColor(subtitleColor);
+        if (view.mContentText != null) {
+            view.mContentText.setTextColor(selected ? mSelectedSubtitleColor : mDefaultSubtitleColor);
         }
     }
 
@@ -184,27 +213,44 @@ public class VideoCardPresenter extends LongClickPresenter {
             return;
         }
 
-        Glide.with(context)
-                //.asBitmap() // disable animation (webp, gif)
-                .load(ClickbaitRemover.updateThumbnail(video, mThumbQuality))
-                //.placeholder(mDefaultCardImage)
-                .apply(ViewUtil.glideOptions())
-                // improve image compression on low end devices
-                .override(mWidth, mHeight)
-                // com.liskovsoft.smartyoutubetv2.tv.util.CacheGlideModule
-                // Cache makes app crashing on old android versions
-                .diskCacheStrategy(VERSION.SDK_INT > 21 ? DiskCacheStrategy.ALL : DiskCacheStrategy.NONE)
+        thumbnailRequest(context, video)
                 .listener(mErrorListener)
                 .error(
                     // Updated thumbnail url not found
                     Glide.with(context)
                         .load(video.cardImageUrl) // always working
                         //.placeholder(mDefaultCardImage)
-                        .apply(ViewUtil.glideOptions())
+                        .apply(ViewUtil.glideCachedOptions())
                         .listener(mErrorListener)
                         .error(R.drawable.card_placeholder) // R.color.lb_grey
                 )
                 .into(cardView.getMainImageView());
+    }
+
+    /**
+     * Loads the thumbnail of a card that is about to come into view, so it's shown at once (from the memory cache).
+     */
+    public void preload(Context context, Video video) {
+        if (mWidth <= 0 || mHeight <= 0 || video == null || (context instanceof Activity && ((Activity) context).isDestroyed())) {
+            return;
+        }
+
+        thumbnailRequest(context, video).preload(mWidth, mHeight);
+    }
+
+    /**
+     * Same request for the card and for the preload: the memory cache key must match.
+     */
+    private RequestBuilder<Drawable> thumbnailRequest(Context context, Video video) {
+        return Glide.with(context)
+                //.asBitmap() // disable animation (webp, gif)
+                .load(ClickbaitRemover.updateThumbnail(video, mThumbQuality))
+                //.placeholder(mDefaultCardImage)
+                .apply(ViewUtil.glideCachedOptions())
+                // improve image compression on low end devices
+                .override(mWidth, mHeight)
+                // Set explicitly (into(ImageView) adds it for the centerCrop scale type), so the preload has the same key
+                .optionalCenterCrop();
     }
 
     @Override

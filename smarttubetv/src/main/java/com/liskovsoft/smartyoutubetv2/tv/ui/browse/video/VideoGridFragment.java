@@ -291,6 +291,12 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
             int size = mGridAdapter.size();
             int index = mGridAdapter.indexOf(item);
 
+            // The next two lines of the grid
+            int colsNum = getGridPresenter() != null ? getGridPresenter().getNumberOfColumns() : 0;
+            if (index != -1 && colsNum > 0) {
+                GridFragmentHelper.preloadThumbnails(getContext(), mGridAdapter, index + 1, colsNum * 2);
+            }
+
             if (index > (size - (isShorts() ? ViewUtil.GRID_SCROLL_CONTINUE_NUM * 2 : ViewUtil.GRID_SCROLL_CONTINUE_NUM))) {
                 mMainPresenter.onScrollEnd((Video) mGridAdapter.get(size - 1));
             }
