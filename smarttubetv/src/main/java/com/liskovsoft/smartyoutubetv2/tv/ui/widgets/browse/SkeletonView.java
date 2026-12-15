@@ -37,8 +37,9 @@ public class SkeletonView extends View {
     // Channels page: the list of the channels, the divider line and the videos grid after it
     private static final float CHANNEL_X = 9.1f;
     private static final float CHANNEL_W = 241.9f;
-    private static final float DIVIDER_X = 259f;
-    private static final float CHANNELS_GRID_X = 274.5f;
+    // The skeleton is seen with the sidebar open: there the list ends 10dp before the divider, the videos start 15.5dp after it
+    private static final float LIST_TO_DIVIDER = 10f;
+    private static final float DIVIDER_TO_GRID = 15.5f;
     private static final float CARD_GAP = 18f; // grid_item_horizontal_spacing
     private static final float RADIUS = 6.5f;
     private static final float BAR_H = 26.8f;
@@ -58,6 +59,8 @@ public class SkeletonView extends View {
     private final float mShortsW;
     private final float mShortsH;
     private final float mChannelW;
+    private final float mDividerX;
+    private final float mChannelsGridX;
 
     public SkeletonView(Context context) {
         super(context);
@@ -72,8 +75,10 @@ public class SkeletonView extends View {
         mShortsW = shorts.first > 0 ? shorts.first / mDensity : SHORTS_W;
         mShortsH = shorts.second > 0 ? shorts.second / mDensity : SHORTS_H;
         // The list of the channels is as wide as its cards (ChannelCardPresenter)
-        Pair<Integer, Integer> channel = GridFragmentHelper.getCardDimensPx(context, R.dimen.channel_card_width, R.dimen.channel_card_height, gridScale, true);
-        mChannelW = channel.first > 0 ? channel.first / mDensity : CHANNEL_W;
+        int channelW = GridFragmentHelper.getChannelCardWidthPx(context, gridScale);
+        mChannelW = channelW > 0 ? channelW / mDensity : CHANNEL_W;
+        mDividerX = CHANNEL_X + mChannelW + LIST_TO_DIVIDER;
+        mChannelsGridX = mDividerX + DIVIDER_TO_GRID;
         mBackgroundColor = androidx.core.content.ContextCompat.getColor(context,
                 com.liskovsoft.sharedutils.helpers.Helpers.getThemeAttr(context, com.liskovsoft.smartyoutubetv2.tv.R.attr.shelfBackground));
         setFocusable(false);
@@ -238,7 +243,6 @@ public class SkeletonView extends View {
 
     private void drawChannels(Canvas canvas) {
         float height = getHeight() / mDensity;
-        float shift = mChannelW - CHANNEL_W; // the divider and the grid move with the width of the list
 
         if (!mListLoaded) {
             // The page behind has no list yet: its own divider sits at the wrong place, cover it
@@ -256,7 +260,7 @@ public class SkeletonView extends View {
 
             // Divider
             mPaint.setColor(DIVIDER_COLOR);
-            mRect.set((DIVIDER_X + shift) * mDensity, 84f * mDensity, (DIVIDER_X + shift + 1f) * mDensity, getHeight());
+            mRect.set(mDividerX * mDensity, 84f * mDensity, (mDividerX + 1f) * mDensity, getHeight());
             canvas.drawRect(mRect, mPaint);
             mPaint.setColor(COLOR);
         }
@@ -264,7 +268,7 @@ public class SkeletonView extends View {
         // Grid
         float width = (getWidth() - mContentStart) / mDensity;
         for (float top = 105f; top < height; top += mCardH + (246.2f - CARD_H)) {
-            for (float x = CHANNELS_GRID_X + shift; x < width; x += mCardW + CARD_GAP) {
+            for (float x = mChannelsGridX; x < width; x += mCardW + CARD_GAP) {
                 drawCard(canvas, x, top, 157.9f - CARD_H, 193.7f - CARD_H);
             }
         }

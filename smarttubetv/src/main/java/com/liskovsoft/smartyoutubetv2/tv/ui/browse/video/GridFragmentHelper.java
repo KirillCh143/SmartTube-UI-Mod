@@ -131,6 +131,20 @@ public class GridFragmentHelper {
         return new Pair<>((int) width, (int) height);
     }
 
+    /**
+     * Channels page: the list of the channels takes the place of one column of the video cards
+     * (the card + the gap between the cards), so the videos grid ends where the rows of the other pages end.<br/>
+     * The list is followed by its padding and the gap at the divider line (MultiVideoGridFragment).
+     */
+    public static int getChannelCardWidthPx(Context context, float gridScale) {
+        Resources res = context.getResources();
+        int videoCardWidthPx = getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, gridScale).first;
+
+        return videoCardWidthPx + res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing)
+                - Math.round(res.getDimension(R.dimen.channels_list_padding_end))
+                - Math.round(res.getDimension(R.dimen.channels_divider_gap));
+    }
+
     public interface RowFreezer {
         void freeze(boolean freeze);
     }

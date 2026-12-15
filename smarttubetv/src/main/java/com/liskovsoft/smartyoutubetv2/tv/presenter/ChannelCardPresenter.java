@@ -107,11 +107,15 @@ public class ChannelCardPresenter extends LongClickPresenter {
     }
 
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
-        return GridFragmentHelper.getCardDimensPx(
+        float gridScale = MainUIData.instance(context).getVideoGridScale();
+        Pair<Integer, Integer> dimens = GridFragmentHelper.getCardDimensPx(
                 context, R.dimen.channel_card_width,
                 R.dimen.channel_card_height,
-                MainUIData.instance(context).getVideoGridScale(),
+                gridScale,
                 true);
+
+        // The list takes one column of the video cards: the videos grid ends where the rows of the other pages end
+        return new Pair<>(GridFragmentHelper.getChannelCardWidthPx(context, gridScale), dimens.second);
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {

@@ -164,7 +164,9 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         if (browseGrid != null) {
             // Don't remove padding at all. This could cause weird card zooming.
-            browseGrid.setPadding(browseGrid.getPaddingLeft(), browseGrid.getPaddingTop(), browseGrid.getPaddingRight() / 3, browseGrid.getPaddingBottom());
+            // Exact gap before the divider: the width of the list is computed with it (GridFragmentHelper.getChannelCardWidthPx)
+            int listPaddingEnd = Math.round(getResources().getDimension(R.dimen.channels_list_padding_end));
+            browseGrid.setPadding(browseGrid.getPaddingLeft(), browseGrid.getPaddingTop(), listPaddingEnd, browseGrid.getPaddingBottom());
         }
 
         browseGrid = getBrowseGrid2();
