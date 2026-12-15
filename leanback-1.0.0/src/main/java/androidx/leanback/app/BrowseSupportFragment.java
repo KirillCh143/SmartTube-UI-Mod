@@ -1078,6 +1078,13 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     private final BrowseFrameLayout.OnFocusSearchListener mOnFocusSearchListener =
             new BrowseFrameLayout.OnFocusSearchListener() {
+        /**
+         * MOD: a view that can get the focus now (it's in the window)
+         */
+        private boolean isFocusTarget(View view) {
+            return view != null && ViewCompat.isAttachedToWindow(view);
+        }
+
         @Override
         public View onFocusSearch(View focused, int direction) {
             // if headers is running transition,  focus stays
@@ -1092,8 +1099,9 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             }
             if (getTitleView() != null && getTitleView().hasFocus()
                     && direction == View.FOCUS_DOWN) {
-                return mCanShowHeaders && mShowingHeaders
+                View target = mCanShowHeaders && mShowingHeaders
                         ? mHeadersSupportFragment.getVerticalGridView() : mMainFragment.getView();
+                return isFocusTarget(target) ? target : focused;
             }
 
             boolean isRtl = ViewCompat.getLayoutDirection(focused)
@@ -1108,7 +1116,9 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             } else if (direction == towardEnd) {
                 if (isVerticalScrolling()) {
                     return focused;
-                } else if (mMainFragment != null && mMainFragment.getView() != null) {
+                } else if (mMainFragment != null && isFocusTarget(mMainFragment.getView())) {
+                    // MOD: the page may be just replaced (e.g. Settings opened from the sidebar) and not attached yet:
+                    // IllegalArgumentException: parameter must be a descendant of this view (ViewRootImpl.performFocusNavigation)
                     return mMainFragment.getView();
                 }
                 return focused;
