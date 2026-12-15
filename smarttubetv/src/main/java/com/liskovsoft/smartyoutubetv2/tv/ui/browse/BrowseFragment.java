@@ -602,6 +602,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                     return;
                 }
 
+                // Loading more cards at the end of a row/grid: the page has content, the skeleton would cover it.
+                // Not for Channels: there the skeleton is shown under the uploads while the list of the channels is loaded.
+                if (!isEmpty() && (current == null || current.getType() != BrowseSection.TYPE_MULTI_GRID)) {
+                    return;
+                }
+
                 // The skeleton may already be on the screen (page switched while loading)
                 if (mSkeletonView != null && mSkeletonView.isAttachedToWindow()) {
                     mSkeletonView.setType(getSkeletonType());
