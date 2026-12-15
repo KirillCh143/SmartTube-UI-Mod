@@ -241,8 +241,8 @@
 
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.NewsLauncherActivity"
-            android:logo="@drawable/icon_news"
-            android:icon="@drawable/icon_news"
+            android:logo="@drawable/icon_news_launcher"
+            android:icon="@drawable/icon_news_launcher"
             android:label="@string/header_news"
             android:exported="true"
             android:launchMode="singleInstance"
