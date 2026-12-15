@@ -15,14 +15,14 @@ public interface BrowseView {
     void updateSection(SettingsGroup group);
     void clearSection(BrowseSection section);
     /**
-     * True once if the page of the section shows the content saved when the user left it (it may be refreshed quietly).
+     * True once if the page of the section shows the content saved when the user left it (it's not reloaded).
      */
     boolean takeRestoredSection(int sectionId);
     /**
      * Drop the saved content of the sections (it's out of date).
      */
     void clearSectionCache();
-    boolean isSidebarShown();
+    void clearSectionCache(int sectionId);
     void selectSectionItem(int index);
     void selectSectionItem(Video item);
     void showError(ErrorFragmentData data);

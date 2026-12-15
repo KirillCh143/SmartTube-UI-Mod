@@ -37,7 +37,6 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
     private final Map<Integer, SectionSnapshot> mSnapshots = new HashMap<>();
     private int mCurrentSectionId = -1;
     private int mRestoredSectionId = -1;
-    private long mRestoredContentMs; // 0: the content of the current page is fresh
     private Host mHost;
 
     public interface Host {
@@ -144,10 +143,6 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
             return;
         }
 
-        if (group.getAction() == VideoGroup.ACTION_REPLACE) {
-            mRestoredContentMs = 0; // the page is reloaded
-        }
-
         if (mCurrentFragment == null) {
             Log.e(TAG, "Page row fragment not initialized for group: " + group.getTitle());
             return;
@@ -179,7 +174,7 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
     }
 
     /**
-     * True once if the page of the section was filled from the saved content (the caller may refresh it quietly).
+     * True once if the page of the section was filled from the saved content (the caller doesn't reload it).
      */
     public boolean takeRestoredSection(int sectionId) {
         boolean restored = sectionId != -1 && mRestoredSectionId == sectionId;
@@ -190,6 +185,10 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
     public void clearSnapshots() {
         mSnapshots.clear();
         mRestoredSectionId = -1;
+    }
+
+    public void clearSnapshot(int sectionId) {
+        mSnapshots.remove(sectionId);
     }
 
     private void saveSnapshot() {
@@ -206,9 +205,6 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
                 ((RestorableSection) mCurrentFragment).getSnapshot() : null;
 
         if (snapshot != null) {
-            if (mRestoredContentMs != 0) {
-                snapshot.setCreatedMs(mRestoredContentMs);
-            }
             mSnapshots.put(mCurrentSectionId, snapshot);
         } else {
             mSnapshots.remove(mCurrentSectionId);
@@ -217,7 +213,6 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
 
     private void restoreSnapshot(Fragment fragment) {
         mRestoredSectionId = -1;
-        mRestoredContentMs = 0;
 
         SectionSnapshot snapshot = mSnapshots.get(mCurrentSectionId);
 
@@ -225,14 +220,8 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
             return;
         }
 
-        if (snapshot.isExpired()) {
-            mSnapshots.remove(mCurrentSectionId);
-            return;
-        }
-
         if (fragment instanceof RestorableSection && ((RestorableSection) fragment).restore(snapshot)) {
             mRestoredSectionId = mCurrentSectionId;
-            mRestoredContentMs = snapshot.getCreatedMs();
 
             Log.d(TAG, "Section %s: the saved content is shown", mCurrentSectionId);
 

@@ -537,8 +537,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     }
 
     @Override
-    public boolean isSidebarShown() {
-        return isShowingHeaders();
+    public void clearSectionCache(int sectionId) {
+        if (mSectionFragmentFactory != null) {
+            mSectionFragmentFactory.clearSnapshot(sectionId);
+        }
     }
 
     @Override

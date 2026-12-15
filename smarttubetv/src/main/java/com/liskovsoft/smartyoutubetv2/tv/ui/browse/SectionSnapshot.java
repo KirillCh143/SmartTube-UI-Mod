@@ -13,10 +13,8 @@ import java.util.List;
  * the group holds the next page key, so the restored page continues to load more on scroll.
  */
 public final class SectionSnapshot {
-    private static final long MAX_AGE_MS = 30 * 60 * 1_000;
     private final boolean mIsRows;
     private final List<Row> mRows;
-    private long mCreatedMs;
 
     public static final class Row {
         public final int id;
@@ -40,7 +38,6 @@ public final class SectionSnapshot {
     public SectionSnapshot(boolean isRows, List<Row> rows) {
         mIsRows = isRows;
         mRows = Collections.unmodifiableList(new ArrayList<>(rows));
-        mCreatedMs = System.currentTimeMillis();
     }
 
     public boolean isRows() {
@@ -51,18 +48,4 @@ public final class SectionSnapshot {
         return mRows;
     }
 
-    long getCreatedMs() {
-        return mCreatedMs;
-    }
-
-    /**
-     * The content is older than the snapshot: it was restored and not reloaded since.
-     */
-    void setCreatedMs(long createdMs) {
-        mCreatedMs = createdMs;
-    }
-
-    public boolean isExpired() {
-        return System.currentTimeMillis() - mCreatedMs > MAX_AGE_MS;
-    }
 }
