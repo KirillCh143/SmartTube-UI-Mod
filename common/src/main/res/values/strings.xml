@@ -793,4 +793,9 @@
     <string name="signin_scan_qr">Scan the QR code or go to</string>
     <string name="signin_enter_code">Enter the code</string>
     <string name="signin_cancel">Cancel</string>
+    <string name="playlist_play_all">Play all</string>
+    <string name="playlist_privacy_public">Public</string>
+    <string name="playlist_privacy_unlisted">Unlisted</string>
+    <string name="playlist_privacy_private">Private</string>
+    <string name="playlist_back">Back</string>
 </resources>

@@ -1,7 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
-<fragment
+<!-- Playlist page: static background, the playlist info on the left, the list of the videos on the right -->
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/channel_uploads_fragment"
-    android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsFragment"
     android:layout_width="match_parent"
-    android:layout_height="match_parent" />
+    android:layout_height="match_parent"
+    android:background="#0F0F0F">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/playlist_background"/>
+
+    <!-- Darkens the background so the text stays readable -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/playlist_scrim"/>
+
+    <fragment
+        android:id="@+id/channel_uploads_fragment"
+        android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="@dimen/playlist_list_start"
+        android:layout_marginEnd="@dimen/playlist_list_end"/>
+
+    <!-- Same round "back" button as on the search page -->
+    <ImageView
+        android:id="@id/playlist_back_button"
+        android:layout_width="@dimen/search_round_button_size"
+        android:layout_height="@dimen/search_round_button_size"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="21dp"
+        android:background="@drawable/search_circle_bg"
+        android:contentDescription="@string/playlist_back"
+        android:focusable="true"
+        android:nextFocusUp="@id/playlist_play_all"
+        android:nextFocusDown="@id/playlist_back_button"
+        android:padding="10dp"
+        android:src="@drawable/ic_search_back"
+        android:tint="@color/search_item_text"/>
+
+    <LinearLayout
+        android:id="@+id/playlist_header"
+        android:layout_width="@dimen/playlist_header_width"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/playlist_header_start"
+        android:layout_marginTop="@dimen/playlist_header_top"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/playlist_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="3"
+            android:textColor="#FFFFFF"
+            android:textSize="28sp"/>
+
+        <!-- Owner • N videos -->
+        <TextView
+            android:id="@+id/playlist_meta_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="#AAAAAA"
+            android:textSize="14sp"/>
+
+        <!-- Privacy: icon + text -->
+        <LinearLayout
+            android:id="@+id/playlist_privacy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/playlist_privacy_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:importantForAccessibility="no"
+                android:tint="#AAAAAA"/>
+
+            <TextView
+                android:id="@+id/playlist_privacy_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#AAAAAA"
+                android:textSize="14sp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@id/playlist_play_all"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/playlist_button_bg"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:nextFocusLeft="@id/playlist_back_button"
+            android:nextFocusUp="@id/playlist_play_all"
+            android:nextFocusDown="@id/playlist_back_button"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="20dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_play_all"
+                android:tint="@color/search_item_text"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:duplicateParentState="true"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/playlist_play_all"
+                android:textColor="@color/search_item_text"
+                android:textSize="16sp"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

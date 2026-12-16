@@ -201,4 +201,14 @@
     <dimen name="channels_divider_gap">16dp</dimen>
     <!-- Channels page: gap between the list of the channels and the divider line (37px in the 1920x1080 reference) -->
     <dimen name="channels_list_padding_end">18.5dp</dimen>
+    <!-- Playlist page -->
+    <dimen name="playlist_header_start">84dp</dimen>
+    <dimen name="playlist_header_top">64dp</dimen>
+    <dimen name="playlist_header_width">370dp</dimen>
+    <dimen name="playlist_list_start">460dp</dimen>
+    <dimen name="playlist_list_end">40dp</dimen>
+    <dimen name="playlist_list_top">56dp</dimen>
+    <dimen name="playlist_list_spacing">14dp</dimen>
+    <dimen name="playlist_item_thumb_width">160dp</dimen>
+    <dimen name="playlist_item_thumb_height">90dp</dimen>
 </resources>

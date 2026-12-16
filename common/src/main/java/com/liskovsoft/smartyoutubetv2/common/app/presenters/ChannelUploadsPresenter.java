@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
+import com.liskovsoft.mediaserviceinterfaces.data.PlaylistHeader;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -40,6 +41,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private final BrowseProcessorManager mBrowseProcessor;
     private Disposable mUpdateAction;
     private Disposable mScrollAction;
+    private Disposable mHeaderAction;
+    private Video mFirstVideo;
     private Video mChannel;
     private MediaGroup mPendingGroup;
     private VideoGroup mBaseGroup;
@@ -71,6 +74,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         super.onViewDestroyed();
         FocusPlaybackPrefetch.suspend();
         disposeActions();
+        RxHelper.disposeActions(mHeaderAction);
     }
 
     @Override
@@ -80,9 +84,11 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         // Destroy the cache only (!) when user pressed back (e.g. wants to explicitly kill the activity)
         // Otherwise keep the cache to easily restore in case activity is killed by the system.
         disposeActions();
+        RxHelper.disposeActions(mHeaderAction);
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;
+        mFirstVideo = null;
     }
 
     @Override
@@ -149,8 +155,59 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         getViewManager().startView(ChannelUploadsView.class);
 
         if (getView() != null) {
+            showHeader();
             update(item);
         }
+    }
+
+    /**
+     * "Play all": the first video of the playlist (the next ones are played from the playlist).
+     */
+    public void playAll() {
+        if (mFirstVideo != null) {
+            onVideoItemClicked(mFirstVideo);
+        }
+    }
+
+    /**
+     * Shows what the clicked card knows at once (title, number of videos), then the full info from the playlist page.
+     */
+    private void showHeader() {
+        RxHelper.disposeActions(mHeaderAction);
+
+        if (getView() == null) {
+            return;
+        }
+
+        Video channel = mChannel;
+
+        if (channel == null) {
+            getView().setHeader(null, PlaylistHeader.PRIVACY_UNKNOWN, null, null);
+            return;
+        }
+
+        String videoCount = channel.hasPlaylist() ? channel.badge : null;
+        getView().setHeader(channel.getTitle(), PlaylistHeader.PRIVACY_UNKNOWN, null, videoCount);
+
+        if (channel.playlistId == null) {
+            return;
+        }
+
+        mHeaderAction = getContentService().getPlaylistHeaderObserve(channel.playlistId)
+                .subscribe(
+                        header -> {
+                            if (getView() == null || mChannel != channel) {
+                                return;
+                            }
+                            getView().setHeader(
+                                    header.getTitle() != null ? header.getTitle() : channel.getTitle(),
+                                    header.getPrivacy(),
+                                    header.getOwner(),
+                                    header.getVideoCount() != null ? header.getVideoCount() : videoCount
+                            );
+                        },
+                        error -> Log.e(TAG, "Playlist header error: %s", error.getMessage())
+                );
     }
 
     public void obtainGroup(Video item, OnMediaGroup callback) {
@@ -188,6 +245,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
     public void setChannel(Video channel) {
         mChannel = channel;
+        showHeader();
     }
 
     private void disposeActions() {
@@ -286,6 +344,10 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             return;
         }
 
+        if (mFirstVideo == null && !group.isEmpty() && group.getVideos() != null && !group.getVideos().isEmpty()) {
+            mFirstVideo = group.getVideos().get(0);
+        }
+
         getView().update(group);
         mBrowseProcessor.process(group);
 
@@ -338,18 +400,24 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
     public void clear() {
         disposeActions();
+        RxHelper.disposeActions(mHeaderAction);
         if (getView() != null) {
             getView().clear();
+            getView().setHeader(null, PlaylistHeader.PRIVACY_UNKNOWN, null, null);
         }
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;
+        mFirstVideo = null;
     }
 
     public void refresh() {
         if (getView() == null) {
             return;
         }
+
+        showHeader();
+        mFirstVideo = null;
 
         if (mPendingGroup != null) {
             getView().clear();

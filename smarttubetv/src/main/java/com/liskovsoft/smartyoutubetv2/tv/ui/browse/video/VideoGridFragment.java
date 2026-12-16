@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomVerticalGridPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.SectionSnapshot;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.RestorableSection;
@@ -42,7 +43,7 @@ public class VideoGridFragment extends GridFragment implements VideoSection, Res
     private final List<VideoGroup> mPendingUpdates = new ArrayList<>();
     private UriBackgroundManager mBackgroundManager;
     private VideoGroupPresenter mMainPresenter;
-    private VideoCardPresenter mCardPresenter;
+    private LongClickPresenter mCardPresenter;
     private int mSelectedItemIndex = -1;
     private Video mSelectedItem;
     private float mVideoGridScale;
@@ -58,8 +59,7 @@ public class VideoGridFragment extends GridFragment implements VideoSection, Res
         }
 
         mMainPresenter = getMainPresenter();
-        mCardPresenter = isShorts() ? new ShortsCardPresenter() : new VideoCardPresenter();
-        mCardPresenter.setFixedHeight(true);
+        mCardPresenter = createCardPresenter();
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
         mVideoGridScale = MainUIData.instance(getActivity()).getVideoGridScale();
 
@@ -75,6 +75,23 @@ public class VideoGridFragment extends GridFragment implements VideoSection, Res
 
     protected VideoGroupPresenter getMainPresenter() {
         return BrowsePresenter.instance(getContext());
+    }
+
+    protected LongClickPresenter createCardPresenter() {
+        VideoCardPresenter presenter = isShorts() ? new ShortsCardPresenter() : new VideoCardPresenter();
+        presenter.setFixedHeight(true);
+        return presenter;
+    }
+
+    /**
+     * Last changes of the grid presenter before it's used
+     */
+    protected void onSetupGridPresenter(VerticalGridPresenter presenter) {
+        // NOP
+    }
+
+    protected int getColumnsNum() {
+        return GridFragmentHelper.getMaxColsNum(getContext(), isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale);
     }
 
     private void applyPendingSnapshot() {
@@ -133,10 +150,9 @@ public class VideoGridFragment extends GridFragment implements VideoSection, Res
 
     private void setupAdapter() {
         VerticalGridPresenter presenter = new CustomVerticalGridPresenter();
-        presenter.setNumberOfColumns(
-                GridFragmentHelper.getMaxColsNum(getContext(), isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale)
-        );
+        presenter.setNumberOfColumns(getColumnsNum());
         presenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
+        onSetupGridPresenter(presenter);
         setGridPresenter(presenter);
 
         if (mGridAdapter == null) {

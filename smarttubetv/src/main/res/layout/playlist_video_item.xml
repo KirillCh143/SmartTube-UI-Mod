@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Playlist page: a video of the list (thumbnail on the left, text on the right) -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:orientation="horizontal">
+
+    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageView
+        android:id="@+id/playlist_item_image"
+        android:layout_width="@dimen/playlist_item_thumb_width"
+        android:layout_height="@dimen/playlist_item_thumb_height"
+        android:background="#272727"
+        android:duplicateParentState="true"
+        android:foreground="@drawable/playlist_item_focus"/>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/playlist_item_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="2"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"/>
+
+        <TextView
+            android:id="@+id/playlist_item_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="#AAAAAA"
+            android:textSize="13sp"/>
+    </LinearLayout>
+</LinearLayout>

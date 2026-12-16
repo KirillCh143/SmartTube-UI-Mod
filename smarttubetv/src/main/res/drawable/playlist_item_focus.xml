@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Playlist page: white frame around the thumbnail of the focused video -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/card_focus_outline"/>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

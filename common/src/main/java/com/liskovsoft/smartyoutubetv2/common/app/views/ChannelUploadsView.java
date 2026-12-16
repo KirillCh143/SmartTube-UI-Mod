@@ -6,4 +6,9 @@ public interface ChannelUploadsView {
     void update(VideoGroup videoGroup);
     void showProgressBar(boolean show);
     void clear();
+    /**
+     * Playlist info above the list. Nulls hide the parts.
+     * @param privacy one of PlaylistHeader.PRIVACY_*
+     */
+    void setHeader(String title, int privacy, String owner, String videoCount);
 }
