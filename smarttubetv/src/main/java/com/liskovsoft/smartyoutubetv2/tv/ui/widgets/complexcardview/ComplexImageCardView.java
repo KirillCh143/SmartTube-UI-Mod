@@ -1,9 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.os.Build.VERSION;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
+import android.view.ViewGroup;
 import android.widget.ImageView.ScaleType;
 import android.widget.TextView;
 import androidx.leanback.widget.ImageCardView;
@@ -17,6 +23,10 @@ public class ComplexImageCardView extends ImageCardView {
     private Handler mHandler;
     private boolean mIsCardTextAutoScrollEnabled;
     private boolean mIsBadgeEnabled;
+    private boolean mIsStackEnabled;
+    private boolean mIsClipToOutline;
+    private Paint mStackPaint;
+    private RectF mStackRect;
 
     public ComplexImageCardView(Context context) {
         super(context);
@@ -81,6 +91,119 @@ public class ComplexImageCardView extends ImageCardView {
 
     public void setBadgeColor(int color) {
         mComplexImageView.setBadgeColor(color);
+    }
+
+    public void setBadgeIcon(int iconResId) {
+        if (mIsBadgeEnabled) {
+            mComplexImageView.setBadgeIcon(iconResId);
+        }
+    }
+
+    /**
+     * Playlist look: two cards peek out above the thumbnail (like a stack of cards).
+     */
+    public void enableStack(boolean enabled) {
+        if (mIsStackEnabled == enabled) {
+            return;
+        }
+
+        mIsStackEnabled = enabled;
+
+        if (enabled && mStackPaint == null) {
+            mStackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            mStackRect = new RectF();
+        }
+
+        if (enabled) {
+            disableParentClipping();
+        }
+
+        if (VERSION.SDK_INT >= 21) {
+            // Rounded corners option clips the whole card by its outline (would cut the stack).
+            // The thumbnail is rounded by itself.
+            if (enabled) {
+                mIsClipToOutline = getClipToOutline();
+                setClipToOutline(false);
+            } else if (mIsClipToOutline) {
+                setClipToOutline(true);
+            }
+        }
+
+        invalidate();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+
+        if (mIsStackEnabled) {
+            disableParentClipping();
+        }
+    }
+
+    /**
+     * The stack is drawn above the card bounds: the row/grid must not clip it (it has enough padding above the cards).
+     */
+    private void disableParentClipping() {
+        if (getParent() instanceof ViewGroup) {
+            ((ViewGroup) getParent()).setClipChildren(false);
+        }
+    }
+
+    /**
+     * The color of the nearest card of the stack. The far one is the same color at half opacity.
+     */
+    public void setStackColor(int color) {
+        if (mStackPaint == null) {
+            mStackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            mStackRect = new RectF();
+        }
+
+        if (mStackPaint.getColor() != color) {
+            mStackPaint.setColor(color);
+            invalidate();
+        }
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        if (mIsStackEnabled && mComplexImageView.getVisibility() == VISIBLE && mComplexImageView.getWidth() > 0) {
+            drawStack(canvas);
+        }
+
+        super.dispatchDraw(canvas);
+    }
+
+    /**
+     * The cards are drawn above the card bounds (the parents don't clip children).<br/>
+     * Proportions are taken from the YouTube web playlist card (435 px wide thumbnail).
+     */
+    private void drawStack(Canvas canvas) {
+        float left = mComplexImageView.getLeft();
+        float right = mComplexImageView.getRight();
+        float top = mComplexImageView.getTop();
+        float unit = mComplexImageView.getWidth() / 435f;
+        float radius = 4 * unit;
+        int color = mStackPaint.getColor();
+
+        // Far card: the same color at half opacity
+        mStackPaint.setAlpha(Math.round(Color.alpha(color) * 0.5f));
+        drawStackCard(canvas, left + 16 * unit, top - 8 * unit, right - 16 * unit, top - 5 * unit, radius);
+
+        // Near card
+        mStackPaint.setColor(color);
+        drawStackCard(canvas, left + 11 * unit, top - 4 * unit, right - 11 * unit, top - 1 * unit, radius);
+    }
+
+    /**
+     * Only the top corners are rounded.
+     */
+    private void drawStackCard(Canvas canvas, float left, float top, float right, float bottom, float radius) {
+        int saveCount = canvas.save();
+        canvas.clipRect(left, top, right, bottom);
+        mStackRect.set(left, top, right, bottom + radius);
+        canvas.drawRoundRect(mStackRect, radius, radius, mStackPaint);
+        canvas.restoreToCount(saveCount);
     }
 
     /**

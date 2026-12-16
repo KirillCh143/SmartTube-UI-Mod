@@ -5,8 +5,10 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
+import android.util.LruCache;
 import android.util.Pair;
 import android.util.TypedValue;
 import android.view.View;
@@ -14,6 +16,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.leanback.widget.Presenter;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
@@ -38,6 +41,14 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
  */
 public class VideoCardPresenter extends LongClickPresenter {
     private static final String TAG = VideoCardPresenter.class.getSimpleName();
+    /**
+     * Stack color by the thumbnail url, so a card that comes back into view doesn't analyze its image again
+     */
+    private static final LruCache<String, Integer> sStackColors = new LruCache<>(500);
+    /**
+     * Stack color of a thumbnail without a distinct hue (and before the thumbnail is loaded)
+     */
+    private static final int STACK_COLOR_GRAY = Color.rgb(140, 140, 140);
     private int mDefaultBackgroundColor = -1;
     private int mDefaultTextColor = -1;
     private int mSelectedBackgroundColor = -1;
@@ -48,6 +59,14 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mThumbQuality;
     private int mWidth;
     private int mHeight;
+    private boolean mIsFixedHeight;
+    private int mTitleLinesNum;
+    private int mContentLinesNum;
+    /**
+     * Height of a card with the max number of text lines (for the card width {@link #mFixedHeightWidth})
+     */
+    private int mFixedHeight;
+    private int mFixedHeightWidth;
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -78,8 +97,10 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         FocusCardView cardView = new FocusCardView(context);
 
-        cardView.setTitleLinesNum(isCardMultilineTitleEnabled ? 2 : 1);
-        cardView.setContentLinesNum(isCardMultilineSubtitleEnabled ? 2 : 1);
+        mTitleLinesNum = isCardMultilineTitleEnabled ? 2 : 1;
+        mContentLinesNum = isCardMultilineSubtitleEnabled ? 2 : 1;
+        cardView.setTitleLinesNum(mTitleLinesNum);
+        cardView.setContentLinesNum(mContentLinesNum);
         cardView.enableTextAutoScroll(isCardTextAutoScrollEnabled);
         cardView.setTextScrollSpeed(cardTextScrollSpeed);
         cardView.setFocusable(true);
@@ -131,6 +152,53 @@ public class VideoCardPresenter extends LongClickPresenter {
             }
 
             mIsInitialized = true;
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+
+            if (!mIsFixedHeight || !mIsInitialized) {
+                return;
+            }
+
+            int width = getMeasuredWidth();
+
+            if (mFixedHeight <= 0 || mFixedHeightWidth != width) {
+                mFixedHeight = measureMaxHeight(widthMeasureSpec, heightMeasureSpec);
+                mFixedHeightWidth = width;
+            }
+
+            if (getMeasuredHeight() < mFixedHeight) {
+                // The text stays right under the thumbnail, the free space goes below it
+                setMeasuredDimension(width, mFixedHeight);
+            }
+        }
+
+        /**
+         * Height of the card when the title and the subtitle take all their lines.
+         */
+        private int measureMaxHeight(int widthMeasureSpec, int heightMeasureSpec) {
+            if (mTitleText != null) {
+                mTitleText.setMinLines(mTitleLinesNum);
+            }
+            if (mContentText != null) {
+                mContentText.setMinLines(mContentLinesNum);
+            }
+
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            int maxHeight = getMeasuredHeight();
+
+            if (mTitleText != null) {
+                mTitleText.setMinLines(0);
+            }
+            if (mContentText != null) {
+                mContentText.setMinLines(0);
+            }
+
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+
+            return maxHeight;
         }
 
         @Override
@@ -201,6 +269,10 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.setBadgeColor(video.hasNewContent || video.isLive || video.isUpcoming ?
                 ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black));
 
+        boolean isPlaylist = isStackEnabled() && isPlaylistCard(video);
+        cardView.enableStack(isPlaylist);
+        cardView.setBadgeIcon(isPlaylist && video.badge != null && !video.hasNewContent ? R.drawable.ic_badge_playlist : 0);
+
         if (mCardPreviewType != MainUIData.CARD_PREVIEW_DISABLED) {
             cardView.setPreview(video);
             cardView.setMute(mCardPreviewType == MainUIData.CARD_PREVIEW_MUTED);
@@ -213,18 +285,37 @@ public class VideoCardPresenter extends LongClickPresenter {
             return;
         }
 
+        RequestListener<Drawable> listener = mErrorListener;
+
+        if (isPlaylist) {
+            String thumbUrl = ClickbaitRemover.updateThumbnail(video, mThumbQuality);
+            Integer stackColor = thumbUrl != null ? sStackColors.get(thumbUrl) : null;
+            cardView.setStackColor(stackColor != null ? stackColor : STACK_COLOR_GRAY);
+            if (stackColor == null) {
+                listener = new StackColorListener(cardView);
+            }
+        }
+
         thumbnailRequest(context, video)
-                .listener(mErrorListener)
+                .listener(listener)
                 .error(
                     // Updated thumbnail url not found
                     Glide.with(context)
                         .load(video.cardImageUrl) // always working
                         //.placeholder(mDefaultCardImage)
                         .apply(ViewUtil.glideCachedOptions())
-                        .listener(mErrorListener)
+                        .listener(listener)
                         .error(R.drawable.card_placeholder) // R.color.lb_grey
                 )
                 .into(cardView.getMainImageView());
+    }
+
+    /**
+     * Grids: all cards have the height of a card with the max number of text lines,
+     * so the cards of a grid row stay on one line (the grid places every column on its own).
+     */
+    public void setFixedHeight(boolean fixedHeight) {
+        mIsFixedHeight = fixedHeight;
     }
 
     /**
@@ -313,6 +404,112 @@ public class VideoCardPresenter extends LongClickPresenter {
 
     protected boolean isBadgeEnabled() {
         return true;
+    }
+
+    /**
+     * Playlist cards are drawn as a stack of cards
+     */
+    protected boolean isStackEnabled() {
+        return true;
+    }
+
+    /**
+     * Playlists and mixes (but not upcoming videos, which also have no duration and have a text badge)
+     */
+    private static boolean isPlaylistCard(Video video) {
+        return !video.isShorts && !video.isUpcoming && (video.isPlaylistAsChannel() || (video.isMix() && !video.isChannel()));
+    }
+
+    /**
+     * The stack color comes from the thumbnail: its main hue, muted to the same lightness for all cards (like on YouTube web).
+     */
+    private static int calculateStackColor(Bitmap bitmap) {
+        Bitmap small = null;
+
+        try {
+            Bitmap source = bitmap;
+
+            if (VERSION.SDK_INT >= 26 && bitmap.getConfig() == Bitmap.Config.HARDWARE) {
+                // Pixels of a hardware bitmap can't be read directly
+                source = bitmap.copy(Bitmap.Config.ARGB_8888, false);
+            }
+
+            if (source == null) {
+                return STACK_COLOR_GRAY;
+            }
+
+            small = Bitmap.createScaledBitmap(source, 24, 14, true);
+
+            if (source != bitmap && source != small) {
+                source.recycle();
+            }
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Can't read the thumbnail: " + e);
+            return STACK_COLOR_GRAY;
+        }
+
+        // The average of the hues weighted by how colorful the pixel is
+        float[] hsv = new float[3];
+        double x = 0;
+        double y = 0;
+        int count = 0;
+
+        for (int row = 0; row < small.getHeight(); row++) {
+            for (int col = 0; col < small.getWidth(); col++) {
+                Color.colorToHSV(small.getPixel(col, row), hsv);
+                double weight = hsv[1] * hsv[2];
+                double angle = Math.toRadians(hsv[0]);
+                x += Math.cos(angle) * weight;
+                y += Math.sin(angle) * weight;
+                count++;
+            }
+        }
+
+        if (small != bitmap) {
+            small.recycle();
+        }
+
+        if (count == 0 || Math.hypot(x, y) / count < 0.08) {
+            return STACK_COLOR_GRAY;
+        }
+
+        float hue = (float) Math.toDegrees(Math.atan2(y, x));
+
+        if (hue < 0) {
+            hue += 360;
+        }
+
+        return ColorUtils.HSLToColor(new float[] {hue, 0.12f, 0.52f});
+    }
+
+    /**
+     * Calculates the stack color once the thumbnail is loaded.<br/>
+     * Glide cancels the previous request of a recycled card, so the color always belongs to the bound video.
+     */
+    private static final class StackColorListener implements RequestListener<Drawable> {
+        private final ComplexImageCardView mCardView;
+
+        StackColorListener(ComplexImageCardView cardView) {
+            mCardView = cardView;
+        }
+
+        @Override
+        public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
+            Log.e(TAG, "Glide load failed: " + e);
+            return false;
+        }
+
+        @Override
+        public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
+            if (resource instanceof BitmapDrawable && ((BitmapDrawable) resource).getBitmap() != null) {
+                int color = calculateStackColor(((BitmapDrawable) resource).getBitmap());
+                if (model instanceof String) {
+                    sStackColors.put((String) model, color);
+                }
+                mCardView.setStackColor(color);
+            }
+            return false;
+        }
     }
 
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {

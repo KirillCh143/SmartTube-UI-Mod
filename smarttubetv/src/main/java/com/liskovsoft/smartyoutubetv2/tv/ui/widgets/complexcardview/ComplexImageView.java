@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Outline;
+import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.util.AttributeSet;
 import android.view.View;
@@ -14,6 +15,8 @@ import android.widget.ImageView.ScaleType;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -39,6 +42,7 @@ public class ComplexImageView extends RelativeLayout {
     private WeakReference<Video> mVideo;
     private boolean mIsPreviewUrlEnabled;
     private boolean mMute;
+    private int mBadgeIconResId;
 
     public ComplexImageView(Context context) {
         super(context);
@@ -125,6 +129,30 @@ public class ComplexImageView extends RelativeLayout {
         }
 
         mBadgeText.setBackgroundColor(color);
+    }
+
+    /**
+     * An icon before the badge text (e.g. the playlist icon). 0 removes it.
+     */
+    public void setBadgeIcon(int iconResId) {
+        if (mBadgeText == null || mBadgeIconResId == iconResId) {
+            return;
+        }
+
+        mBadgeIconResId = iconResId;
+
+        Drawable icon = null;
+
+        if (iconResId != 0) {
+            icon = ContextCompat.getDrawable(getContext(), iconResId);
+            if (icon != null) {
+                int size = Math.round(mBadgeText.getTextSize());
+                icon.setBounds(0, 0, size, size);
+            }
+        }
+
+        mBadgeText.setCompoundDrawablesRelative(icon, null, null, null);
+        mBadgeText.setCompoundDrawablePadding(icon != null ? Math.round(mBadgeText.getTextSize() * 0.3f) : 0);
     }
 
     /**
