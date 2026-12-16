@@ -108,7 +108,8 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableBadge(isBadgeEnabled());
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
-        cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
+        // MOD: no plate under the text of the card (it's seen over the video in the player)
+        cardView.setBackgroundColor(Color.TRANSPARENT);
         if (VERSION.SDK_INT >= 23) {
             // No press highlight (gray plate under the thumbnail when OK is pressed)
             cardView.setForeground(null);
