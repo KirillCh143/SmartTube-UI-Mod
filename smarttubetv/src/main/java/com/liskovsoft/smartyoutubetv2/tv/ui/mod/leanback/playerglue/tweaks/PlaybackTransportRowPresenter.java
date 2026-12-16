@@ -817,12 +817,23 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         /**
          * MOD: the hidden buttons (three dots) are closed when the player controls are hidden
          */
+        /**
+         * MOD: the additional buttons take the whole row: the left group (channel, description, subscribe)
+         * and the playback buttons in the center are hidden while they are shown
+         */
+        void updateExtraShown() {
+            int visibility = mClusters != null && mClusters.isExtraShown() ? View.INVISIBLE : View.VISIBLE;
+            mSecondaryControlsDock.setVisibility(visibility);
+            mControlsDock.setVisibility(visibility);
+        }
+
         void hideExtraControls() {
             if (mClusters == null || !mClusters.isExtraShown()) {
                 return;
             }
 
             mClusters.setExtraShown(false);
+            updateExtraShown();
 
             // The focused button of the hidden menu is gone: the controls will be shown with the focus on the three dots
             if (mTailControlsVh != null && mTailControlsVh.mControlBar.getChildCount() > 0) {
@@ -1163,17 +1174,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 .onCreateViewHolder(vh.mTailControlsDock);
         vh.mTailControlsDock.addView(vh.mTailControlsVh.view);
 
-        // The additional buttons: rows one under another
-        int rowGap = vh.mExtraControlsDock.getResources().getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_extra_rows_gap);
+        // The additional buttons
         for (int i = 0; i < vh.mExtraControlsVhs.length; i++) {
             ControlBarPresenter.ViewHolder rowVh = (ControlBarPresenter.ViewHolder) mExtraControlsPresenter
                     .onCreateViewHolder(vh.mExtraControlsDock);
             vh.mExtraControlsDock.addView(rowVh.view);
-            if (i > 0) {
-                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) rowVh.view.getLayoutParams();
-                lp.topMargin = rowGap;
-                rowVh.view.setLayoutParams(lp);
-            }
             vh.mExtraControlsVhs[i] = rowVh;
         }
 
@@ -1201,13 +1206,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
         boolean show = !vh.mClusters.isExtraShown();
         vh.mClusters.setExtraShown(show);
+        vh.updateExtraShown();
 
-        // The buttons were rebuilt: move the focus to the first button of the new group
+        // The three dots are in their own pill in both states: keep the focus on them
         ControlBarPresenter.ViewHolder target = vh.mTailControlsVh;
-        if (show) {
-            // The three dots are the last button of the first row
-            target = vh.mExtraControlsVhs[0];
-        }
         View focusTarget = null;
 
         if (target != null && target.mControlBar.getChildCount() > 0) {
@@ -1255,7 +1257,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
         vh.mClusters = new ControlsClusters(row.getSecondaryActionsAdapter(), mMoreAction,
                 PlayerButtonActions.getMainActionIds(vh.view.getContext()));
-        updateBottomSpace(vh);
+        vh.updateExtraShown();
         bindCluster(vh, vh.mSecondaryBoundData, mSecondaryControlsPresenter, vh.mSecondaryControlsVh,
                 vh.mClusters.getLeft(), mButtonPresenters.getStandalonePresenter());
         bindCluster(vh, vh.mMainBoundData, mMainControlsPresenter, vh.mMainControlsVh,
@@ -1271,29 +1273,6 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         vh.setCurrentPosition(row.getCurrentPosition());
         vh.setBufferedPosition(row.getBufferedPosition());
         row.setOnPlaybackProgressChangedListener(vh.mListener);
-    }
-
-    /**
-     * MOD: the controls are lifted only when the additional buttons (three dots) take two rows
-     */
-    private static void updateBottomSpace(ViewHolder vh) {
-        View transportRow = vh.view.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.transport_row);
-
-        if (transportRow == null) {
-            return;
-        }
-
-        int hiddenButtons = PlayerTweaksData.instance(vh.view.getContext()).getHiddenPlayerButtons().size();
-        // The first row has the three dots at the end
-        boolean twoRows = hiddenButtons > ControlsClusters.EXTRA_ROW_SIZE - 1;
-        int bottom = vh.view.getResources().getDimensionPixelSize(twoRows ?
-                com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_row_bottom_space_two_rows :
-                com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_row_bottom_space);
-
-        if (transportRow.getPaddingBottom() != bottom) {
-            transportRow.setPadding(transportRow.getPaddingLeft(), transportRow.getPaddingTop(),
-                    transportRow.getPaddingRight(), bottom);
-        }
     }
 
     private void bindCluster(ViewHolder vh, BoundData data, ControlBarPresenter presenter,

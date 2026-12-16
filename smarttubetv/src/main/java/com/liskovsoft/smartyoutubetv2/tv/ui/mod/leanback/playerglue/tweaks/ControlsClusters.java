@@ -17,12 +17,13 @@ import java.util.Set;
  * Splits all the secondary actions of the player into the groups of the controls row:<br/>
  * LEFT: channel, description, subscribe<br/>
  * MAIN (right): the buttons of the main menu from the settings (up to 7)<br/>
- * TAIL (right): the three dots (only if the hidden menu has buttons)<br/>
- * EXTRA (right): the buttons of the hidden menu, are shown instead of MAIN and TAIL when the three dots are pressed.
+ * TAIL (right): the three dots (only if the hidden menu has buttons), its own pill in both states<br/>
+ * EXTRA (right): the buttons of the hidden menu, are shown instead of MAIN and TAIL when the three dots are pressed
+ * (the other groups are hidden then, see PlaybackTransportRowPresenter).
  */
 class ControlsClusters {
-    static final int EXTRA_ROWS = 3;
-    static final int EXTRA_ROW_SIZE = 8;
+    // The additional buttons are in one row (up to 15 buttons), it takes the whole width of the controls
+    static final int EXTRA_ROWS = 1;
     private static final int[] LEFT_IDS = {R.id.action_channel, R.id.action_info, R.id.action_subscribe};
 
     private final ObjectAdapter mSource;
@@ -32,7 +33,7 @@ class ControlsClusters {
     private final ClusterAdapter mLeft = new ClusterAdapter(Part.LEFT);
     private final ClusterAdapter mMain = new ClusterAdapter(Part.MAIN);
     private final ClusterAdapter mTail = new ClusterAdapter(Part.TAIL);
-    // The additional buttons: EXTRA_ROWS rows of EXTRA_ROW_SIZE buttons
+    // The additional buttons (one row)
     private final ClusterAdapter[] mExtra = new ClusterAdapter[EXTRA_ROWS];
     private final ObjectAdapter.DataObserver mObserver = new ObjectAdapter.DataObserver() {
         @Override
@@ -152,36 +153,18 @@ class ControlsClusters {
         }
 
         List<Object> main = mIsExtraShown ? new ArrayList<>() : mainAll;
+        List<Object> extra = mIsExtraShown ? others : new ArrayList<>();
+        // The three dots stay in place (and keep the focus) when the additional buttons are shown
         List<Object> tail = new ArrayList<>();
-        List<Object> extra = new ArrayList<>();
 
-        if (mIsExtraShown) {
-            extra.addAll(others);
-        } else if (mHasExtra) {
+        if (mHasExtra) {
             tail.add(mMoreAction);
         }
 
         mLeft.set(left, notify);
         mMain.set(main, notify);
         mTail.set(tail, notify);
-        // Rows of EXTRA_ROW_SIZE buttons, the rest is moved to the next row.
-        // The three dots are always at the end of the first row: the same place as in the usual controls.
-        if (mIsExtraShown) {
-            int first = Math.min(EXTRA_ROW_SIZE - 1, extra.size());
-            List<Object> row0 = new ArrayList<>(extra.subList(0, first));
-            row0.add(mMoreAction);
-            mExtra[0].set(row0, notify);
-
-            for (int row = 1; row < EXTRA_ROWS; row++) {
-                int from = Math.min(first + (row - 1) * EXTRA_ROW_SIZE, extra.size());
-                int to = Math.min(from + EXTRA_ROW_SIZE, extra.size());
-                mExtra[row].set(new ArrayList<>(extra.subList(from, to)), notify);
-            }
-        } else {
-            for (ClusterAdapter row : mExtra) {
-                row.set(new ArrayList<>(), notify);
-            }
-        }
+        mExtra[0].set(extra, notify);
     }
 
     private static List<Object> pick(List<Object> all, int[] ids) {
