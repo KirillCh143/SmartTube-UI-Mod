@@ -61,6 +61,9 @@ public class MainApplication extends MultiDexApplication implements Configuratio
     public void onCreate() {
         super.onCreate();
 
+        // MOD: no debug and info messages in the system log of the release build (they are formatted on every call)
+        com.liskovsoft.sharedutils.mylogger.Log.setDebugEnabled(com.liskovsoft.smartyoutubetv2.tv.BuildConfig.DEBUG);
+
         // ByeByeDPI fix
         // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/
         // NOTE: Android 10+ (API 29+) uses system Conscrypt TLS; custom Security providers are unnecessary
