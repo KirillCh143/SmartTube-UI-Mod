@@ -401,7 +401,7 @@ public class SuggestionsController extends BasePlayerController {
         int groupIndex = -1;
         int suggestRows = -1;
 
-        if (GeneralData.instance(getContext()).isChildModeEnabled() || getPlayerTweaksData().isSuggestionsDisabled()) {
+        if (isSuggestionsDisabled()) {
             suggestRows = video.hasPlaylist() ? 1 : 0;
         }
 
@@ -528,7 +528,8 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     private void appendChapterSuggestionsIfNeeded() {
-        if (getPlayer() == null || mChapters == null) {
+        // MOD: no chapters row when the suggestions are disabled (the chapters stay on the seek bar)
+        if (getPlayer() == null || mChapters == null || isSuggestionsDisabled()) {
             return;
         }
 
@@ -588,12 +589,25 @@ public class SuggestionsController extends BasePlayerController {
 
         VideoGroup group = video.getGroup();
 
-        if (group != null) {
-            // Make the index consistent with the other sections.
-            group.setPosition(-1);
-            getPlayer().updateSuggestions(group);
-            focusAndContinueIfNeeded(group, () -> findNextSectionVideoIfNeeded(video));
+        if (group == null) {
+            return;
         }
+
+        // MOD: the section (e.g. Recommended row of Home) is a suggestion too: it isn't shown when the suggestions are disabled.
+        // The next video is still taken from it. A real playlist is shown.
+        if (isSuggestionsDisabled() && !video.hasPlaylist()) {
+            findNextSectionVideoIfNeeded(video);
+            return;
+        }
+
+        // Make the index consistent with the other sections.
+        group.setPosition(-1);
+        getPlayer().updateSuggestions(group);
+        focusAndContinueIfNeeded(group, () -> findNextSectionVideoIfNeeded(video));
+    }
+
+    private boolean isSuggestionsDisabled() {
+        return GeneralData.instance(getContext()).isChildModeEnabled() || getPlayerTweaksData().isSuggestionsDisabled();
     }
 
     private void markAsQueueIfNeeded(Video item) {
