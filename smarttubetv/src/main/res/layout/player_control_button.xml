@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One button of the player controls. Icon, text pill or avatar, see ControlButtonPresenter -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.PlayerButtonView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:minWidth="@dimen/player_button_size"
@@ -33,7 +33,7 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <!-- Likes / dislikes counter under the focused button -->
+    <!-- Under the focused button: likes / dislikes counter or the tooltip (see PlayerButtonView) -->
     <TextView
         android:id="@+id/count"
         android:layout_width="wrap_content"
@@ -43,4 +43,4 @@
         android:textColor="@color/player_button_icon"
         android:textSize="13.2sp"
         android:visibility="gone" />
-</FrameLayout>
+</com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.PlayerButtonView>

@@ -87,6 +87,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         final TextView mCount;
         final View mFocusableView;
         Action mAction;
+        boolean mTooltipsEnabled;
 
         public ActionViewHolder(View view) {
             super(view);
@@ -110,6 +111,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         public ViewHolder onCreateViewHolder(ViewGroup parent) {
             View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.player_control_button, parent, false);
             ActionViewHolder vh = new ActionViewHolder(v);
+            vh.mTooltipsEnabled = tooltipsEnabled;
 
             if (mStandalone) {
                 vh.mFocusableView.setBackgroundResource(R.drawable.player_button_bg_standalone);
@@ -163,7 +165,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                 vh.mIcon.setPadding(padding, padding, padding, padding);
             }
 
-            // Counter under the button (likes / dislikes)
+            // Counter (likes / dislikes) or the tooltip under the button
             updateCount(vh);
 
             applyFocusState(vh, vh.mFocusableView.hasFocus());
@@ -174,11 +176,6 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                 vh.mFocusableView.setContentDescription(contentDescription);
                 vh.mFocusableView.sendAccessibilityEvent(
                         AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);
-
-                // MOD: enable control tooltips
-                if (tooltipsEnabled) {
-                    TooltipCompatHandler.setTooltipText(vh.mFocusableView, action.getLabel1());
-                }
             }
         }
 
@@ -199,9 +196,9 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         }
 
         private static void updateCount(ActionViewHolder vh) {
-            CharSequence count = vh.mAction instanceof CountAction ? ((CountAction) vh.mAction).getCount() : null;
+            CharSequence count = vh.mAction instanceof CountAction ? ((CountAction) vh.mAction).getCount() : getTooltip(vh);
 
-            if (count != null && vh.mFocusableView.hasFocus()) {
+            if (!TextUtils.isEmpty(count) && vh.mFocusableView.hasFocus()) {
                 vh.mCount.setText(count);
                 vh.mCount.setVisibility(View.VISIBLE);
                 // Show it under the button
@@ -209,6 +206,25 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             } else {
                 vh.mCount.setVisibility(View.GONE);
             }
+        }
+
+        /**
+         * MOD: the tooltip has the same look as the likes counter (the text under the focused button).
+         * Not shown for the likes / dislikes (there is the counter), the text buttons (description, subscribe),
+         * the channel and the playback buttons in the center (previous, play/pause, next): they are clear without it.
+         */
+        private static CharSequence getTooltip(ActionViewHolder vh) {
+            Action action = vh.mAction;
+
+            if (!vh.mTooltipsEnabled || action == null || action instanceof CountAction || isTextAction(action)
+                    || action instanceof ChannelAction
+                    || action instanceof PlaybackControlsRow.PlayPauseAction
+                    || action instanceof PlaybackControlsRow.SkipPreviousAction
+                    || action instanceof PlaybackControlsRow.SkipNextAction) {
+                return null;
+            }
+
+            return vh.mAction.getLabel1();
         }
 
         /**

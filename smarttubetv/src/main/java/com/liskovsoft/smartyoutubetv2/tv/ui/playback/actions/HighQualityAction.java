@@ -17,6 +17,6 @@ public class HighQualityAction extends Action {
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.playback_settings));
+                R.string.player_button_playback_settings));
     }
 }

@@ -12,6 +12,10 @@
     <dimen name="player_button_count_offset">22dp</dimen>
     <dimen name="player_row_hidden_part">157dp</dimen>
     <dimen name="player_row_bottom_space">189dp</dimen>
+    <!-- The additional buttons take two rows: the controls are lifted, the text under the buttons of the second row is on the screen -->
+    <dimen name="player_row_bottom_space_two_rows">233dp</dimen>
+    <!-- Between the rows of the additional buttons: the text under the buttons (likes count, tooltip) fits there -->
+    <dimen name="player_extra_rows_gap">28dp</dimen>
 
     <color name="player_pill_bg">#1FFFFFFF</color>
     <color name="player_button_focused_bg">#FFFFFFFF</color>

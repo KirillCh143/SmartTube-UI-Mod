@@ -317,6 +317,7 @@
     <string name="player_buttons_main">Main menu</string>
     <string name="player_buttons_hidden">Hidden menu</string>
     <string name="player_buttons_max">Maximum %d buttons</string>
+    <string name="player_button_playback_settings">Playback settings</string>
     <string name="action_playlist_add">Add to playlist</string>
     <string name="action_video_stats">Video stats</string>
     <string name="action_subscribe">Subscribe</string>

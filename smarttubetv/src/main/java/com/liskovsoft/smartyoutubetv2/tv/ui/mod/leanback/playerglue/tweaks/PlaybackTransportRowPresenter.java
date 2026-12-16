@@ -1164,14 +1164,14 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         vh.mTailControlsDock.addView(vh.mTailControlsVh.view);
 
         // The additional buttons: rows one under another
-        int rowGap = vh.mExtraControlsDock.getResources().getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_buttons_gap);
+        int rowGap = vh.mExtraControlsDock.getResources().getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_extra_rows_gap);
         for (int i = 0; i < vh.mExtraControlsVhs.length; i++) {
             ControlBarPresenter.ViewHolder rowVh = (ControlBarPresenter.ViewHolder) mExtraControlsPresenter
                     .onCreateViewHolder(vh.mExtraControlsDock);
             vh.mExtraControlsDock.addView(rowVh.view);
             if (i > 0) {
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) rowVh.view.getLayoutParams();
-                lp.topMargin = rowGap * 2;
+                lp.topMargin = rowGap;
                 rowVh.view.setLayoutParams(lp);
             }
             vh.mExtraControlsVhs[i] = rowVh;
@@ -1255,6 +1255,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
         vh.mClusters = new ControlsClusters(row.getSecondaryActionsAdapter(), mMoreAction,
                 PlayerButtonActions.getMainActionIds(vh.view.getContext()));
+        updateBottomSpace(vh);
         bindCluster(vh, vh.mSecondaryBoundData, mSecondaryControlsPresenter, vh.mSecondaryControlsVh,
                 vh.mClusters.getLeft(), mButtonPresenters.getStandalonePresenter());
         bindCluster(vh, vh.mMainBoundData, mMainControlsPresenter, vh.mMainControlsVh,
@@ -1270,6 +1271,29 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         vh.setCurrentPosition(row.getCurrentPosition());
         vh.setBufferedPosition(row.getBufferedPosition());
         row.setOnPlaybackProgressChangedListener(vh.mListener);
+    }
+
+    /**
+     * MOD: the controls are lifted only when the additional buttons (three dots) take two rows
+     */
+    private static void updateBottomSpace(ViewHolder vh) {
+        View transportRow = vh.view.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.transport_row);
+
+        if (transportRow == null) {
+            return;
+        }
+
+        int hiddenButtons = PlayerTweaksData.instance(vh.view.getContext()).getHiddenPlayerButtons().size();
+        // The first row has the three dots at the end
+        boolean twoRows = hiddenButtons > ControlsClusters.EXTRA_ROW_SIZE - 1;
+        int bottom = vh.view.getResources().getDimensionPixelSize(twoRows ?
+                com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_row_bottom_space_two_rows :
+                com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_row_bottom_space);
+
+        if (transportRow.getPaddingBottom() != bottom) {
+            transportRow.setPadding(transportRow.getPaddingLeft(), transportRow.getPaddingTop(),
+                    transportRow.getPaddingRight(), bottom);
+        }
     }
 
     private void bindCluster(ViewHolder vh, BoundData data, ControlBarPresenter presenter,

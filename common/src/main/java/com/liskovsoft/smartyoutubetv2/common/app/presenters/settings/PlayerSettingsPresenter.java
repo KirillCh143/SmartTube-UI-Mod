@@ -259,7 +259,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
             {R.string.action_video_zoom, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM},
             {R.string.action_playlist_add, PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST},
             {R.string.action_subtitles, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES},
-            {R.string.playback_settings, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY},
+            {R.string.player_button_playback_settings, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY},
             {R.string.action_repeat_mode, PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE},
             {R.string.action_video_speed, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED},
             {R.string.run_in_background, PlayerTweaksData.PLAYER_BUTTON_PIP},
