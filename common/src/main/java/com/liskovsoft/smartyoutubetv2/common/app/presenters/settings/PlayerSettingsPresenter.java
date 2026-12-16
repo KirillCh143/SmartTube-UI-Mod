@@ -8,7 +8,10 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SubMenuOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
@@ -198,47 +201,158 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendPlayerButtonsCategory(AppDialogPresenter settingsPresenter) {
+        // MOD: two menus: the buttons on the right of the playback buttons and the buttons behind the three dots.
+        // A button can be only in one of them. Not selected buttons are not shown.
         List<OptionItem> options = new ArrayList<>();
 
-        for (int[] pair : new int[][] {
-                {R.string.auto_frame_rate, PlayerTweaksData.PLAYER_BUTTON_AFR},
-                {R.string.action_sound_off, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF},
-                {R.string.video_rotate, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE},
-                {R.string.video_flip, PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP},
-                {R.string.open_chat, PlayerTweaksData.PLAYER_BUTTON_CHAT},
-                {R.string.content_block_provider, PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK},
-                {R.string.seek_interval, PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL},
-                {R.string.share_link, PlayerTweaksData.PLAYER_BUTTON_SHARE},
-                {R.string.action_video_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO},
-                {R.string.action_debug_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS},
-                {R.string.action_playback_queue, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE},
-                {R.string.screen_dimming, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING},
-                {R.string.action_video_zoom, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM},
-                {R.string.action_channel, PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL},
-                {R.string.action_search, PlayerTweaksData.PLAYER_BUTTON_SEARCH},
-                {R.string.run_in_background, PlayerTweaksData.PLAYER_BUTTON_PIP},
-                {R.string.action_video_speed, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED},
-                {R.string.action_subtitles, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES},
-                {R.string.action_subscribe, PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE},
-                {R.string.action_like, PlayerTweaksData.PLAYER_BUTTON_LIKE},
-                {R.string.action_dislike, PlayerTweaksData.PLAYER_BUTTON_DISLIKE},
-                {R.string.action_playlist_add, PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST},
-                {R.string.action_play_pause, PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE},
-                {R.string.action_repeat_mode, PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE},
-                {R.string.action_next, PlayerTweaksData.PLAYER_BUTTON_NEXT},
-                {R.string.action_previous, PlayerTweaksData.PLAYER_BUTTON_PREVIOUS},
-                {R.string.playback_settings, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY}
-        }) {
-            options.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> {
-                if (optionItem.isSelected()) {
-                    mPlayerTweaksData.setPlayerButtonEnabled(pair[1]);
-                } else {
-                    mPlayerTweaksData.setPlayerButtonDisabled(pair[1]);
+        options.add(createPlayerButtonsMenu(false));
+        options.add(createPlayerButtonsMenu(true));
+
+        settingsPresenter.appendStringsCategory(getContext().getString(R.string.player_buttons), options);
+    }
+
+    private OptionItem createPlayerButtonsMenu(boolean hidden) {
+        String title = getContext().getString(hidden ? R.string.player_buttons_hidden : R.string.player_buttons_main);
+        int max = hidden ? PlayerTweaksData.PLAYER_BUTTONS_HIDDEN_MAX : PlayerTweaksData.PLAYER_BUTTONS_MAIN_MAX;
+
+        return new SubMenuOptionItem(getContext(), title, () -> {
+            List<Integer> selected = getPlayerButtons(hidden);
+            List<Integer> other = getPlayerButtons(!hidden);
+            List<OptionItem> options = new ArrayList<>();
+
+            // The selected buttons first (in the order of the addition), then the rest
+            for (int button : selected) {
+                options.add(new PlayerButtonOptionItem(button, getPlayerButtonTitle(button), hidden));
+            }
+
+            for (int[] pair : PLAYER_BUTTONS) {
+                int button = pair[1];
+                // The buttons of the other menu aren't shown here
+                if (!selected.contains(button) && !other.contains(button)) {
+                    options.add(new PlayerButtonOptionItem(button, getContext().getString(pair[0]), hidden));
                 }
-            }, mPlayerTweaksData.isPlayerButtonEnabled(pair[1])));
+            }
+
+            return OptionCategory.checkedList(title, options);
+        }, () -> getPlayerButtons(hidden).size() + "/" + max);
+    }
+
+    private List<Integer> getPlayerButtons(boolean hidden) {
+        return hidden ? mPlayerTweaksData.getHiddenPlayerButtons() : mPlayerTweaksData.getMainPlayerButtons();
+    }
+
+    private String getPlayerButtonTitle(int button) {
+        for (int[] pair : PLAYER_BUTTONS) {
+            if (pair[1] == button) {
+                return getContext().getString(pair[0]);
+            }
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_buttons), options);
+        return String.valueOf(button);
+    }
+
+    // The buttons that can be selected (previous, play/pause, next, channel, description, subscribe are always shown)
+    private static final int[][] PLAYER_BUTTONS = {
+            {R.string.action_like, PlayerTweaksData.PLAYER_BUTTON_LIKE},
+            {R.string.action_dislike, PlayerTweaksData.PLAYER_BUTTON_DISLIKE},
+            {R.string.open_chat, PlayerTweaksData.PLAYER_BUTTON_CHAT},
+            {R.string.action_video_zoom, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM},
+            {R.string.action_playlist_add, PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST},
+            {R.string.action_subtitles, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES},
+            {R.string.playback_settings, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY},
+            {R.string.action_repeat_mode, PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE},
+            {R.string.action_video_speed, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED},
+            {R.string.run_in_background, PlayerTweaksData.PLAYER_BUTTON_PIP},
+            {R.string.screen_dimming, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING},
+            {R.string.action_search, PlayerTweaksData.PLAYER_BUTTON_SEARCH},
+            {R.string.share_link, PlayerTweaksData.PLAYER_BUTTON_SHARE},
+            {R.string.seek_interval, PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL},
+            {R.string.video_rotate, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE},
+            {R.string.video_flip, PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP},
+            {R.string.action_sound_off, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF},
+            {R.string.auto_frame_rate, PlayerTweaksData.PLAYER_BUTTON_AFR},
+            {R.string.action_playback_queue, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE},
+            {R.string.content_block_provider, PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK},
+            {R.string.action_debug_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS}
+    };
+
+    /**
+     * A button of the player menu. The title has the position of the button in the menu ("2. Dislike").
+     */
+    private final class PlayerButtonOptionItem implements OptionItem {
+        private final int mButton;
+        private final String mTitle;
+        private final boolean mHidden;
+
+        PlayerButtonOptionItem(int button, String title, boolean hidden) {
+            mButton = button;
+            mTitle = title;
+            mHidden = hidden;
+        }
+
+        @Override
+        public int getId() {
+            return mButton;
+        }
+
+        @Override
+        public CharSequence getTitle() {
+            int index = getPlayerButtons(mHidden).indexOf(mButton);
+            return index != -1 ? (index + 1) + ". " + mTitle : mTitle;
+        }
+
+        @Override
+        public CharSequence getDescription() {
+            return null;
+        }
+
+        @Override
+        public boolean isSelected() {
+            return getPlayerButtons(mHidden).contains(mButton);
+        }
+
+        @Override
+        public void onSelect(boolean isSelected) {
+            if (!isSelected) {
+                mPlayerTweaksData.removePlayerButton(mButton);
+            } else if (!mPlayerTweaksData.addPlayerButton(mHidden, mButton)) {
+                int max = mHidden ? PlayerTweaksData.PLAYER_BUTTONS_HIDDEN_MAX : PlayerTweaksData.PLAYER_BUTTONS_MAIN_MAX;
+                MessageHelpers.showMessage(getContext(), getContext().getString(R.string.player_buttons_max, max));
+            }
+        }
+
+        @Override
+        public Object getData() {
+            return null;
+        }
+
+        @Override
+        public void setRequired(OptionItem... items) {
+        }
+
+        @Override
+        public OptionItem[] getRequired() {
+            return null;
+        }
+
+        @Override
+        public void setRadio(OptionItem... items) {
+        }
+
+        @Override
+        public OptionItem[] getRadio() {
+            return null;
+        }
+
+        @Override
+        public ChatReceiver getChatReceiver() {
+            return null;
+        }
+
+        @Override
+        public CommentsReceiver getCommentsReceiver() {
+            return null;
+        }
     }
 
     private void appendSeekTypeCategory(AppDialogPresenter settingsPresenter) {

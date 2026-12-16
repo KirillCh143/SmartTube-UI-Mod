@@ -47,6 +47,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.MoreAction;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.PlayerButtonActions;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.OnControlClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.OnControlLongClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.OnControlSelectedListener;
@@ -813,6 +814,24 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             }
         }
 
+        /**
+         * MOD: the hidden buttons (three dots) are closed when the player controls are hidden
+         */
+        void hideExtraControls() {
+            if (mClusters == null || !mClusters.isExtraShown()) {
+                return;
+            }
+
+            mClusters.setExtraShown(false);
+
+            // The focused button of the hidden menu is gone: the controls will be shown with the focus on the three dots
+            if (mTailControlsVh != null && mTailControlsVh.mControlBar.getChildCount() > 0) {
+                mControlsRow.setLastFocused(mTailControlsVh.mControlBar.getChildAt(mTailControlsVh.mControlBar.getChildCount() - 1));
+            } else {
+                mControlsRow.resetFocus();
+            }
+        }
+
         void setDateVisibility(boolean isVisible) {
             if (mPlayerData.isClockEnabled()) {
                 mDateTime.setVisibility(View.VISIBLE);
@@ -1234,7 +1253,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         if (vh.mClusters != null) {
             vh.mClusters.release();
         }
-        vh.mClusters = new ControlsClusters(row.getSecondaryActionsAdapter(), mMoreAction);
+        vh.mClusters = new ControlsClusters(row.getSecondaryActionsAdapter(), mMoreAction,
+                PlayerButtonActions.getMainActionIds(vh.view.getContext()));
         bindCluster(vh, vh.mSecondaryBoundData, mSecondaryControlsPresenter, vh.mSecondaryControlsVh,
                 vh.mClusters.getLeft(), mButtonPresenters.getStandalonePresenter());
         bindCluster(vh, vh.mMainBoundData, mMainControlsPresenter, vh.mMainControlsVh,

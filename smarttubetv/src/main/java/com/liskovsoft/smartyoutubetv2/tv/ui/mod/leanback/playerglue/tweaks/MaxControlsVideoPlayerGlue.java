@@ -139,6 +139,10 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
 
         if (getTransportViewHolder() != null) {
             getTransportViewHolder().setDateVisibility(show);
+
+            if (!show) {
+                getTransportViewHolder().hideExtraControls();
+            }
         }
     }
 

@@ -11,24 +11,23 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.MoreAction;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Splits all the secondary actions of the player into the groups of the controls row:<br/>
  * LEFT: channel, description, subscribe<br/>
- * MAIN (right): like, dislike, chat, zoom, add to playlist<br/>
- * TAIL (right): subtitles, advanced settings (or the three dots if there are other buttons)<br/>
- * EXTRA (right): is shown instead of MAIN and TAIL when the three dots are pressed.
+ * MAIN (right): the buttons of the main menu from the settings (up to 7)<br/>
+ * TAIL (right): the three dots (only if the hidden menu has buttons)<br/>
+ * EXTRA (right): the buttons of the hidden menu, are shown instead of MAIN and TAIL when the three dots are pressed.
  */
 class ControlsClusters {
     static final int EXTRA_ROWS = 3;
     static final int EXTRA_ROW_SIZE = 8;
     private static final int[] LEFT_IDS = {R.id.action_channel, R.id.action_info, R.id.action_subscribe};
-    private static final int[] MAIN_IDS = {R.id.action_thumbs_up, R.id.action_thumbs_down, R.id.action_chat,
-            R.id.action_video_zoom, R.id.action_playlist_add};
-    // Subtitles and advanced settings are the last in the group
-    private static final int[] TAIL_IDS = {R.id.lb_control_closed_captioning, R.id.lb_control_high_quality};
 
     private final ObjectAdapter mSource;
+    // Ids of the buttons of the main menu (the order is the order of the source)
+    private final Set<Long> mMainIds;
     private final Action mMoreAction;
     private final ClusterAdapter mLeft = new ClusterAdapter(Part.LEFT);
     private final ClusterAdapter mMain = new ClusterAdapter(Part.MAIN);
@@ -71,9 +70,10 @@ class ControlsClusters {
 
     private enum Part {LEFT, MAIN, TAIL, EXTRA}
 
-    ControlsClusters(ObjectAdapter source, Action moreAction) {
+    ControlsClusters(ObjectAdapter source, Action moreAction, Set<Long> mainIds) {
         mSource = source;
         mMoreAction = moreAction;
+        mMainIds = mainIds;
 
         for (int i = 0; i < EXTRA_ROWS; i++) {
             mExtra[i] = new ClusterAdapter(Part.EXTRA);
@@ -130,32 +130,35 @@ class ControlsClusters {
             }
         }
 
-        // Other buttons: everything that has no own place
+        List<Object> left = pick(all, LEFT_IDS);
+        List<Object> mainAll = new ArrayList<>();
+        // Other buttons (the hidden menu): everything that has no own place
         List<Object> others = new ArrayList<>();
         for (Object item : all) {
-            if (!isIn(item, LEFT_IDS) && !isIn(item, MAIN_IDS) && !isIn(item, TAIL_IDS)) {
+            if (isIn(item, LEFT_IDS)) {
+                continue;
+            }
+
+            if (item instanceof Action && mMainIds.contains(((Action) item).getId())) {
+                mainAll.add(item);
+            } else {
                 others.add(item);
             }
         }
         mHasExtra = !others.isEmpty();
 
-        List<Object> left = pick(all, LEFT_IDS);
-        List<Object> main = mIsExtraShown ? new ArrayList<>() : pick(all, MAIN_IDS);
+        if (!mHasExtra) {
+            mIsExtraShown = false;
+        }
+
+        List<Object> main = mIsExtraShown ? new ArrayList<>() : mainAll;
         List<Object> tail = new ArrayList<>();
         List<Object> extra = new ArrayList<>();
 
         if (mIsExtraShown) {
-            // Advanced settings go first, then the other buttons, the last one closes the list
-            extra.addAll(pick(all, new int[]{R.id.lb_control_high_quality}));
             extra.addAll(others);
-        } else {
-            tail.addAll(pick(all, new int[]{R.id.lb_control_closed_captioning}));
-
-            if (mHasExtra) {
-                tail.add(mMoreAction);
-            } else {
-                tail.addAll(pick(all, new int[]{R.id.lb_control_high_quality}));
-            }
+        } else if (mHasExtra) {
+            tail.add(mMoreAction);
         }
 
         mLeft.set(left, notify);

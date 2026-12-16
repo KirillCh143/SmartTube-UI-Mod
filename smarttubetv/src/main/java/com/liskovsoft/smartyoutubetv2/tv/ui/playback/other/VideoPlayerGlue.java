@@ -139,21 +139,15 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
     @Override
     protected void onCreatePrimaryActions(ArrayObjectAdapter adapter) {
-        // MOD: the primary actions are only the center of the controls row:
+        // MOD: the primary actions are only the center of the controls row (always shown):
         //   |<   > /||   >|
         // All the other buttons are secondary (see ControlsClusters), because they are placed in the groups.
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS)) {
-            adapter.add(mSkipPreviousAction);
-        }
+        adapter.add(mSkipPreviousAction);
         // Order matters, super.onCreatePrimaryActions() will create the play / pause action.
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE)) {
-            super.onCreatePrimaryActions(adapter);
-        }
+        super.onCreatePrimaryActions(adapter);
         //adapter.add(mRewindAction);
         //adapter.add(mFastForwardAction);
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_NEXT)) {
-            adapter.add(mSkipNextAction);
-        }
+        adapter.add(mSkipNextAction);
     }
 
     @Override
@@ -161,44 +155,28 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         // Does nothing
         super.onCreateSecondaryActions(adapter);
 
-        // The controls row splits the actions into the groups by the id (see ControlsClusters):
-        //   left: channel, description, subscribe
-        //   right: like, dislike, chat, zoom, add to playlist | subtitles, advanced settings
-        //   other buttons are behind the three dots
-        // The order here matters only for the other buttons.
+        // The controls row splits the actions into the groups (see ControlsClusters):
+        //   left (always shown): channel, description, subscribe
+        //   right: the buttons of the main menu from the settings, in their order
+        //   other buttons (the hidden menu from the settings) are behind the three dots, in their order
 
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL, R.id.action_channel);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO, R.id.action_info);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, R.id.action_subscribe);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_LIKE, R.id.action_thumbs_up);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_DISLIKE, R.id.action_thumbs_down);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_CHAT, R.id.action_chat);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, R.id.action_video_zoom);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST, R.id.action_playlist_add);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES, R.id.lb_control_closed_captioning);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, R.id.lb_control_high_quality);
+        addAction(adapter, R.id.action_channel);
+        addAction(adapter, R.id.action_info);
+        addAction(adapter, R.id.action_subscribe);
 
-        // Other buttons
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE, R.id.action_repeat);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, R.id.action_video_speed);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_PIP, R.id.action_pip);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING, R.id.action_screen_dimming);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SEARCH, R.id.action_search);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SHARE, R.id.action_share);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL, R.id.action_seek_interval);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE, R.id.action_rotate);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP, R.id.action_flip);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, R.id.action_sound_off);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_AFR, R.id.action_afr);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE, R.id.action_playback_queue);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK, R.id.action_content_block);
-        addIfEnabled(adapter, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS, R.id.action_video_stats);
+        for (int button : mPlayerTweaksData.getMainPlayerButtons()) {
+            addAction(adapter, PlayerButtonActions.getActionId(button));
+        }
+
+        for (int button : mPlayerTweaksData.getHiddenPlayerButtons()) {
+            addAction(adapter, PlayerButtonActions.getActionId(button));
+        }
     }
 
-    private void addIfEnabled(ArrayObjectAdapter adapter, int button, int actionId) {
+    private void addAction(ArrayObjectAdapter adapter, int actionId) {
         Action action = mActions.get(actionId);
 
-        if (action != null && mPlayerTweaksData.isPlayerButtonEnabled(button)) {
+        if (action != null) {
             adapter.add(action);
         }
     }

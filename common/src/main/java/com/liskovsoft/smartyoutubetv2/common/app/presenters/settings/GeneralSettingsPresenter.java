@@ -35,6 +35,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -740,11 +741,11 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         mGeneralData.setChildModeEnabled(enable);
 
         int topButtons = MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS;
-        int playerButtons = PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE | PlayerTweaksData.PLAYER_BUTTON_NEXT | PlayerTweaksData.PLAYER_BUTTON_PREVIOUS |
-                    PlayerTweaksData.PLAYER_BUTTON_DISLIKE | PlayerTweaksData.PLAYER_BUTTON_LIKE | PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING |
-                    PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL | PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE | PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL |
-                    PlayerTweaksData.PLAYER_BUTTON_PIP | PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED | PlayerTweaksData.PLAYER_BUTTON_SUBTITLES |
-                    PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM | PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST;
+        // MOD: the player buttons are two menus (on the right of the playback buttons and behind the three dots)
+        List<Integer> mainButtons = Arrays.asList(PlayerTweaksData.PLAYER_BUTTON_LIKE, PlayerTweaksData.PLAYER_BUTTON_DISLIKE,
+                    PlayerTweaksData.PLAYER_BUTTON_SUBTITLES, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST);
+        List<Integer> hiddenButtons = Arrays.asList(PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING, PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL,
+                    PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE, PlayerTweaksData.PLAYER_BUTTON_PIP, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED);
         long menuItems = MainUIData.MENU_ITEM_SHOW_QUEUE | MainUIData.MENU_ITEM_ADD_TO_QUEUE | MainUIData.MENU_ITEM_PLAY_NEXT |
                     MainUIData.MENU_ITEM_SELECT_ACCOUNT | MainUIData.MENU_ITEM_STREAM_REMINDER | MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST;
 
@@ -753,7 +754,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
 
         // Remove all
         mMainUIData.setTopButtonDisabled(Integer.MAX_VALUE);
-        tweaksData.setPlayerButtonDisabled(Integer.MAX_VALUE);
         mMainUIData.setMenuItemDisabled(Integer.MAX_VALUE);
         BrowsePresenter.instance(getContext()).enableAllSections(false);
         searchData.setPopularSearchesDisabled(true);
@@ -761,7 +761,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         if (enable) {
             // apply child tweaks
             mMainUIData.setTopButtonEnabled(topButtons);
-            tweaksData.setPlayerButtonEnabled(playerButtons);
+            tweaksData.setPlayerButtons(mainButtons, hiddenButtons);
             mMainUIData.setMenuItemEnabled(menuItems);
             mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST);
             BrowsePresenter.instance(getContext()).enableSection(MediaGroup.TYPE_HISTORY, true);
@@ -771,7 +771,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         } else {
             // apply default tweaks
             mMainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT);
-            tweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT);
+            tweaksData.resetPlayerButtons();
             mMainUIData.setMenuItemEnabled(MainUIData.MENU_ITEM_DEFAULT);
             BrowsePresenter.instance(getContext()).enableAllSections(true);
             tweaksData.setSuggestionsDisabled(false);

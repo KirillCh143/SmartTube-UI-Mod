@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SubMenuOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
@@ -26,7 +27,9 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.SettingsSection;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 /**
@@ -48,6 +51,9 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
     private final ArrayObjectAdapter mSubAdapter = new ArrayObjectAdapter(new SubItemPresenter());
     private final java.util.Map<OptionCategory, OptionItem> mRadioOverride = new java.util.HashMap<>();
     private OptionCategory mSubCategory;
+    // Nested sub lists (see SubMenuOptionItem): the parent lists and the items that opened the nested ones
+    private final Deque<OptionCategory> mSubStack = new ArrayDeque<>();
+    private final Deque<SubMenuOptionItem> mSubParents = new ArrayDeque<>();
     private boolean mSubOpen;
     private int mSubDescendantFocusability;
     private SettingsItem mFocusedItem;
@@ -389,6 +395,12 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             case OptionCategory.TYPE_CHECKBOX_LIST:
                 openSub(category);
                 break;
+            case OptionCategory.TYPE_STRING_LIST:
+                if (hasSubMenus(category)) {
+                    openSub(category);
+                    break;
+                }
+                // fall through
             default:
                 AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
                 dialog.appendCategory(category);
@@ -414,16 +426,9 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             return;
         }
 
-        mSubCategory = category;
-        mSubAdapter.clear();
-        int selected = 0;
-        for (int i = 0; i < category.options.size(); i++) {
-            OptionItem option = category.options.get(i);
-            mSubAdapter.add(option);
-            if (category.type == OptionCategory.TYPE_RADIO_LIST && isRadioSelected(category, option)) {
-                selected = i;
-            }
-        }
+        mSubStack.clear();
+        mSubParents.clear();
+        int selected = fillSub(category);
 
         mSubOpen = true;
         mSubDescendantFocusability = mPanelList.getDescendantFocusability();
@@ -435,7 +440,28 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
         mSubList.animate().translationX(0).setDuration(slideDuration()).setListener(null).start();
         mPanelList.animate().translationX(-width).setDuration(slideDuration()).start();
 
-        final int position = selected;
+        focusSub(selected);
+    }
+
+    /**
+     * @return position of the selected radio item
+     */
+    private int fillSub(OptionCategory category) {
+        mSubCategory = category;
+        mSubAdapter.clear();
+        int selected = 0;
+        for (int i = 0; i < category.options.size(); i++) {
+            OptionItem option = category.options.get(i);
+            mSubAdapter.add(option);
+            if (category.type == OptionCategory.TYPE_RADIO_LIST && isRadioSelected(category, option)) {
+                selected = i;
+            }
+        }
+
+        return selected;
+    }
+
+    private void focusSub(int position) {
         mSubList.post(() -> {
             if (mSubList == null) {
                 return;
@@ -450,12 +476,67 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
         });
     }
 
+    private static boolean hasSubMenus(OptionCategory category) {
+        if (category.options == null) {
+            return false;
+        }
+
+        for (OptionItem option : category.options) {
+            if (option instanceof SubMenuOptionItem) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Opens the nested list in place of the current sub items (new ones come from the right)
+     */
+    private void pushSub(SubMenuOptionItem item) {
+        OptionCategory category = item.buildCategory();
+
+        if (category == null || category.options == null || category.options.isEmpty() || mSubList == null) {
+            return;
+        }
+
+        mSubStack.push(mSubCategory);
+        mSubParents.push(item);
+        int selected = fillSub(category);
+
+        mSubList.setTranslationX(slideWidth() / 4f);
+        mSubList.animate().translationX(0).setDuration(slideDuration()).setListener(null).start();
+
+        focusSub(selected);
+    }
+
+    /**
+     * Back from the nested list to its parent
+     */
+    private void popSub() {
+        if (mSubStack.isEmpty() || mSubList == null) {
+            closeSub(null);
+            return;
+        }
+
+        OptionCategory parent = mSubStack.pop();
+        SubMenuOptionItem item = mSubParents.pop();
+        fillSub(parent);
+
+        mSubList.setTranslationX(-slideWidth() / 4f);
+        mSubList.animate().translationX(0).setDuration(slideDuration()).setListener(null).start();
+
+        focusSub(Math.max(0, parent.options.indexOf(item)));
+    }
+
     private void closeSub(Runnable onClosed) {
         if (!mSubOpen || mSubList == null) {
             return;
         }
 
         mSubOpen = false;
+        mSubStack.clear();
+        mSubParents.clear();
 
         final int width = slideWidth();
         mPanelList.animate().translationX(0).setDuration(slideDuration()).start();
@@ -509,6 +590,8 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
         }
 
         mSubOpen = false;
+        mSubStack.clear();
+        mSubParents.clear();
         mSubList.animate().cancel();
         mPanelList.animate().cancel();
         mSubList.setVisibility(View.INVISIBLE);
@@ -523,6 +606,11 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
 
     private void onSubItemClicked(OptionItem option) {
         if (mSubCategory == null) {
+            return;
+        }
+
+        if (option instanceof SubMenuOptionItem) {
+            pushSub((SubMenuOptionItem) option);
             return;
         }
 
@@ -563,7 +651,14 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             view.setOnKeyListener((v, keyCode, event) -> {
                 if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_BACK) {
                     if (event.getAction() == KeyEvent.ACTION_UP) {
-                        closeSub(null);
+                        popSub();
+                    }
+                    return true;
+                }
+                // RIGHT opens the nested list (same as click)
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getTag() instanceof SubMenuOptionItem) {
+                    if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                        pushSub((SubMenuOptionItem) v.getTag());
                     }
                     return true;
                 }
@@ -580,9 +675,19 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             view.setTag(option);
 
             ((TextView) view.findViewById(R.id.settings_panel_item_title)).setText(option.getTitle());
-            view.findViewById(R.id.settings_panel_item_value).setVisibility(View.GONE);
+            TextView value = view.findViewById(R.id.settings_panel_item_value);
+            value.setVisibility(View.GONE);
 
             ImageView icon = view.findViewById(R.id.settings_panel_item_switch);
+
+            if (option instanceof SubMenuOptionItem) {
+                CharSequence text = ((SubMenuOptionItem) option).getValue();
+                value.setText(text);
+                value.setVisibility(text != null ? View.VISIBLE : View.GONE);
+                icon.setVisibility(View.GONE);
+                return;
+            }
+
             icon.setVisibility(View.VISIBLE);
 
             if (mSubCategory != null && mSubCategory.type == OptionCategory.TYPE_RADIO_LIST) {
@@ -675,7 +780,8 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
                 // RIGHT opens the nested list (same as click)
                 if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getTag() instanceof OptionCategory) {
                     OptionCategory category = (OptionCategory) v.getTag();
-                    if (category.type == OptionCategory.TYPE_RADIO_LIST || category.type == OptionCategory.TYPE_CHECKBOX_LIST) {
+                    if (category.type == OptionCategory.TYPE_RADIO_LIST || category.type == OptionCategory.TYPE_CHECKBOX_LIST
+                            || (category.type == OptionCategory.TYPE_STRING_LIST && hasSubMenus(category))) {
                         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                             onPanelItemClicked(category);
                         }

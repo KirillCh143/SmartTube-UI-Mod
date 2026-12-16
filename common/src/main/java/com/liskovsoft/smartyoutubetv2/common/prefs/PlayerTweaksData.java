@@ -11,6 +11,11 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.liskovsoft.youtubeapi.service.internal.PlaybackPrefetch;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 public class PlayerTweaksData implements ProfileChangeListener {
     private static final String VIDEO_PLAYER_TWEAKS_DATA = "video_player_tweaks_data";
     public static final int PLAYER_DATA_SOURCE_DEFAULT = 0;
@@ -49,6 +54,21 @@ public class PlayerTweaksData implements ProfileChangeListener {
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |
             PLAYER_BUTTON_REPEAT_MODE | PLAYER_BUTTON_NEXT | PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_HIGH_QUALITY |
             PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT;
+    // MOD: these buttons are always shown (left group and the playback buttons in the center)
+    public static final int PLAYER_BUTTONS_ALWAYS = PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_PLAY_PAUSE | PLAYER_BUTTON_NEXT |
+            PLAYER_BUTTON_SUBSCRIBE | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_VIDEO_INFO;
+    // MOD: the buttons on the right of the playback buttons and the buttons behind the three dots
+    public static final int PLAYER_BUTTONS_MAIN_MAX = 7;
+    public static final int PLAYER_BUTTONS_HIDDEN_MAX = 15;
+    private static final List<Integer> PLAYER_BUTTONS_MAIN_DEFAULT = Arrays.asList(
+            PLAYER_BUTTON_LIKE, PLAYER_BUTTON_DISLIKE, PLAYER_BUTTON_CHAT, PLAYER_BUTTON_VIDEO_ZOOM,
+            PLAYER_BUTTON_ADD_TO_PLAYLIST, PLAYER_BUTTON_SUBTITLES, PLAYER_BUTTON_HIGH_QUALITY);
+    // The order of the buttons behind the three dots before they could be customized
+    private static final List<Integer> PLAYER_BUTTONS_HIDDEN_LEGACY = Arrays.asList(
+            PLAYER_BUTTON_REPEAT_MODE, PLAYER_BUTTON_VIDEO_SPEED, PLAYER_BUTTON_PIP, PLAYER_BUTTON_SCREEN_DIMMING,
+            PLAYER_BUTTON_SEARCH, PLAYER_BUTTON_SHARE, PLAYER_BUTTON_SEEK_INTERVAL, PLAYER_BUTTON_VIDEO_ROTATE,
+            PLAYER_BUTTON_VIDEO_FLIP, PLAYER_BUTTON_SOUND_OFF, PLAYER_BUTTON_AFR, PLAYER_BUTTON_PLAYBACK_QUEUE,
+            PLAYER_BUTTON_CONTENT_BLOCK, PLAYER_BUTTON_VIDEO_STATS);
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -70,6 +90,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsPlaybackNotificationsDisabled;
     private boolean mIsTunneledPlaybackEnabled;
     private int mPlayerButtons;
+    private final List<Integer> mMainPlayerButtons = new ArrayList<>();
+    private final List<Integer> mHiddenPlayerButtons = new ArrayList<>();
+    private boolean mIsPlayerButtonsCustomized;
     private boolean mIsAltPresetsEnabled;
     private boolean mIsRememberPositionOfShortVideosEnabled;
     private boolean mIsRememberPositionOfLiveVideosEnabled;
@@ -278,18 +301,129 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
-    public boolean isPlayerButtonEnabled(int menuItems) {
-        return (mPlayerButtons & menuItems) == menuItems;
+    /**
+     * The button is shown in the player (always shown, on the right of the playback buttons or behind the three dots)
+     */
+    public boolean isPlayerButtonEnabled(int button) {
+        if ((PLAYER_BUTTONS_ALWAYS & button) == button) {
+            return true;
+        }
+
+        return mMainPlayerButtons.contains(button) || mHiddenPlayerButtons.contains(button);
     }
 
-    public void setPlayerButtonEnabled(int playerButtons) {
-        mPlayerButtons |= playerButtons;
+    /**
+     * The buttons on the right of the playback buttons, in the order of the addition
+     */
+    public List<Integer> getMainPlayerButtons() {
+        return Collections.unmodifiableList(new ArrayList<>(mMainPlayerButtons));
+    }
+
+    /**
+     * The buttons behind the three dots, in the order of the addition
+     */
+    public List<Integer> getHiddenPlayerButtons() {
+        return Collections.unmodifiableList(new ArrayList<>(mHiddenPlayerButtons));
+    }
+
+    /**
+     * Adds the button to the end of the menu. The button is removed from the other menu.
+     * @return false if the menu is full
+     */
+    public boolean addPlayerButton(boolean hidden, int button) {
+        List<Integer> target = hidden ? mHiddenPlayerButtons : mMainPlayerButtons;
+
+        if (target.contains(button)) {
+            return true;
+        }
+
+        if (target.size() >= (hidden ? PLAYER_BUTTONS_HIDDEN_MAX : PLAYER_BUTTONS_MAIN_MAX)) {
+            return false;
+        }
+
+        removePlayerButtonInt(button);
+        target.add(button);
+        onPlayerButtonsChanged();
+
+        return true;
+    }
+
+    public void removePlayerButton(int button) {
+        removePlayerButtonInt(button);
+        onPlayerButtonsChanged();
+    }
+
+    public void setPlayerButtons(List<Integer> main, List<Integer> hidden) {
+        mMainPlayerButtons.clear();
+        mHiddenPlayerButtons.clear();
+        addAll(mMainPlayerButtons, main, PLAYER_BUTTONS_MAIN_MAX);
+        addAll(mHiddenPlayerButtons, hidden, PLAYER_BUTTONS_HIDDEN_MAX);
+        onPlayerButtonsChanged();
+    }
+
+    public void resetPlayerButtons() {
+        setPlayerButtons(PLAYER_BUTTONS_MAIN_DEFAULT, getEnabledButtons(PLAYER_BUTTONS_HIDDEN_LEGACY, PLAYER_BUTTON_DEFAULT));
+    }
+
+    private void removePlayerButtonInt(int button) {
+        mMainPlayerButtons.remove((Integer) button);
+        mHiddenPlayerButtons.remove((Integer) button);
+    }
+
+    private void addAll(List<Integer> target, List<Integer> source, int max) {
+        if (source == null) {
+            return;
+        }
+
+        for (Integer button : source) {
+            if (button == null || target.size() >= max || (PLAYER_BUTTONS_ALWAYS & button) == button
+                    || mMainPlayerButtons.contains(button) || mHiddenPlayerButtons.contains(button)) {
+                continue;
+            }
+
+            target.add(button);
+        }
+    }
+
+    private void onPlayerButtonsChanged() {
+        mIsPlayerButtonsCustomized = true;
+        // The old bit mask is kept up to date (in case of the downgrade)
+        mPlayerButtons = PLAYER_BUTTONS_ALWAYS;
+        for (int button : mMainPlayerButtons) {
+            mPlayerButtons |= button;
+        }
+        for (int button : mHiddenPlayerButtons) {
+            mPlayerButtons |= button;
+        }
         persistData();
     }
 
-    public void setPlayerButtonDisabled(int playerButtons) {
-        mPlayerButtons &= ~playerButtons;
-        persistData();
+    private static List<Integer> getEnabledButtons(List<Integer> buttons, int mask) {
+        List<Integer> result = new ArrayList<>();
+
+        for (int button : buttons) {
+            if ((mask & button) == button) {
+                result.add(button);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * The menus were never customized: they are made from the old bit mask (the same buttons as before)
+     */
+    private void restorePlayerButtons(String[] split) {
+        mMainPlayerButtons.clear();
+        mHiddenPlayerButtons.clear();
+
+        if (mIsPlayerButtonsCustomized) {
+            addAll(mMainPlayerButtons, Helpers.parseList(split, 67, Helpers::parseInt), PLAYER_BUTTONS_MAIN_MAX);
+            addAll(mHiddenPlayerButtons, Helpers.parseList(split, 68, Helpers::parseInt), PLAYER_BUTTONS_HIDDEN_MAX);
+        } else {
+            addAll(mMainPlayerButtons, getEnabledButtons(PLAYER_BUTTONS_MAIN_DEFAULT, mPlayerButtons), PLAYER_BUTTONS_MAIN_MAX);
+            addAll(mHiddenPlayerButtons, getEnabledButtons(PLAYER_BUTTONS_HIDDEN_LEGACY, mPlayerButtons), PLAYER_BUTTONS_HIDDEN_MAX);
+        }
     }
 
     public int getPlayerDataSource() {
@@ -814,10 +948,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
         mIsPlaybackPrefetchEnabled = Helpers.parseBoolean(split, 64, true);
         mIsFastBufferEnabled = Helpers.parseBoolean(split, 65, false);
+        mIsPlayerButtonsCustomized = Helpers.parseBoolean(split, 66, false);
 
         PlaybackPrefetch.setEnabled(mIsPlaybackPrefetchEnabled);
 
         updateDefaultValues();
+        restorePlayerButtons(split);
     }
 
     public void persistNow() {
@@ -844,7 +980,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
-                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsPlaybackPrefetchEnabled, mIsFastBufferEnabled
+                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsPlaybackPrefetchEnabled, mIsFastBufferEnabled,
+                mIsPlayerButtonsCustomized, Helpers.mergeList(mMainPlayerButtons), Helpers.mergeList(mHiddenPlayerButtons)
                 ));
     }
 
