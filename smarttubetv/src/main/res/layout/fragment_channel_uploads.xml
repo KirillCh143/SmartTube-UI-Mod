@@ -27,21 +27,21 @@
         android:layout_marginStart="@dimen/playlist_list_start"
         android:layout_marginEnd="@dimen/playlist_list_end"/>
 
-    <!-- Same round "back" button as on the search page -->
+    <!-- Round "back" button: placed like on the search page, styled like the player buttons -->
     <ImageView
         android:id="@id/playlist_back_button"
         android:layout_width="@dimen/search_round_button_size"
         android:layout_height="@dimen/search_round_button_size"
         android:layout_gravity="center_vertical|start"
         android:layout_marginStart="21dp"
-        android:background="@drawable/search_circle_bg"
+        android:background="@drawable/playlist_round_button_bg"
         android:contentDescription="@string/playlist_back"
         android:focusable="true"
         android:nextFocusUp="@id/playlist_play_all"
         android:nextFocusDown="@id/playlist_back_button"
         android:padding="10dp"
         android:src="@drawable/ic_search_back"
-        android:tint="@color/search_item_text"/>
+        android:tint="@color/player_button_content"/>
 
     <LinearLayout
         android:id="@+id/playlist_header"
@@ -118,7 +118,7 @@
                 android:duplicateParentState="true"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_play_all"
-                android:tint="@color/search_item_text"/>
+                android:tint="@color/player_button_content"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -127,7 +127,7 @@
                 android:duplicateParentState="true"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/playlist_play_all"
-                android:textColor="@color/search_item_text"
+                android:textColor="@color/player_button_content"
                 android:textSize="16sp"/>
         </LinearLayout>
     </LinearLayout>

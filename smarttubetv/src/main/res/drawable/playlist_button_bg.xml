@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Playlist page buttons (Play all): white pill when focused -->
+<!-- Playlist page "Play all": the player's button look (light translucent pill, white when focused) -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="rectangle">
-            <solid android:color="#F1F1F1"/>
-            <corners android:radius="24dp"/>
+            <solid android:color="@color/player_button_focused_bg"/>
+            <corners android:radius="100dp"/>
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#00000000"/>
-            <corners android:radius="24dp"/>
+            <solid android:color="@color/player_pill_bg"/>
+            <corners android:radius="100dp"/>
         </shape>
     </item>
 </selector>
