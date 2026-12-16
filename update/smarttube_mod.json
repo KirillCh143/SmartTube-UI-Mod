@@ -1,7 +1,34 @@
 {
     "package": {
         "downloadUrlList": [
-            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.7/SmartTube_stable_32.97s-mod.7_universal.apk"
+            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.8/SmartTube_stable_32.97s-mod.8_universal.apk"
+        ]
+    },
+    "32.97s-mod.8": {
+        "versionCode": 24878,
+        "changelog": [
+            "New: player buttons setup (Settings -> Player -> Setup player buttons): \"Main menu\" with up to 7 buttons next to the playback buttons and \"Hidden menu\" with up to 15 buttons behind the three dots, in your order",
+            "New: the hidden buttons open in one row in place of the other player buttons; the menu closes with the player controls",
+            "New: button tooltips are shown under the focused button like the likes count (not for like, dislike, description, subscribe, channel and the playback buttons)",
+            "New: a section isn't reloaded when you come back to it, like in the YouTube app",
+            "New: playlist page like on YouTube TV; playlist cards look like a stack of cards",
+            "New: faster browsing and start: cached thumbnails and avatars, thumbnail preload, precompiled startup code",
+            "Fix: \"Disable suggestions\" hides all the videos under the player (the playlist and the queue stay), the row under the player has no empty space above it",
+            "Fix: no dark plate under the text of the video cards under the player",
+            "Fix: a crash when going right from the sidebar into a page that was just opened",
+            "Fix: loading skeletons follow the size of the cards; the Channels list takes one column"
+        ],
+        "changelog_ru": [
+            "Новое: настройка кнопок плеера (Настройки → Плеер → Настроить кнопки плеера): «Основное меню» — до 7 кнопок рядом с кнопками воспроизведения, «Скрытое меню» — до 15 кнопок за «…», в выбранном порядке",
+            "Новое: скрытые кнопки открываются в одну строку вместо остальных кнопок плеера; меню закрывается вместе с интерфейсом плеера",
+            "Новое: подсказки кнопок показываются под кнопкой в фокусе, как счётчик лайков (кроме лайка, дизлайка, описания, подписки, канала и кнопок воспроизведения)",
+            "Новое: раздел не перезагружается при возврате к нему, как в приложении YouTube",
+            "Новое: страница плейлиста как в YouTube TV; карточки плейлистов в виде стопки",
+            "Новое: быстрее листание и запуск: кэш миниатюр и аватаров, предзагрузка миниатюр, заранее скомпилированный код запуска",
+            "Исправление: «Отключить рекомендации» убирает все видео под плеером (плейлист и очередь остаются), над рядом под плеером нет пустого места",
+            "Исправление: под текстом карточек под плеером больше нет тёмной подложки",
+            "Исправление: падение при переходе вправо из бокового меню на только что открытую страницу",
+            "Исправление: заглушки загрузки совпадают с размером карточек; список каналов занимает одну колонку"
         ]
     },
     "32.97s-mod.7": {
