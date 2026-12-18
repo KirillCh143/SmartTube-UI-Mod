@@ -1,7 +1,22 @@
 {
     "package": {
         "downloadUrlList": [
-            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.97s-mod.8/SmartTube_stable_32.97s-mod.8_universal.apk"
+            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.99s-mod.1/SmartTube_stable_32.99s-mod.1_universal.apk"
+        ]
+    },
+    "32.99s-mod.1": {
+        "versionCode": 24891,
+        "changelog": [
+            "New: built-in YouTube unblocking (Settings -> Mod extras -> YouTube unblocking), off by default. It cuts the start of the TLS connection (ClientHello) to the YouTube servers so the provider's filter can't read the site name. No VPN or root needed",
+            "New: \"Auto\" mode of the unblocking: if a server doesn't answer, other ways are tried and the working one is remembered (also between the app starts). Variants 1-13 are for manual checks",
+            "New: the \"Mod extras\" settings section above Backup; \"Playback acceleration\" (prefetch of the focused video and the fast start) is moved there from the player settings",
+            "Update: based on SmartTube 32.99 Stable (the Home feed doesn't load in a loop, pairing a phone by code is fixed, the startup tasks don't run all at once)"
+        ],
+        "changelog_ru": [
+            "Новое: встроенный обход блокировки YouTube (Настройки → Дополнения модификации → Обход блокировки YouTube), по умолчанию выключен. Приложение режет начало TLS-соединения (ClientHello) к серверам YouTube, и фильтр провайдера не может прочитать имя сайта. VPN и root не нужны",
+            "Новое: режим «Авто» для обхода: если сервер не отвечает, пробуются другие способы, рабочий запоминается (и между запусками). Варианты 1–13 — для ручной проверки",
+            "Новое: раздел настроек «Дополнения модификации» над «Бэкапом»; «Ускорение воспроизведения» (предзагрузка выбранного ролика и быстрый старт) перенесено туда из настроек плеера",
+            "Обновление: на основе SmartTube 32.99 Stable (главная лента больше не грузится по кругу, исправлено подключение телефона по коду, задачи при запуске не стартуют все разом)"
         ]
     },
     "32.97s-mod.8": {
