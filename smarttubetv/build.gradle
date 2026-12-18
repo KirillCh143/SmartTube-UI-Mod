@@ -57,8 +57,8 @@ android {
         applicationId "app.smarttube"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode 24878 // upstream versionCode * 10 + mod build number
-        versionName "32.97s-mod.8" // <upstream tag>-mod.<N>
+        versionCode 24891 // upstream versionCode * 10 + mod build number
+        versionName "32.99s-mod.1" // <upstream tag>-mod.<N>
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 
