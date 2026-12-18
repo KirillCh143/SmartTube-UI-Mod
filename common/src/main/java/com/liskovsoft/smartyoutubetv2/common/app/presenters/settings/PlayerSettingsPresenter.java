@@ -604,13 +604,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setQueueRespectsPlaybackMode(option.isSelected()),
                 mPlayerTweaksData.isQueueRespectsPlaybackMode()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.playback_prefetch),
-                option -> mPlayerTweaksData.setPlaybackPrefetchEnabled(option.isSelected()),
-                mPlayerTweaksData.isPlaybackPrefetchEnabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.fast_start_buffer),
-                option -> mPlayerTweaksData.setFastBufferEnabled(option.isSelected()),
-                mPlayerTweaksData.isFastBufferEnabled()));
+        // MOD: the prefetch and the fast start buffer are in the mod settings (ModSettingsPresenter)
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
     }

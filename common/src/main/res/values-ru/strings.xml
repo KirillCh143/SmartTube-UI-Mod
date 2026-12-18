@@ -808,4 +808,27 @@
     <string name="playlist_privacy_unlisted">Доступ по ссылке</string>
     <string name="playlist_privacy_private">Ограниченный доступ</string>
     <string name="playlist_back">Назад</string>
+    <string name="settings_mod">Дополнения модификации</string>
+    <string name="dpi_bypass">Обход блокировки YouTube</string>
+    <string name="dpi_bypass_off">Выключен</string>
+    <string name="dpi_bypass_strategy">Вариант %1$d: %2$s</string>
+    <string name="dpi_bypass_auto">Авто (рекомендуется)</string>
+    <string name="dpi_bypass_auto_learned">сейчас вариант %d</string>
+    <string name="dpi_bypass_proxy_conflict">Включён веб-прокси приложения: обход заработает после его выключения</string>
+    <string-array name="dpi_bypass_strategies">
+        <item>весь ClientHello по 1 байту</item>
+        <item>по 1 байту + split</item>
+        <item>по 1 байту + disorder</item>
+        <item>имя сайта по 2 байта + disorder</item>
+        <item>имя сайта по 2 байта</item>
+        <item>разрез записи в имени сайта</item>
+        <item>разрез записи в имени сайта + disorder</item>
+        <item>записи случайной длины</item>
+        <item>split в имени сайта</item>
+        <item>disorder на первом байте</item>
+        <item>disorder в имени сайта</item>
+        <item>OOB в имени сайта</item>
+        <item>disorder + OOB в имени сайта</item>
+    </string-array>
+    <string name="mod_playback">Ускорение воспроизведения</string>
 </resources>

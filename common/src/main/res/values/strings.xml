@@ -802,4 +802,27 @@
     <string name="playlist_privacy_unlisted">Unlisted</string>
     <string name="playlist_privacy_private">Private</string>
     <string name="playlist_back">Back</string>
+    <string name="settings_mod">Mod extras</string>
+    <string name="dpi_bypass">YouTube unblocking</string>
+    <string name="dpi_bypass_off">Off</string>
+    <string name="dpi_bypass_strategy">Variant %1$d: %2$s</string>
+    <string name="dpi_bypass_auto">Auto (recommended)</string>
+    <string name="dpi_bypass_auto_learned">now variant %d</string>
+    <string name="dpi_bypass_proxy_conflict">The web proxy of the app is on: unblocking will work after it\'s turned off</string>
+    <string-array name="dpi_bypass_strategies">
+        <item>whole ClientHello by 1 byte</item>
+        <item>by 1 byte + split</item>
+        <item>by 1 byte + disorder</item>
+        <item>host name by 2 bytes + disorder</item>
+        <item>host name by 2 bytes</item>
+        <item>record cut in the host name</item>
+        <item>record cut in the host name + disorder</item>
+        <item>records of random length</item>
+        <item>split in the host name</item>
+        <item>disorder on the first byte</item>
+        <item>disorder in the host name</item>
+        <item>OOB in the host name</item>
+        <item>disorder + OOB in the host name</item>
+    </string-array>
+    <string name="mod_playback">Playback acceleration</string>
 </resources>

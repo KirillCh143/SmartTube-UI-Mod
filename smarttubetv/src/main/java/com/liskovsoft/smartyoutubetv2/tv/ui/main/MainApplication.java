@@ -89,6 +89,9 @@ public class MainApplication extends MultiDexApplication implements Configuratio
             }
         }
 
+        // MOD: built-in YouTube unblocking, before any network request (Chromium reads the proxy at its start)
+        com.liskovsoft.smartyoutubetv2.common.proxy.DpiBypassManager.instance(this).init();
+
         setupGlobalExceptionHandler();
         setupViewManager();
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
