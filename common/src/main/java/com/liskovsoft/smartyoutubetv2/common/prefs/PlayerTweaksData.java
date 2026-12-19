@@ -139,6 +139,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsPlaybackPrefetchEnabled;
     private boolean mIsFastBufferEnabled;
     private boolean mIsKeyframeResumeEnabled;
+    private boolean mIsNextVideoPrefetchEnabled;
     private final Runnable mPersistDataInt = this::persistDataInt;
 
     private PlayerTweaksData(Context context) {
@@ -865,6 +866,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    /**
+     * MOD: the next video's format info is fetched in advance while the current one plays (Next and the autoplay are faster)
+     */
+    public boolean isNextVideoPrefetchEnabled() {
+        return mIsNextVideoPrefetchEnabled;
+    }
+
+    public void setNextVideoPrefetchEnabled(boolean enable) {
+        mIsNextVideoPrefetchEnabled = enable;
+        persistData();
+    }
+
     public boolean isPlaybackPrefetchEnabled() {
         return mIsPlaybackPrefetchEnabled;
     }
@@ -964,6 +977,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsPlayerButtonsCustomized = Helpers.parseBoolean(split, 66, false);
         // 67, 68: the player buttons (see restorePlayerButtons)
         mIsKeyframeResumeEnabled = Helpers.parseBoolean(split, 69, true);
+        mIsNextVideoPrefetchEnabled = Helpers.parseBoolean(split, 70, true);
 
         PlaybackPrefetch.setEnabled(mIsPlaybackPrefetchEnabled);
 
@@ -997,7 +1011,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
                 mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsPlaybackPrefetchEnabled, mIsFastBufferEnabled,
                 mIsPlayerButtonsCustomized, Helpers.mergeList(mMainPlayerButtons), Helpers.mergeList(mHiddenPlayerButtons),
-                mIsKeyframeResumeEnabled
+                mIsKeyframeResumeEnabled, mIsNextVideoPrefetchEnabled
                 ));
     }
 

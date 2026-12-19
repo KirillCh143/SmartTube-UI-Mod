@@ -28,6 +28,30 @@ public final class FocusPlaybackPrefetch {
     }
 
     /**
+     * MOD: a focused suggestion under the player, while a video is playing (the focus option):
+     * the playing video keeps the playback nonce of its own fetch (see FormatInfoWrapper), so the fetch doesn't disturb it.
+     */
+    public static void prefetch(Video video) {
+        if (PlaybackPrefetch.isEnabled() && isSuitableInPlayer(video)) {
+            PlaybackPrefetch.focus(video.videoId, video.clickTrackingParams);
+        }
+    }
+
+    /**
+     * MOD: the next video of the playing one (Next, the autoplay). The caller checks its option.
+     */
+    public static void prefetchNext(Video video) {
+        if (isSuitableInPlayer(video)) {
+            PlaybackPrefetch.prefetch(video.videoId, video.clickTrackingParams);
+        }
+    }
+
+    private static boolean isSuitableInPlayer(Video video) {
+        // Don't waste the traffic in the background
+        return isSuitableVideo(video) && !PlaybackPresenter.instance(null).isRunningInBackground();
+    }
+
+    /**
      * The card was clicked: the playback starts.
      */
     public static void claim(Video video) {
@@ -43,8 +67,12 @@ public final class FocusPlaybackPrefetch {
         PlaybackPrefetch.suspend();
     }
 
+    private static boolean isSuitableVideo(Video video) {
+        return video != null && video.videoId != null && !video.isLive && !video.isUpcoming && !video.isUnplayable && !video.isShorts && !video.isMovie;
+    }
+
     private static boolean isSuitable(Video video) {
-        if (video == null || video.videoId == null || video.isLive || video.isUpcoming || video.isUnplayable || video.isShorts || video.isMovie) {
+        if (!isSuitableVideo(video)) {
             return false;
         }
 

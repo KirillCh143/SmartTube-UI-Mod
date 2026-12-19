@@ -93,6 +93,10 @@ public class ModSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setPlaybackPrefetchEnabled(option.isSelected()),
                 mPlayerTweaksData.isPlaybackPrefetchEnabled()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.next_video_prefetch),
+                option -> mPlayerTweaksData.setNextVideoPrefetchEnabled(option.isSelected()),
+                mPlayerTweaksData.isNextVideoPrefetchEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.fast_start_buffer),
                 option -> mPlayerTweaksData.setFastBufferEnabled(option.isSelected()),
                 mPlayerTweaksData.isFastBufferEnabled()));

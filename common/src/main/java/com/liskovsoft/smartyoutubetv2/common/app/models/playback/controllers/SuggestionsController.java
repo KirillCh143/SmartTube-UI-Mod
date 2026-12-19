@@ -29,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.utils.FocusPlaybackPrefetch;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
@@ -54,6 +55,9 @@ public class SuggestionsController extends BasePlayerController {
     private static final long SUGGESTIONS_MAX_DELAY_MS = 3_000;
     private Video mPendingSuggestionsVideo;
     private final Runnable mLoadPendingSuggestions = this::loadPendingSuggestions;
+    // MOD: the next video is fetched in advance a bit after the start (not competing with it): Next and the autoplay are faster
+    private static final long NEXT_PREFETCH_DELAY_MS = 5_000;
+    private final Runnable mPrefetchNext = this::prefetchNext;
 
     private interface OnVideoGroup {
         void onVideoGroup(VideoGroup group);
@@ -76,6 +80,7 @@ public class SuggestionsController extends BasePlayerController {
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions();
         cancelPendingSuggestions();
+        Utils.removeCallbacks(mPrefetchNext);
         //mCurrentGroup = video.getGroup(); // disable garbage collected
         //appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
     }
@@ -99,6 +104,22 @@ public class SuggestionsController extends BasePlayerController {
     @Override
     public void onPlay() {
         loadPendingSuggestions();
+    }
+
+    @Override
+    public void onMetadata(MediaItemMetadata metadata) {
+        // The suggestions are loaded: the next video is known
+        Utils.removeCallbacks(mPrefetchNext);
+        Utils.postDelayed(mPrefetchNext, NEXT_PREFETCH_DELAY_MS);
+    }
+
+    private void prefetchNext() {
+        if (getPlayer() == null || getVideo() == null || getVideo().isLive || isEmbedPlayer()
+                || !getPlayerTweaksData().isNextVideoPrefetchEnabled()) {
+            return;
+        }
+
+        FocusPlaybackPrefetch.prefetchNext(getNext());
     }
 
     private void loadPendingSuggestions() {
@@ -125,12 +146,14 @@ public class SuggestionsController extends BasePlayerController {
     public void onEngineReleased() {
         disposeActions();
         cancelPendingSuggestions();
+        Utils.removeCallbacks(mPrefetchNext);
     }
 
     @Override
     public void onFinish() {
         disposeActions();
         cancelPendingSuggestions();
+        Utils.removeCallbacks(mPrefetchNext);
     }
 
     @Override
