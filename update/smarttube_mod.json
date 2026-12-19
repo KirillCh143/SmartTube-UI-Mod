@@ -1,7 +1,24 @@
 {
     "package": {
         "downloadUrlList": [
-            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.99s-mod.1/SmartTube_stable_32.99s-mod.1_universal.apk"
+            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.99s-mod.2/SmartTube_stable_32.99s-mod.2_universal.apk"
+        ]
+    },
+    "32.99s-mod.2": {
+        "versionCode": 24892,
+        "changelog": [
+            "New: faster resume of watching (Settings -> Mod extras -> Playback acceleration, on by default): a video continued from the saved place starts from the nearest keyframe, a few seconds earlier, without decoding the frames up to the saved place (4K on a TV: about 4.3 s -> 2.0 s)",
+            "New: prefetch of the next video (on by default): while a video plays, the next one is prepared in advance, so Next and the autoplay start faster. The history of the playing video isn't disturbed (each video keeps its own playback nonce)",
+            "New: \"Fast start\" is a submenu with off (2.5 s buffer), adaptive (the default: 0.5 s when the video loads fast enough, 2.5 s otherwise) and fixed 0.5 s. The old \"fast start\" checkbox becomes \"fixed 0.5 s\"",
+            "Faster video start: the video data is asked right on the click, and the suggestions under the player are loaded after the first frame, so they don't slow down the start (a link on a TV: about 3.5 s -> 2.75 s)",
+            "Fix: the profile button at the top of the sidebar sometimes did nothing until the app was restarted"
+        ],
+        "changelog_ru": [
+            "Новое: ускоренное продолжение просмотра (Настройки → Дополнения модификации → Ускорение воспроизведения, включено по умолчанию): видео, продолженное с сохранённого места, стартует с ближайшего ключевого кадра, на несколько секунд раньше, без декодирования кадров до сохранённого места (4K на ТВ: ~4,3 → 2,0 с)",
+            "Новое: предзагрузка следующего видео (включена по умолчанию): пока идёт видео, следующее готовится заранее, и «Следующее» и автопереход стартуют быстрее. История текущего видео не ломается (у каждого видео свой идентификатор воспроизведения)",
+            "Новое: «Быстрый старт» стал подменю: выключен (буфер 2,5 с), адаптивный (по умолчанию: 0,5 с, если видео грузится достаточно быстро, иначе 2,5 с) и фиксированный 0,5 с. Прежняя галочка «быстрого старта» превращается в «фиксированный 0,5 с»",
+            "Быстрее старт видео: данные о видео запрашиваются сразу при нажатии, а рекомендации под плеером грузятся после первого кадра и не тормозят старт (ссылка на ТВ: ~3,5 → 2,75 с)",
+            "Исправлено: кнопка профиля вверху бокового меню иногда не реагировала до перезапуска приложения"
         ]
     },
     "32.99s-mod.1": {
