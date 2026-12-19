@@ -37,6 +37,9 @@ public class VideoLoaderController extends BasePlayerController {
     private ErrorFixerController mErrorFixerController;
     private VideoStateController mVideoStateController;
     private Disposable mFormatInfoAction;
+    // MOD: the format info asked on the click, while the player screen is starting (see fetchFormatInfoEarly)
+    private Disposable mEarlyFormatInfoAction;
+    private String mEarlyFormatInfoVideoId;
     private final Runnable mReloadVideo = () -> {
         getMainController().onNewVideo(getVideo());
     };
@@ -92,7 +95,28 @@ public class VideoLoaderController extends BasePlayerController {
             loadVideo(item); // force play immediately even the same video
         } else {
             mPendingVideo = item;
+            fetchFormatInfoEarly(item);
         }
+    }
+
+    /**
+     * MOD: the player screen and the engine start take a while after the click: ask the format info right now.<br/>
+     * The load after the engine init waits for it (the same lock in the service) and takes it from the cache.
+     * A prefetch of the focused video that is already running is kept (the service's claim).
+     */
+    private void fetchFormatInfoEarly(Video item) {
+        if (item == null || item.videoId == null || item.videoId.equals(mEarlyFormatInfoVideoId) && RxHelper.isAnyActionRunning(mEarlyFormatInfoAction)) {
+            return;
+        }
+
+        RxHelper.disposeActions(mEarlyFormatInfoAction);
+
+        ServiceManager service = YouTubeServiceManager.instance();
+        service.allowRestrictedVideos(!getGeneralData().isChildModeEnabled());
+        mEarlyFormatInfoVideoId = item.videoId;
+        mEarlyFormatInfoAction = service.getMediaItemService().getFormatInfoObserve(item.videoId)
+                .subscribe(formatInfo -> {}, // in the cache now
+                           error -> Log.e(TAG, "Early format info error: %s", error.getMessage())); // the load retries by itself
     }
 
     @Override
@@ -256,6 +280,11 @@ public class VideoLoaderController extends BasePlayerController {
         //getPlayer().showProgressBar(true);
         Utils.post(mShowProgressBar);
         disposeActions();
+
+        // The early fetch of another video would hold the service lock: stop it. The one of this video is awaited.
+        if (!Helpers.equals(video.videoId, mEarlyFormatInfoVideoId)) {
+            RxHelper.disposeActions(mEarlyFormatInfoAction);
+        }
 
         ServiceManager service = YouTubeServiceManager.instance();
         service.allowRestrictedVideos(!getGeneralData().isChildModeEnabled());
