@@ -83,11 +83,12 @@ public class AccountSelectionPresenter extends BasePresenter<AccountSelectView> 
         }
 
         if (getView() != null) {
-            // already on the screen: the list could be changed (e.g. after sign in)
+            // The screen exists: the list could be changed (e.g. after sign in)
             refresh();
-            return;
         }
 
+        // Start it even if it exists: it could stay in the background (its own task), then nothing would be shown.
+        // Skipped by the view manager when the screen is already on top.
         getViewManager().startView(AccountSelectView.class);
     }
 
