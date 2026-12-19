@@ -797,6 +797,11 @@ public final class Video {
             description = formatInfo.getDescription();
         }
 
+        // MOD: known before the start (a link or a cast has none): the channel's speed and subtitles apply at once, not after /next
+        if (channelId == null) {
+            channelId = formatInfo.getChannelId();
+        }
+
         // Published time used on live videos only
         if (formatInfo.isLive()) {
             startTimeMs = formatInfo.getStartTimeMs() > 0 ? formatInfo.getStartTimeMs() : DateHelper.toUnixTimeMs(formatInfo.getStartTimestamp());

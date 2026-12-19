@@ -50,6 +50,10 @@ public class SuggestionsController extends BasePlayerController {
     private final Runnable mChapterHandler = this::startChapterNotificationServiceIfNeededInt;
     private static final int MAX_PLAYLIST_CONTINUATIONS = 20;
     private static final int CHAPTER_NOTIFICATION_Id = 565;
+    // MOD: the suggestions wait for the first frame, but not longer (a video opened paused)
+    private static final long SUGGESTIONS_MAX_DELAY_MS = 3_000;
+    private Video mPendingSuggestionsVideo;
+    private final Runnable mLoadPendingSuggestions = this::loadPendingSuggestions;
 
     private interface OnVideoGroup {
         void onVideoGroup(VideoGroup group);
@@ -71,6 +75,7 @@ public class SuggestionsController extends BasePlayerController {
         // Remote control fix. Slow network fix. Suggestions may still be loading.
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions();
+        cancelPendingSuggestions();
         //mCurrentGroup = video.getGroup(); // disable garbage collected
         //appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
     }
@@ -80,7 +85,34 @@ public class SuggestionsController extends BasePlayerController {
      */
     @Override
     public void onVideoLoaded(Video item) {
-        loadSuggestions(item);
+        // MOD: /next (a big JSON) and the requests after it (dislikes, playlists, history) wait for the first frame:
+        // they compete with the video's first media requests for the network and the CPU
+        if (getPlayer() != null && !getPlayer().isPlaying() && !isEmbedPlayer()) {
+            cancelPendingSuggestions();
+            mPendingSuggestionsVideo = item;
+            Utils.postDelayed(mLoadPendingSuggestions, SUGGESTIONS_MAX_DELAY_MS);
+        } else {
+            loadSuggestions(item);
+        }
+    }
+
+    @Override
+    public void onPlay() {
+        loadPendingSuggestions();
+    }
+
+    private void loadPendingSuggestions() {
+        Video video = mPendingSuggestionsVideo;
+        cancelPendingSuggestions();
+
+        if (video != null) {
+            loadSuggestions(video);
+        }
+    }
+
+    private void cancelPendingSuggestions() {
+        Utils.removeCallbacks(mLoadPendingSuggestions);
+        mPendingSuggestionsVideo = null;
     }
 
     // Could make negative impact on the video load time.
@@ -92,11 +124,13 @@ public class SuggestionsController extends BasePlayerController {
     @Override
     public void onEngineReleased() {
         disposeActions();
+        cancelPendingSuggestions();
     }
 
     @Override
     public void onFinish() {
         disposeActions();
+        cancelPendingSuggestions();
     }
 
     @Override
@@ -245,6 +279,8 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     public void loadSuggestions(Video video) {
+        cancelPendingSuggestions(); // loaded now (e.g. an unplayable video)
+
         if (isEmbedPlayer()) {
             return;
         }
