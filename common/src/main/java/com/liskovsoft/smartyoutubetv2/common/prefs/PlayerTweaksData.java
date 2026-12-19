@@ -21,6 +21,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int PLAYER_DATA_SOURCE_DEFAULT = 0;
     public static final int PLAYER_DATA_SOURCE_OKHTTP = 1;
     public static final int PLAYER_DATA_SOURCE_CRONET = 2;
+    // MOD: the start buffer ("Fast start"): the usual 2.5 s, adaptive (0.5 s when the buffer grows fast), always 0.5 s
+    public static final int START_BUFFER_OFF = 0;
+    public static final int START_BUFFER_ADAPTIVE = 1;
+    public static final int START_BUFFER_FIXED = 2;
     public static final int PLAYER_BUTTON_VIDEO_ZOOM = 1;
     public static final int PLAYER_BUTTON_SEARCH = 1 << 1;
     public static final int PLAYER_BUTTON_PIP = 1 << 2;
@@ -137,7 +141,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsQueueRespectsPlaybackMode;
     private boolean mIsLiveEdgeEnabled;
     private boolean mIsPlaybackPrefetchEnabled;
-    private boolean mIsFastBufferEnabled;
+    private int mStartBufferMode;
     private boolean mIsKeyframeResumeEnabled;
     private boolean mIsNextVideoPrefetchEnabled;
     private final Runnable mPersistDataInt = this::persistDataInt;
@@ -845,12 +849,15 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
-    public boolean isFastBufferEnabled() {
-        return mIsFastBufferEnabled;
+    /**
+     * MOD: see {@link #START_BUFFER_OFF}, {@link #START_BUFFER_ADAPTIVE}, {@link #START_BUFFER_FIXED}
+     */
+    public int getStartBufferMode() {
+        return mStartBufferMode;
     }
 
-    public void setFastBufferEnabled(boolean enable) {
-        mIsFastBufferEnabled = enable;
+    public void setStartBufferMode(int mode) {
+        mStartBufferMode = mode;
         persistData();
     }
 
@@ -973,11 +980,14 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsLiveEdgeEnabled = Helpers.parseBoolean(split, 62, false);
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
         mIsPlaybackPrefetchEnabled = Helpers.parseBoolean(split, 64, true);
-        mIsFastBufferEnabled = Helpers.parseBoolean(split, 65, false);
+        // MOD: 65 was the "fast buffer" flag (always 0.5 s), replaced by the mode at 71 (see below)
+        boolean isFastBufferEnabled = Helpers.parseBoolean(split, 65, false);
         mIsPlayerButtonsCustomized = Helpers.parseBoolean(split, 66, false);
         // 67, 68: the player buttons (see restorePlayerButtons)
         mIsKeyframeResumeEnabled = Helpers.parseBoolean(split, 69, true);
         mIsNextVideoPrefetchEnabled = Helpers.parseBoolean(split, 70, true);
+        // Without the mode yet: the old flag on keeps 0.5 s, otherwise the adaptive one
+        mStartBufferMode = Helpers.parseInt(split, 71, isFastBufferEnabled ? START_BUFFER_FIXED : START_BUFFER_ADAPTIVE);
 
         PlaybackPrefetch.setEnabled(mIsPlaybackPrefetchEnabled);
 
@@ -1009,9 +1019,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
-                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsPlaybackPrefetchEnabled, mIsFastBufferEnabled,
+                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsPlaybackPrefetchEnabled, mStartBufferMode == START_BUFFER_FIXED,
                 mIsPlayerButtonsCustomized, Helpers.mergeList(mMainPlayerButtons), Helpers.mergeList(mHiddenPlayerButtons),
-                mIsKeyframeResumeEnabled, mIsNextVideoPrefetchEnabled
+                mIsKeyframeResumeEnabled, mIsNextVideoPrefetchEnabled, mStartBufferMode
                 ));
     }
 

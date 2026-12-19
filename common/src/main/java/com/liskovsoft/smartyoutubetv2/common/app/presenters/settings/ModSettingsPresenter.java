@@ -4,7 +4,9 @@ import android.content.Context;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SubMenuOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
@@ -19,6 +21,10 @@ import java.util.List;
  * MOD: the extras of the modification (a separate section of the settings).
  */
 public class ModSettingsPresenter extends BasePresenter<Void> {
+    private static final int[][] START_BUFFER_MODES = {
+            {R.string.fast_start_off, PlayerTweaksData.START_BUFFER_OFF},
+            {R.string.fast_start_adaptive, PlayerTweaksData.START_BUFFER_ADAPTIVE},
+            {R.string.fast_start_fixed, PlayerTweaksData.START_BUFFER_FIXED}};
     private final PlayerTweaksData mPlayerTweaksData;
     private final DpiBypassManager mDpiBypassManager;
 
@@ -97,9 +103,7 @@ public class ModSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setNextVideoPrefetchEnabled(option.isSelected()),
                 mPlayerTweaksData.isNextVideoPrefetchEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.fast_start_buffer),
-                option -> mPlayerTweaksData.setFastBufferEnabled(option.isSelected()),
-                mPlayerTweaksData.isFastBufferEnabled()));
+        options.add(createStartBufferMenu());
 
         options.add(UiOptionItem.from(getContext().getString(R.string.keyframe_resume),
                 getContext().getString(R.string.keyframe_resume_desc),
@@ -107,5 +111,35 @@ public class ModSettingsPresenter extends BasePresenter<Void> {
                 mPlayerTweaksData.isKeyframeResumeEnabled()));
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.mod_playback), options);
+    }
+
+    /**
+     * Fast start: a nested list with one of off (the usual 2.5 s buffer), adaptive (0.5 s when the buffer grows fast), fixed 0.5 s
+     */
+    private OptionItem createStartBufferMenu() {
+        String title = getContext().getString(R.string.fast_start);
+
+        return new SubMenuOptionItem(getContext(), title, () -> {
+            List<OptionItem> options = new ArrayList<>();
+            int mode = mPlayerTweaksData.getStartBufferMode();
+
+            for (int[] pair : START_BUFFER_MODES) {
+                options.add(UiOptionItem.from(getContext().getString(pair[0]),
+                        option -> mPlayerTweaksData.setStartBufferMode(pair[1]),
+                        mode == pair[1]));
+            }
+
+            return OptionCategory.radioList(title, options);
+        }, () -> {
+            int mode = mPlayerTweaksData.getStartBufferMode();
+
+            for (int[] pair : START_BUFFER_MODES) {
+                if (pair[1] == mode) {
+                    return getContext().getString(pair[0]);
+                }
+            }
+
+            return null;
+        });
     }
 }

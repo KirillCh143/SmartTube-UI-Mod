@@ -791,7 +791,10 @@
     <string name="action_more">Ещё</string>
     <string name="player_subscribed_short">Подписаны</string>
     <string name="playback_prefetch">Заранее готовить выбранный ролик</string>
-    <string name="fast_start_buffer">Быстрый старт: начинать с буфера 0,5 с</string>
+    <string name="fast_start">Быстрый старт</string>
+    <string name="fast_start_off">Выключен</string>
+    <string name="fast_start_adaptive">Адаптивный</string>
+    <string name="fast_start_fixed">Фиксированный 0,5 с</string>
     <string name="next_video_prefetch">Предзагрузка следующего видео</string>
     <string name="keyframe_resume">Ускоренное продолжение просмотра</string>
     <string name="keyframe_resume_desc">Начинать с ближайшего ключевого кадра: на несколько секунд раньше сохранённого места, зато быстрее старт</string>

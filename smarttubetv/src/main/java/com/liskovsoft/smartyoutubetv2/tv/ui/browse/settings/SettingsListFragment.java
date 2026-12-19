@@ -618,7 +618,12 @@ public class SettingsListFragment extends Fragment implements SettingsSection,
             option.onSelect(true);
             mRadioOverride.put(mSubCategory, option);
             mPanelAdapter.notifyArrayItemRangeChanged(0, mPanelAdapter.size());
-            closeSub(null);
+
+            if (!mSubStack.isEmpty()) {
+                popSub(); // a nested radio list: back to its parent list (it shows the new value)
+            } else {
+                closeSub(null);
+            }
         } else {
             boolean selected = !option.isSelected();
 

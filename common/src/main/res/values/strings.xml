@@ -785,7 +785,10 @@
     <string name="action_more">More</string>
     <string name="player_subscribed_short">Subscribed</string>
     <string name="playback_prefetch">Prepare the focused video in advance</string>
-    <string name="fast_start_buffer">Fast start: begin playback from a 0.5 s buffer</string>
+    <string name="fast_start">Fast start</string>
+    <string name="fast_start_off">Off</string>
+    <string name="fast_start_adaptive">Adaptive</string>
+    <string name="fast_start_fixed">Fixed 0.5 s</string>
     <string name="next_video_prefetch">Prefetch the next video</string>
     <string name="keyframe_resume">Faster resume of watching</string>
     <string name="keyframe_resume_desc">Starts from the nearest keyframe: a few seconds before the saved place, but faster</string>

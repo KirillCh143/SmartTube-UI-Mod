@@ -8,6 +8,7 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.DefaultRenderersFactory;
 import com.google.android.exoplayer2.ExoPlayerFactory;
+import com.google.android.exoplayer2.LoadControl;
 import com.google.android.exoplayer2.SeekParameters;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.audio.AudioAttributes;
@@ -49,7 +50,7 @@ public class ExoPlayerInitializer {
     }
 
     public SimpleExoPlayer createPlayer(Context context, DefaultRenderersFactory renderersFactory, DefaultTrackSelector trackSelector) {
-        DefaultLoadControl loadControl = createLoadControl();
+        LoadControl loadControl = createLoadControl();
 
         // HDR fix?
         //trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(context)));
@@ -97,7 +98,7 @@ public class ExoPlayerInitializer {
      * Increase player's min/max buffer size to 60 secs
      * @return load control
      */
-    private DefaultLoadControl createLoadControl() {
+    private LoadControl createLoadControl() {
         DefaultLoadControl.Builder baseBuilder = new DefaultLoadControl.Builder();
 
         // Default values
@@ -110,7 +111,8 @@ public class ExoPlayerInitializer {
         int minBufferMs = 30_000;
         int maxBufferMs = 30_000;
         // The playback starts as soon as this much is buffered. Less: the video starts sooner, but may stall at the very start on a slow network
-        int bufferForPlaybackMs = mPlayerTweaksData.isFastBufferEnabled() ? 500 : 2_500;
+        int startBufferMode = mPlayerTweaksData.getStartBufferMode();
+        int bufferForPlaybackMs = startBufferMode == PlayerTweaksData.START_BUFFER_FIXED ? 500 : 2_500;
         int bufferForPlaybackAfterRebufferMs = 5_000;
 
         switch (mPlayerData.getVideoBufferType()) {
@@ -146,7 +148,10 @@ public class ExoPlayerInitializer {
         // Decrease buffer size?
         //baseBuilder.setAllocator(new DefaultAllocator(true, 16 * 1024));
 
-        return baseBuilder.createDefaultLoadControl();
+        DefaultLoadControl loadControl = baseBuilder.createDefaultLoadControl();
+
+        // MOD: sooner than the usual buffer when the buffer grows fast (see AdaptiveLoadControl)
+        return startBufferMode == PlayerTweaksData.START_BUFFER_ADAPTIVE ? new AdaptiveLoadControl(loadControl) : loadControl;
     }
 
     private void setupVolumeBoost(SimpleExoPlayer player) {
