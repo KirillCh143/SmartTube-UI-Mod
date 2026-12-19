@@ -1001,6 +1001,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public void setStartPositionMs(long positionMs, boolean fromKeyframe) {
+        mExoPlayerController.setStartPositionMs(positionMs, fromKeyframe);
+    }
+
+    @Override
     public long getDurationMs() {
         return mExoPlayerController.getDurationMs();
     }

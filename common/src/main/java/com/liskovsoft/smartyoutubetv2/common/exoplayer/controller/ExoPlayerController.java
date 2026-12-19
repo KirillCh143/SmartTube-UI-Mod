@@ -36,6 +36,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
@@ -43,6 +44,11 @@ import java.util.List;
 
 public class ExoPlayerController implements Player.EventListener, LiveStateProvider {
     private static final String TAG = ExoPlayerController.class.getSimpleName();
+    // Keyframe start: not worth a seek for less, and the segment is not farther (they are about 5 s)
+    private static final long KEYFRAME_START_MIN_GAIN_MS = 500;
+    private static final long KEYFRAME_START_MAX_GAIN_MS = 10_000;
+    private static final long KEYFRAME_START_CHECK_MS = 30;
+    private static final long KEYFRAME_START_TIMEOUT_MS = 5_000;
     private final Context mContext;
     private final ExoMediaSourceFactory mMediaSourceFactory;
     private final TrackSelectorManager mTrackSelectorManager;
@@ -55,6 +61,11 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     private VolumeBooster mVolumeBooster;
     private boolean mIsEnded;
     private Runnable mOnVideoLoaded;
+    private long mStartPositionMs = -1;
+    private boolean mIsKeyframeStart;
+    private long mKeyframeStartPositionMs = -1;
+    private long mKeyframeStartDeadlineMs;
+    private final Runnable mCheckKeyframeStart = this::checkKeyframeStart;
 
     public ExoPlayerController(Context context, PlayerEventListener eventListener) {
         PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
@@ -151,7 +162,84 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
         mTrackSelectorManager.invalidate();
         mOnSourceChanged = true;
         mEventListener.onSourceChanged(getVideo());
-        mPlayer.prepare(mediaSource);
+
+        long startPositionMs = mStartPositionMs;
+        boolean isKeyframeStart = mIsKeyframeStart;
+        mStartPositionMs = -1;
+        mIsKeyframeStart = false;
+        stopKeyframeStart();
+
+        if (startPositionMs > 0) {
+            // A seek before the prepare is kept as the initial position: the first media requests already go there.
+            mPlayer.seekTo(startPositionMs);
+            mPlayer.prepare(mediaSource, /* resetPosition= */ false, /* resetState= */ true);
+
+            if (isKeyframeStart) {
+                startKeyframeStart(startPositionMs);
+            }
+        } else {
+            mPlayer.prepare(mediaSource);
+        }
+    }
+
+    /**
+     * Where the next opened media starts (applied before its prepare). Used once.
+     * @param fromKeyframe start at the keyframe before the position, if the media tells it (SABR): the frames up to the position
+     *                     aren't decoded then (4K60: 2 s on a TV for a position 3.4 s after the keyframe)
+     */
+    public void setStartPositionMs(long positionMs, boolean fromKeyframe) {
+        mStartPositionMs = positionMs;
+        mIsKeyframeStart = fromKeyframe;
+    }
+
+    /**
+     * SABR: the start of the segment (a keyframe) is known from the first media answer, while the player is still buffering.
+     * Then a seek there: the segment's frames are already in the buffer (no new video request), none of them is decoded in vain.
+     */
+    private void startKeyframeStart(long startPositionMs) {
+        mKeyframeStartPositionMs = startPositionMs;
+        mKeyframeStartDeadlineMs = System.currentTimeMillis() + KEYFRAME_START_TIMEOUT_MS;
+        Utils.postDelayed(mCheckKeyframeStart, KEYFRAME_START_CHECK_MS);
+    }
+
+    private void stopKeyframeStart() {
+        Utils.removeCallbacks(mCheckKeyframeStart);
+        mKeyframeStartPositionMs = -1;
+    }
+
+    private void checkKeyframeStart() {
+        if (mPlayer == null || mKeyframeStartPositionMs <= 0) {
+            return;
+        }
+
+        Object manifest = mPlayer.getCurrentManifest();
+
+        // Not a SABR video or the playback has started already (or a user's seek): too late
+        boolean isTooLate = (manifest != null && !(manifest instanceof SabrManifest))
+                || mPlayer.getPlaybackState() != Player.STATE_BUFFERING
+                || Math.abs(mPlayer.getCurrentPosition() - mKeyframeStartPositionMs) > 1_000
+                || System.currentTimeMillis() > mKeyframeStartDeadlineMs;
+
+        if (isTooLate) {
+            stopKeyframeStart();
+            return;
+        }
+
+        long keyframeMs = manifest != null ? ((SabrManifest) manifest).getFirstMediaStartMs(C.TRACK_TYPE_VIDEO) : -1;
+
+        if (keyframeMs < 0) {
+            Utils.postDelayed(mCheckKeyframeStart, KEYFRAME_START_CHECK_MS);
+            return;
+        }
+
+        long positionMs = mKeyframeStartPositionMs;
+        long gainMs = positionMs - keyframeMs;
+        stopKeyframeStart();
+
+        if (gainMs >= KEYFRAME_START_MIN_GAIN_MS && gainMs <= KEYFRAME_START_MAX_GAIN_MS) {
+            Log.d(TAG, "Keyframe start: %s -> %s ms", positionMs, keyframeMs);
+            mPlayer.seekTo(keyframeMs);
+        }
     }
 
     public long getPositionMs() {
@@ -535,6 +623,8 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     }
 
     private void releasePlayer() {
+        stopKeyframeStart();
+
         if (mPlayer == null) {
             return;
         }

@@ -138,6 +138,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsLiveEdgeEnabled;
     private boolean mIsPlaybackPrefetchEnabled;
     private boolean mIsFastBufferEnabled;
+    private boolean mIsKeyframeResumeEnabled;
     private final Runnable mPersistDataInt = this::persistDataInt;
 
     private PlayerTweaksData(Context context) {
@@ -852,6 +853,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    /**
+     * MOD: a resumed video starts at the keyframe before the saved position (up to a few seconds earlier), not decoding the frames up to it
+     */
+    public boolean isKeyframeResumeEnabled() {
+        return mIsKeyframeResumeEnabled;
+    }
+
+    public void setKeyframeResumeEnabled(boolean enable) {
+        mIsKeyframeResumeEnabled = enable;
+        persistData();
+    }
+
     public boolean isPlaybackPrefetchEnabled() {
         return mIsPlaybackPrefetchEnabled;
     }
@@ -949,6 +962,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsPlaybackPrefetchEnabled = Helpers.parseBoolean(split, 64, true);
         mIsFastBufferEnabled = Helpers.parseBoolean(split, 65, false);
         mIsPlayerButtonsCustomized = Helpers.parseBoolean(split, 66, false);
+        // 67, 68: the player buttons (see restorePlayerButtons)
+        mIsKeyframeResumeEnabled = Helpers.parseBoolean(split, 69, true);
 
         PlaybackPrefetch.setEnabled(mIsPlaybackPrefetchEnabled);
 
@@ -981,7 +996,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
                 mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled, mIsPlaybackPrefetchEnabled, mIsFastBufferEnabled,
-                mIsPlayerButtonsCustomized, Helpers.mergeList(mMainPlayerButtons), Helpers.mergeList(mHiddenPlayerButtons)
+                mIsPlayerButtonsCustomized, Helpers.mergeList(mMainPlayerButtons), Helpers.mergeList(mHiddenPlayerButtons),
+                mIsKeyframeResumeEnabled
                 ));
     }
 

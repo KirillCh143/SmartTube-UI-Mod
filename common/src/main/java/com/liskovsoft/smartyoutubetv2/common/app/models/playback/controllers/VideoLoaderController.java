@@ -35,6 +35,7 @@ public class VideoLoaderController extends BasePlayerController {
     private Video mPendingVideo;
     private SuggestionsController mSuggestionsController;
     private ErrorFixerController mErrorFixerController;
+    private VideoStateController mVideoStateController;
     private Disposable mFormatInfoAction;
     private final Runnable mReloadVideo = () -> {
         getMainController().onNewVideo(getVideo());
@@ -69,6 +70,7 @@ public class VideoLoaderController extends BasePlayerController {
     public void onInit() {
         mSuggestionsController = getController(SuggestionsController.class);
         mErrorFixerController = getController(ErrorFixerController.class);
+        mVideoStateController = getController(VideoStateController.class);
     }
 
     @Override
@@ -284,6 +286,14 @@ public class VideoLoaderController extends BasePlayerController {
             MessageHelpers.showMessage(getContext(), formatInfo.getPaidContentText());
         }
 
+        // Before the prepare: a seek after the load drops the first requests.
+        // Not for the url lists: their length is unknown at the start (restored after the load, as before).
+        boolean isAdaptive = !formatInfo.isUnplayable() && acceptAdaptiveFormats(formatInfo)
+                && (formatInfo.containsDashFormats() || formatInfo.containsSabrFormats());
+        long startPositionMs = mVideoStateController.takeStartPositionMs(isAdaptive ? formatInfo : null);
+        // Resume of watching: from the keyframe before the saved position (sooner). Time codes stay exact.
+        boolean fromKeyframe = mVideoStateController.isSavedStartPosition() && getPlayerTweaksData().isKeyframeResumeEnabled();
+
         if (formatInfo.isUnplayable()) {
             if (isEmbedPlayer()) {
                 player.finish();
@@ -301,6 +311,8 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
+            player.setStartPositionMs(startPositionMs, fromKeyframe);
+
             if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats()) {
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
@@ -308,6 +320,7 @@ public class VideoLoaderController extends BasePlayerController {
             }
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             Log.d(TAG, "Loading video in sabr format...");
+            player.setStartPositionMs(startPositionMs, fromKeyframe);
             player.openSabr(formatInfo);
         } else if (acceptDashLive(formatInfo)) {
             Log.d(TAG, "Loading live video (current or past live stream) in dash format...");

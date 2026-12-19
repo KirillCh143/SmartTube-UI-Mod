@@ -367,6 +367,13 @@ public class SabrStream {
         processor.setFormatSelector(formatSelector);
     }
 
+    /**
+     * MOD: see {@link SabrProcessor#getFirstMediaStartMs()}
+     */
+    public long getFirstMediaStartMs() {
+        return processor.getFirstMediaStartMs();
+    }
+
     public long getSegmentStartTimeMs(int iTag) {
         return processor.getSegmentStartTimeMs(iTag);
     }

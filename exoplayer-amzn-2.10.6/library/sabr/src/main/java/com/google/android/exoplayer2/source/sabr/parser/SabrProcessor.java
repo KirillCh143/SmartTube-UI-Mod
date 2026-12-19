@@ -85,6 +85,8 @@ public class SabrProcessor {
     private final Map<Integer, MediaHeader> newestLiveHeaders = new java.util.concurrent.ConcurrentHashMap<>();
     private final FormatSelector emptySelector;
     private SabrStreamError unthrownError;
+    // MOD: the start of the first media segment received (a keyframe), see getFirstMediaStartMs
+    private volatile long firstMediaStartMs = NO_VALUE;
 
     public SabrProcessor(
             @NonNull String videoPlaybackUstreamerConfig,
@@ -264,6 +266,10 @@ public class SabrProcessor {
         );
 
         partialSegments.put(Utils.toLong(mediaHeader.getHeaderId()), segment);
+
+        if (firstMediaStartMs == NO_VALUE && !isLive() && !isInitSegment && !segment.discard && hasStart) {
+            firstMediaStartMs = startMs;
+        }
 
         ProcessMediaHeaderResult result = new ProcessMediaHeaderResult();
 
@@ -695,6 +701,15 @@ public class SabrProcessor {
 
     public int getLiveSegmentTargetDurationSec() {
         return liveSegmentTargetDurationSec;
+    }
+
+    /**
+     * MOD: the start of the first media segment received (not the init one), -1 until then.<br/>
+     * The server sends the segment containing the requested time: its start is the keyframe the playback could start at
+     * (instead of decoding all the frames up to the requested time). Read on the main thread.
+     */
+    public long getFirstMediaStartMs() {
+        return firstMediaStartMs;
     }
 
     public long getSegmentStartTimeMs(int iTag) {

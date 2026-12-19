@@ -97,6 +97,11 @@ public class ModSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setFastBufferEnabled(option.isSelected()),
                 mPlayerTweaksData.isFastBufferEnabled()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.keyframe_resume),
+                getContext().getString(R.string.keyframe_resume_desc),
+                option -> mPlayerTweaksData.setKeyframeResumeEnabled(option.isSelected()),
+                mPlayerTweaksData.isKeyframeResumeEnabled()));
+
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.mod_playback), options);
     }
 }

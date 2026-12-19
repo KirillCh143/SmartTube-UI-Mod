@@ -17,6 +17,11 @@ public interface PlayerEngine extends PlayerConstants {
     void openMerged(InputStream dashManifest, String hlsPlaylistUrl);
     long getPositionMs();
     void setPositionMs(long positionMs);
+    /**
+     * Where the next opened media starts: applied before its prepare, so the first requests already go there. Used once.
+     * @param fromKeyframe start at the keyframe before the position (sooner, up to a few seconds earlier)
+     */
+    void setStartPositionMs(long positionMs, boolean fromKeyframe);
     long getDurationMs();
     void setPlayWhenReady(boolean play);
     boolean getPlayWhenReady();

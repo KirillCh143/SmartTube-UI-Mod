@@ -792,6 +792,8 @@
     <string name="player_subscribed_short">Подписаны</string>
     <string name="playback_prefetch">Заранее готовить выбранный ролик</string>
     <string name="fast_start_buffer">Быстрый старт: начинать с буфера 0,5 с</string>
+    <string name="keyframe_resume">Ускоренное продолжение просмотра</string>
+    <string name="keyframe_resume_desc">Начинать с ближайшего ключевого кадра: на несколько секунд раньше сохранённого места, зато быстрее старт</string>
     <string name="checking_for_updates">Проверка обновления…</string>
 
     <!-- Account screen -->

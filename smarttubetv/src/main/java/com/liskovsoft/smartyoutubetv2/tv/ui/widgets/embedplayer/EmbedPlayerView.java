@@ -311,6 +311,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public void setStartPositionMs(long positionMs, boolean fromKeyframe) {
+        mExoPlayerController.setStartPositionMs(positionMs, fromKeyframe);
+    }
+
+    @Override
     public long getDurationMs() {
         return mExoPlayerController.getDurationMs();
     }

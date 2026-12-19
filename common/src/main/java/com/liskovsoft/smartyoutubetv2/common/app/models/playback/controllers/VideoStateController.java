@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -40,6 +41,12 @@ public class VideoStateController extends BasePlayerController {
     @Nullable
     private Boolean mRestoreLiveEdge;
     private long mSleepTimerStartMs;
+    /**
+     * The video whose start position the player got before its prepare (see {@link #takeStartPositionMs})
+     */
+    @Nullable
+    private String mStartPositionVideoId;
+    private boolean mIsSavedStartPosition;
 
     @Override
     public void onInit() {
@@ -498,8 +505,17 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        restorePosition();
-        restorePendingPosition();
+        // The player already started at the position (no seek: it would drop the loaded data and load all again)
+        boolean isStartPositionApplied = getVideo() != null && Helpers.equals(getVideo().videoId, mStartPositionVideoId);
+        mStartPositionVideoId = null;
+
+        restorePosition(isStartPositionApplied);
+
+        if (isStartPositionApplied) {
+            getVideo().pendingPosMs = 0;
+        } else {
+            restorePendingPosition();
+        }
         // Player thinks that subs not enabled if I enable it too early (e.g. on source change event).
         //restoreSubtitleFormat();
 
@@ -546,33 +562,66 @@ public class VideoStateController extends BasePlayerController {
         Playlist.instance().sync(video);
     }
 
-    private void restorePosition() {
+    /**
+     * Where a regular (not live) video starts: the time code from the description or the saved position.<br/>
+     * The player gets it before its prepare, so the first media requests already go there
+     * (a seek after the load drops them and loads all again: +1 s for a resumed video).
+     * Then {@link #restoreState()} doesn't seek.
+     * @param formatInfo null: no start position, restored after the load
+     * @return -1 to start from the beginning
+     */
+    public long takeStartPositionMs(MediaItemFormatInfo formatInfo) {
+        mStartPositionVideoId = null;
+        mIsSavedStartPosition = false;
+        Video item = getVideo();
+
+        // Live position depends on the length the player knows only after the load
+        if (getPlayer() == null || item == null || formatInfo == null || item.isLive || formatInfo.isLive()) {
+            return -1;
+        }
+
+        mStartPositionVideoId = item.videoId;
+
+        if (item.pendingPosMs > 0) {
+            return item.pendingPosMs;
+        }
+
+        State state = getSavedState(item, formatInfo.getMediaDurationMs());
+        mIsSavedStartPosition = state != null && state.positionMs > 0;
+
+        return state != null ? state.positionMs : -1;
+    }
+
+    /**
+     * The last {@link #takeStartPositionMs} is the saved position (resume of watching), not a time code: it may be not exact
+     */
+    public boolean isSavedStartPosition() {
+        return mIsSavedStartPosition;
+    }
+
+    /**
+     * @param isPositionApplied the player already started at the position (no seek)
+     */
+    private void restorePosition(boolean isPositionApplied) {
         Video item = getVideo();
 
         if (getPlayer() == null || item == null) {
             return;
         }
 
-        State state = getStateService().getByVideoId(item.videoId);
+        if (!isPositionApplied) {
+            State state = getSavedState(item, getPlayer().getDurationMs());
 
-        boolean stateIsOutdated = isStateOutdated(state, item);
-        if (stateIsOutdated) { // check that the user logged in
-            // Web state is buggy on short videos (e.g. video clips)
-            boolean isLongVideo = getPlayer().getDurationMs() > MUSIC_VIDEO_MAX_DURATION_MS;
-            if (isLongVideo) {
-                state = new State(item, item.getPositionMs());
+            // Set actual position for live videos with uncommon length
+            if (item.isLive && (state == null || state.durationMs - state.positionMs < Math.max(NEAR_LIVE_EDGE_MS, getLiveThresholdMs()))) {
+                // Add buffer. Should I take into account segment offset???
+                state = new State(item, getPlayer().getDurationMs() - getLiveBufferMs());
             }
-        }
 
-        // Set actual position for live videos with uncommon length
-        if (item.isLive && (state == null || state.durationMs - state.positionMs < Math.max(NEAR_LIVE_EDGE_MS, getLiveThresholdMs()))) {
-            // Add buffer. Should I take into account segment offset???
-            state = new State(item, getPlayer().getDurationMs() - getLiveBufferMs());
-        }
-
-        // Do I need to check that item isn't live? (state != null && !item.isLive)
-        if (state != null) {
-            getPlayer().setPositionMs(state.positionMs);
+            // Do I need to check that item isn't live? (state != null && !item.isLive)
+            if (state != null) {
+                getPlayer().setPositionMs(state.positionMs);
+            }
         }
 
         if (!mIsPlayBlocked) {
@@ -582,6 +631,22 @@ public class VideoStateController extends BasePlayerController {
                 getPlayer().showOverlay(!playEnabled);
             }
         }
+    }
+
+    @Nullable
+    private State getSavedState(Video item, long durationMs) {
+        State state = getStateService().getByVideoId(item.videoId);
+
+        boolean stateIsOutdated = isStateOutdated(state, item);
+        if (stateIsOutdated) { // check that the user logged in
+            // Web state is buggy on short videos (e.g. video clips)
+            boolean isLongVideo = durationMs > MUSIC_VIDEO_MAX_DURATION_MS;
+            if (isLongVideo) {
+                state = new State(item, item.getPositionMs());
+            }
+        }
+
+        return state;
     }
 
     private void updateHistory() {

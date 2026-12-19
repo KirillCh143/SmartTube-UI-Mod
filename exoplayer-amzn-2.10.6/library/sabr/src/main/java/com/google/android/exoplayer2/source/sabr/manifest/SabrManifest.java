@@ -529,6 +529,16 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         return Utils.updateQuery(activeStream.getUrl(), "rn", ++sabrRequestNumber);
     }
 
+    /**
+     * MOD: the start of the first media segment of the track received (a keyframe), -1 until then or if no such track.
+     * See {@link SabrStream#getFirstMediaStartMs()}
+     */
+    public synchronized long getFirstMediaStartMs(int trackType) {
+        SabrStream sabrStream = sabrStreams.get(trackType);
+
+        return sabrStream != null ? sabrStream.getFirstMediaStartMs() : -1;
+    }
+
     public SabrStreamError getUnthrownError() {
         for (SabrStream sabrStream : sabrStreams.values()) {
             return sabrStream.getUnthrownError();
