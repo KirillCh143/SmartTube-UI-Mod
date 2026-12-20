@@ -23,8 +23,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
-import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelHeaderPresenter;
-import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelHeaderPresenter.ChannelHeaderCallback;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomListRowPresenter;
@@ -54,7 +52,10 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
     private VideoCardPresenter mCardPresenter;
     private ShortsCardPresenter mShortsPresenter;
     private int mSelectedRowIndex = -1;
-    private ChannelHeaderCallback mChannelHeaderCallback;
+    // A row above the videos (e.g. the channel info)
+    private Row mHeaderRow;
+    private Presenter mHeaderPresenter;
+    private ClassPresenterSelector mPresenterSelector;
     private SectionSnapshot mPendingSnapshot;
 
     @Override
@@ -81,7 +82,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
 
     @Override
     public SectionSnapshot getSnapshot() {
-        if (mRowsAdapter == null || mVideoGroupAdapters == null || mChannelHeaderCallback != null) {
+        if (mRowsAdapter == null || mVideoGroupAdapters == null || mHeaderRow != null) {
             return null;
         }
 
@@ -111,7 +112,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
 
     @Override
     public boolean restore(SectionSnapshot snapshot) {
-        if (snapshot == null || !snapshot.isRows() || mChannelHeaderCallback != null) {
+        if (snapshot == null || !snapshot.isRows() || mHeaderRow != null) {
             return false;
         }
 
@@ -167,8 +168,20 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         return null;
     }
 
-    protected void addHeader(ChannelHeaderCallback callback) {
-        mChannelHeaderCallback = callback;
+    /**
+     * The first row of the page, above the videos. Kept on clear().
+     */
+    protected void addHeader(Row row, Presenter presenter) {
+        mHeaderRow = row;
+        mHeaderPresenter = presenter;
+
+        if (mPresenterSelector != null) {
+            mPresenterSelector.addClassPresenter(row.getClass(), presenter);
+        }
+    }
+
+    protected boolean hasHeader() {
+        return mHeaderRow != null;
     }
 
     protected abstract VideoGroupPresenter getMainPresenter();
@@ -193,11 +206,13 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             mRowPresenter = new CustomListRowPresenter();
             mRowPresenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
 
-            ClassPresenterSelector presenterSelector = new ClassPresenterSelector();
-            presenterSelector.addClassPresenter(ListRow.class, mRowPresenter);
-            presenterSelector.addClassPresenter(ChannelHeaderCallback.class, new ChannelHeaderPresenter());
+            mPresenterSelector = new ClassPresenterSelector();
+            mPresenterSelector.addClassPresenter(ListRow.class, mRowPresenter);
+            if (mHeaderRow != null) {
+                mPresenterSelector.addClassPresenter(mHeaderRow.getClass(), mHeaderPresenter);
+            }
 
-            mRowsAdapter = new ArrayObjectAdapter(presenterSelector);
+            mRowsAdapter = new ArrayObjectAdapter(mPresenterSelector);
             setAdapter(mRowsAdapter);
         }
     }
@@ -213,8 +228,8 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
     public void clear() {
         if (mRowsAdapter != null) {
             mRowsAdapter.clear();
-            if (mChannelHeaderCallback != null) {
-                mRowsAdapter.add(mChannelHeaderCallback);
+            if (mHeaderRow != null) {
+                mRowsAdapter.add(mHeaderRow);
             }
         }
 
@@ -223,7 +238,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         }
 
         // Reset the position (bug appeared after fragment been reused)
-        setPosition(mChannelHeaderCallback != null ? 1 : 0);
+        setPosition(0);
     }
 
     private void removeByIndex(int idx) {
@@ -315,7 +330,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         }
 
         // Correct position depending on the search bar presence
-        if (group.getPosition() != -1 && mChannelHeaderCallback != null) {
+        if (group.getPosition() != -1 && mHeaderRow != null) {
             group.setPosition(group.getPosition() + 1);
         }
 

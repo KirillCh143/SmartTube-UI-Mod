@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Channel page: the first row above the videos. Banner, avatar, title, subtitle, description, Subscribe -->
+<com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelInfoView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/channel_banner_top"
+    android:paddingBottom="14dp">
+
+    <ImageView
+        android:id="@+id/channel_banner"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/channel_banner_height"
+        android:layout_marginStart="@dimen/channel_content_start"
+        android:layout_marginEnd="@dimen/channel_banner_end"
+        android:background="#1F1F1F"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"/>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="19dp"
+        android:clipChildren="false">
+
+        <!-- Avatar, title, subtitle -->
+        <LinearLayout
+            android:id="@+id/channel_title_block"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/channel_content_start"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/channel_avatar"
+                android:layout_width="@dimen/channel_avatar_size"
+                android:layout_height="@dimen/channel_avatar_size"
+                android:importantForAccessibility="no"/>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/channel_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxWidth="600dp"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/channel_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxWidth="600dp"
+                    android:singleLine="true"
+                    android:textColor="#AAAAAA"
+                    android:textSize="11sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/channel_description"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/channel_content_start"
+        android:layout_marginTop="11dp"
+        android:ellipsize="end"
+        android:lineSpacingExtra="3.5dp"
+        android:maxLines="3"
+        android:maxWidth="@dimen/channel_description_width"
+        android:textColor="#FFFFFF"
+        android:textSize="12.5sp"/>
+
+    <TextView
+        android:id="@id/channel_subscribe"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_marginStart="@dimen/channel_content_start"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/playlist_button_bg"
+        android:focusable="true"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:minWidth="89dp"
+        android:nextFocusLeft="@id/channel_back_button"
+        android:paddingStart="17dp"
+        android:paddingEnd="17dp"
+        android:singleLine="true"
+        android:textColor="@color/player_button_content"
+        android:textSize="13sp"/>
+</com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelInfoView>

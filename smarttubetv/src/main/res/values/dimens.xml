@@ -211,4 +211,19 @@
     <dimen name="playlist_list_spacing">14dp</dimen>
     <dimen name="playlist_item_thumb_width">160dp</dimen>
     <dimen name="playlist_item_thumb_height">90dp</dimen>
+    <!-- Channel page (2px = 1dp in the 1920x1080 reference) -->
+    <dimen name="channel_content_start">77dp</dimen>
+    <dimen name="channel_banner_top">18dp</dimen>
+    <dimen name="channel_banner_end">22.5dp</dimen>
+    <dimen name="channel_banner_height">141dp</dimen>
+    <dimen name="channel_banner_radius">10dp</dimen>
+    <dimen name="channel_avatar_size">33dp</dimen>
+    <dimen name="channel_description_width">320dp</dimen>
+    <!-- The focused row of the videos: where its cards start (the row title is above) -->
+    <dimen name="channel_rows_align_top">40dp</dimen>
+    <!-- Back button: on the avatar line of the channel info when the page is at the top -->
+    <dimen name="channel_back_start">19.5dp</dimen>
+    <dimen name="channel_back_top">241dp</dimen>
+    <!-- Same without the search bar: the rows start at the screen top (the search frame takes 63dp) -->
+    <dimen name="channel_back_top_no_search">178dp</dimen>
 </resources>

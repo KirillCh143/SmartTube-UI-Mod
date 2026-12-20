@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Channel page: round "back" button. It stays in place while the rows scroll (like on the playlist page). -->
+<ImageView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/channel_back_button"
+    android:layout_width="@dimen/search_round_button_size"
+    android:layout_height="@dimen/search_round_button_size"
+    android:background="@drawable/playlist_round_button_bg"
+    android:contentDescription="@string/playlist_back"
+    android:focusable="true"
+    android:nextFocusUp="@id/lb_search_bar_speech_orb"
+    android:padding="10dp"
+    android:src="@drawable/ic_search_back"
+    android:tint="@color/player_button_content"/>

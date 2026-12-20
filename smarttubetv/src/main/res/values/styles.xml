@@ -19,6 +19,11 @@
         <item name="android:horizontalSpacing">@dimen/grid_item_horizontal_spacing</item>
     </style>
 
+    <!-- Channel page: no sidebar, the rows start where the channel info starts -->
+    <style name="ChannelPageOverlay">
+        <item name="browsePaddingStart">@dimen/channel_content_start</item>
+    </style>
+
     <!-- Decrease header spacing in BrowseView -->
     <style name="BrowseHeaderStyle" parent="Widget.Leanback.Headers.VerticalGridView">
         <item name="android:verticalSpacing">@dimen/browse_headers_vertical_spacing</item>

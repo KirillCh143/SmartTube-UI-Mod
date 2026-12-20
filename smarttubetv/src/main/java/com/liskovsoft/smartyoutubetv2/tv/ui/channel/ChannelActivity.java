@@ -11,6 +11,8 @@ public class ChannelActivity extends LeanbackActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // No sidebar here: the rows start where the channel info starts
+        getTheme().applyStyle(R.style.ChannelPageOverlay, true);
         setContentView(R.layout.fragment_channel);
         mFragment = (ChannelFragment) getSupportFragmentManager().findFragmentById(R.id.channel_fragment);
     }

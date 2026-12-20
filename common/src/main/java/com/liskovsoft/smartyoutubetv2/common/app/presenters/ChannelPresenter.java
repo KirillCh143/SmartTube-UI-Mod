@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import com.liskovsoft.mediaserviceinterfaces.data.ChannelHeader;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -36,8 +37,13 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private final List<List<MediaGroup>> mPendingGroups = new ArrayList<>();
     private Disposable mUpdateAction;
     private Disposable mScrollAction;
+    private Disposable mHeaderAction;
+    private Disposable mSubscribeAction;
     private int mSortIdx;
     private Video mChannel;
+    private ChannelHeader mHeader;
+    private boolean mIsHeaderLoaded;
+    private boolean mIsSubscribed;
 
     private interface OnChannelId {
         void onChannelId(String channelId);
@@ -68,6 +74,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         if (mChannelId != null) {
             getView().clear();
+            resetHeader();
             updateRows(obtainChannelObservable(mChannelId));
         } else if (!mPendingGroups.isEmpty()) {
             getView().clear();
@@ -75,6 +82,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                 updateRows(group);
             }
             mPendingGroups.clear();
+            resetHeader();
+            loadHeader();
         }
     }
 
@@ -161,6 +170,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         if (getView() != null) {
             getView().clear();
+            resetHeader();
             updateRows(obtainChannelObservable(channelId));
             // Fix double results. Prevent from doing the same in onViewInitialized()
             //mChannelId = null;
@@ -186,7 +196,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     private void disposeActions() {
-        RxHelper.disposeActions(mUpdateAction, mScrollAction);
+        RxHelper.disposeActions(mUpdateAction, mScrollAction, mHeaderAction);
         getServiceManager().disposeActions();
         mSortIdx = 0;
         mBrowseProcessor.dispose();
@@ -201,12 +211,103 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         mUpdateAction = group
                 .subscribe(
-                        this::updateRows,
+                        groups -> {
+                            updateRows(groups);
+                            // The rows and the header come in the same response, so the header is ready now
+                            if (!mIsHeaderLoaded && mHeaderAction == null) {
+                                loadHeader();
+                            }
+                        },
                         error -> {
                             Log.e(TAG, "updateRows error: %s", error.getMessage());
-                            getView().showProgressBar(false);
+                            if (getView() != null) {
+                                getView().showProgressBar(false);
+                            }
+                            loadHeader();
                         }
                  );
+    }
+
+    private void resetHeader() {
+        RxHelper.disposeActions(mHeaderAction);
+        mHeaderAction = null;
+        mHeader = null;
+        mIsHeaderLoaded = false;
+        mIsSubscribed = false;
+    }
+
+    private void loadHeader() {
+        String channelId = getChannelId();
+
+        if (channelId == null) {
+            onHeaderLoaded(null);
+            return;
+        }
+
+        RxHelper.disposeActions(mHeaderAction);
+        mHeaderAction = getContentService().getChannelHeaderObserve(channelId)
+                .subscribe(
+                        this::onHeaderLoaded,
+                        error -> {
+                            Log.e(TAG, "loadHeader error: %s", error.getMessage());
+                            onHeaderLoaded(null);
+                        },
+                        () -> {
+                            if (!mIsHeaderLoaded) { // empty result
+                                onHeaderLoaded(null);
+                            }
+                        }
+                );
+    }
+
+    private void onHeaderLoaded(ChannelHeader header) {
+        mHeader = header;
+        mIsHeaderLoaded = true;
+        mIsSubscribed = header != null ? header.isSubscribed() : mChannel != null && mChannel.isSubscribed;
+
+        if (getView() != null) {
+            getView().setChannelHeader(header, mIsSubscribed);
+        }
+    }
+
+    /**
+     * Title shown before the header is loaded
+     */
+    public String getChannelTitle() {
+        if (mHeader != null && mHeader.getTitle() != null) {
+            return mHeader.getTitle();
+        }
+
+        if (mChannel != null) {
+            return Helpers.firstNonNull(mChannel.getAuthor(), mChannel.getTitle());
+        }
+
+        return Helpers.startsWith(mChannelId, "@") ? mChannelId : null;
+    }
+
+    public void onSubscribeClicked() {
+        String channelId = mHeader != null && mHeader.getChannelId() != null ? mHeader.getChannelId() : getChannelId();
+
+        if (!mIsHeaderLoaded || channelId == null) {
+            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+            return;
+        }
+
+        RxHelper.disposeActions(mSubscribeAction);
+        mSubscribeAction = RxHelper.execute(mIsSubscribed ?
+                getMediaItemService().unsubscribeObserve(channelId) : getMediaItemService().subscribeObserve(channelId));
+
+        mIsSubscribed = !mIsSubscribed;
+
+        if (mChannel != null) {
+            mChannel.isSubscribed = mIsSubscribed;
+        }
+
+        if (getView() != null) {
+            getView().setSubscribed(mIsSubscribed);
+        }
+
+        MessageHelpers.showMessage(getContext(), mIsSubscribed ? R.string.subscribed_to_channel : R.string.unsubscribed_from_channel);
     }
 
     public Observable<List<MediaGroup>> obtainChannelObservable(String channelId) {
