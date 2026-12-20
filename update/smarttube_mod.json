@@ -1,7 +1,28 @@
 {
     "package": {
         "downloadUrlList": [
-            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.99s-mod.2/SmartTube_stable_32.99s-mod.2_universal.apk"
+            "https://github.com/KirillCh143/SmartTube-UI-Mod/releases/download/32.99s-mod.3/SmartTube_stable_32.99s-mod.3_universal.apk"
+        ]
+    },
+    "32.99s-mod.3": {
+        "versionCode": 24893,
+        "changelog": [
+            "New channel page: the channel banner (16:9 banners show their central strip, other pictures are fitted over a blurred copy; a picture of its own when the channel has no banner), avatar, \"@handle • subscribers\", description and the Subscribe button right on the page. Down to the videos scrolls the channel info away; the search bar and the round back button stay in place",
+            "New: \"About\" button on the channel page: the whole description and the channel info (country, joined date, subscribers, videos, views)",
+            "New look of the player menus: rounded cards, white when focused, the current value under each setting, a chevron for sub menus, check boxes and radio buttons on the right",
+            "Player menus: every menu puts the video next to it in a box with rounded corners, the menu and the background are one colour; the video is bigger than before",
+            "Menus over a page (e.g. the long press menu of a video) are a floating card over the dimmed page; the video menu shows the thumbnail, the title and the author",
+            "Descriptions: bigger text and a scroll bar",
+            "Fix: a list setting with a \"%\" in its value (e.g. video zoom 140%) showed only part of the menu"
+        ],
+        "changelog_ru": [
+            "Новая страница канала: обложка канала (стандартные обложки 16:9 показываются центральной полосой, другие картинки вписываются поверх размытой копии; если обложки нет — своя картинка), аватар, «@имя • подписчики», описание и кнопка «Подписаться» прямо на странице. Вниз к видео — информация о канале уезжает, строка поиска и круглая кнопка «назад» остаются на месте",
+            "Новое: кнопка «О канале» на странице канала: полное описание и сведения о канале (страна, дата регистрации, подписчики, видео, просмотры)",
+            "Новый вид меню плеера: скруглённые карточки, белые в фокусе, текущее значение под каждой настройкой, стрелка у подменю, галочки и переключатели справа",
+            "Меню плеера: любое меню ставит видео рядом в рамку со скруглёнными углами, фон меню и вокруг видео одного цвета; видео крупнее, чем раньше",
+            "Меню поверх страниц (например, меню по долгому нажатию на видео) — плавающая карточка над затемнённой страницей; в меню видео есть превью, название и автор",
+            "Описания: крупнее текст и полоса прокрутки",
+            "Исправлено: в списке настроек со знаком «%» в значении (например, зум 140%) показывалась только часть меню"
         ]
     },
     "32.99s-mod.2": {
