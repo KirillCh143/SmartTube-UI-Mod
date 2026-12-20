@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.text.TextUtils;
 import com.liskovsoft.mediaserviceinterfaces.data.ChannelHeader;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -283,6 +284,45 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
 
         return Helpers.startsWith(mChannelId, "@") ? mChannelId : null;
+    }
+
+    /**
+     * The About dialog: the whole description and the info rows (country, joined, subscribers, videos, views)
+     */
+    public void onAboutClicked() {
+        if (mHeader == null) {
+            return;
+        }
+
+        StringBuilder text = new StringBuilder();
+
+        if (mHeader.getFullDescription() != null) {
+            text.append(mHeader.getFullDescription());
+        }
+
+        List<String> moreInfo = mHeader.getMoreInfo();
+
+        if (moreInfo != null && !moreInfo.isEmpty()) {
+            if (text.length() > 0) {
+                text.append("\n\n");
+            }
+
+            if (mHeader.getMoreInfoTitle() != null) {
+                text.append(mHeader.getMoreInfoTitle()).append("\n");
+            }
+
+            text.append(TextUtils.join("\n", moreInfo));
+        }
+
+        if (text.length() == 0) {
+            return;
+        }
+
+        String title = getChannelTitle() != null ? getChannelTitle() : getContext().getString(R.string.channel_about);
+
+        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
+        dialogPresenter.appendLongTextCategory(title, UiOptionItem.from(text.toString()));
+        dialogPresenter.showDialog(title);
     }
 
     public void onSubscribeClicked() {

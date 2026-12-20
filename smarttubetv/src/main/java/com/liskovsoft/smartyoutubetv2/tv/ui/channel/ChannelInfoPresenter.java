@@ -55,6 +55,7 @@ public class ChannelInfoPresenter extends RowPresenter {
         View view = vh.view;
 
         view.findViewById(R.id.channel_subscribe).setOnClickListener(v -> row.getCallback().onSubscribeClicked());
+        view.findViewById(R.id.channel_about).setOnClickListener(v -> row.getCallback().onAboutClicked());
 
         row.setOnChanged(new Runnable() {
             private String mBannerUrl;
@@ -87,6 +88,10 @@ public class ChannelInfoPresenter extends RowPresenter {
                     subscribeText = context.getString(row.isSubscribed() ? R.string.subscribed_to_channel : R.string.action_subscribe);
                 }
                 subscribe.setText(subscribeText);
+
+                // About: when there is something to show
+                boolean hasAbout = header != null && (header.getFullDescription() != null || header.getMoreInfo() != null);
+                view.findViewById(R.id.channel_about).setVisibility(hasAbout ? View.VISIBLE : View.GONE);
 
                 String avatarUrl = header != null ? header.getAvatarUrl() : null;
                 if (!Helpers.equals(avatarUrl, mAvatarUrl)) {

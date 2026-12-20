@@ -10,6 +10,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.ChannelHeader;
 public class ChannelInfoRow extends Row {
     public interface Callback {
         void onSubscribeClicked();
+        void onAboutClicked();
     }
 
     private final Callback mCallback;

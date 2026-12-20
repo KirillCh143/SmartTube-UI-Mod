@@ -55,7 +55,17 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
 
         mProgressBarManager = new ProgressBarManager();
 
-        mInfoRow = new ChannelInfoRow(() -> mChannelPresenter.onSubscribeClicked());
+        mInfoRow = new ChannelInfoRow(new ChannelInfoRow.Callback() {
+            @Override
+            public void onSubscribeClicked() {
+                mChannelPresenter.onSubscribeClicked();
+            }
+
+            @Override
+            public void onAboutClicked() {
+                mChannelPresenter.onAboutClicked();
+            }
+        });
         addHeader(mInfoRow, new ChannelInfoPresenter());
 
         // The search bar stays at the top of the page, above the scrolling rows (see onCreateView)
