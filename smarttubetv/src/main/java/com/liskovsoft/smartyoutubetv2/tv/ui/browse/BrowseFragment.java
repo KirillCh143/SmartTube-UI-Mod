@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import java.util.Calendar;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -48,6 +49,10 @@ import java.util.Map;
  * Main class to show BrowseFragment with header and rows of videos
  */
 public class BrowseFragment extends BrowseSupportFragment implements BrowseView {
+    // app_logo_xmas.png: 164 px high, the usual logo (108 px) in the middle
+    private static final int XMAS_LOGO_HEIGHT = 164;
+    private static final int XMAS_LOGO_BODY_HEIGHT = 108;
+    private boolean mIsHolidayLogo;
     private static final String TAG = BrowseFragment.class.getSimpleName();
     private ArrayObjectAdapter mSectionRowAdapter;
     private BrowsePresenter mBrowsePresenter;
@@ -102,6 +107,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         mProgressBarManager.setRootView((ViewGroup) root);
         mProgressBarManager.setViewFactory(this::createSkeleton, 200);
         updateProgressBarOffset();
+
+        // The badge is set in onCreate, before the title view exists
+        updateBadgeSize(mIsHolidayLogo);
 
         return root;
     }
@@ -660,7 +668,46 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         Drawable bridgeIcon = Utils.getDrawable(getContext(), splashPresenter.getBridgePackageName(), "app_icon");
 
+        boolean isHolidays = bridgeIcon == null && appLogoRes > 0 && isHolidays();
+
+        if (isHolidays) {
+            appLogoRes = R.mipmap.app_logo_xmas;
+        }
+
+        mIsHolidayLogo = isHolidays;
+
         // Top right corner logo
         setBadgeDrawable(bridgeIcon != null ? bridgeIcon : appLogoRes > 0 ? ContextCompat.getDrawable(getContext(), appLogoRes) : null);
+
+        updateBadgeSize(isHolidays);
+    }
+
+    /**
+     * New Year holidays: Dec 24 - Jan 5
+     */
+    private static boolean isHolidays() {
+        Calendar now = Calendar.getInstance();
+        int month = now.get(Calendar.MONTH);
+        int day = now.get(Calendar.DAY_OF_MONTH);
+
+        return (month == Calendar.DECEMBER && day >= 24) || (month == Calendar.JANUARY && day <= 5);
+    }
+
+    /**
+     * The holiday logo has room for the hat above the icon (and the same room below to keep it centered):
+     * the badge is taller so the icon and the text keep their usual size.
+     */
+    private void updateBadgeSize(boolean isHolidays) {
+        View titleView = getTitleView();
+        View badge = titleView != null ? titleView.findViewById(R.id.title_badge) : null;
+
+        if (badge == null) {
+            return;
+        }
+
+        int height = getResources().getDimensionPixelSize(R.dimen.lb_browse_title_icon_height);
+        ViewGroup.LayoutParams params = badge.getLayoutParams();
+        params.height = isHolidays ? height * XMAS_LOGO_HEIGHT / XMAS_LOGO_BODY_HEIGHT : height;
+        badge.setLayoutParams(params);
     }
 }
