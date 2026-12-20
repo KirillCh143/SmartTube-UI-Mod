@@ -1170,6 +1170,16 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public void enterVideoDialogMode(boolean dialogOnLeft) {
+        enterDialogMode(dialogOnLeft);
+    }
+
+    @Override
+    public void exitVideoDialogMode() {
+        exitDialogMode();
+    }
+
+    @Override
     public Throwable getUnthrownError() {
         return mExoPlayerController.getUnthrownError();
     }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player menus (AppDialog): an item is a rounded card, white when focused -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/dialog_item_focused_bg"/>
+            <corners android:radius="@dimen/dialog_item_radius"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/dialog_item_bg"/>
+            <corners android:radius="@dimen/dialog_item_radius"/>
+        </shape>
+    </item>
+</selector>

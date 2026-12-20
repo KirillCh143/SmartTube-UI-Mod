@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface;
 
+import android.content.res.Resources;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -31,6 +33,11 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     private float mAspectRatio;
     private float mPixelRatio = 1.0f;
     private float mVideoAspectRatio;
+    // Dialog mode: the video is placed in a box next to a menu (see enterDialogMode)
+    private boolean mIsDialogMode;
+    private boolean mIsDialogOnLeft;
+    private int mUserZoom = 100;
+    private static Runnable sVideoBoxListener;
 
     @Override
     public View onCreateView(
@@ -45,6 +52,7 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
         mVideoSurfaceRoot = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.surface_root);
         mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
         mVideoSurfaceRoot.setAspectRatioListener((targetAspectRatio, naturalAspectRatio, aspectRatioMismatch) -> scaleIfNeeded());
+        mVideoSurfaceRoot.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> notifyVideoBox());
         mLeanbackSubtitles = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.leanback_subtitles);
         mSubtitlesPadding = mLeanbackSubtitles.getPaddingLeft();
         setBackgroundType(PlaybackSupportFragment.BG_LIGHT);
@@ -64,6 +72,10 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     protected void onVideoSizeChanged(int width, int height) {
         mVideoAspectRatio = ((float) width) / height;
         mVideoSurfaceRoot.setAspectRatio(calculateAspectRatio());
+
+        if (mIsDialogMode) {
+            applyDialogBox();
+        }
     }
 
     /**
@@ -94,12 +106,144 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     }
 
     protected void setZoom(int percents) {
+        if (mIsDialogMode) {
+            mUserZoom = percents; // applied when the menu is closed
+            return;
+        }
+
         mVideoSurfaceRoot.setZoom(percents);
     }
 
     protected void setAspect(float aspectRatio) {
         mAspectRatio = aspectRatio;
         mVideoSurfaceRoot.setAspectRatio(calculateAspectRatio());
+
+        if (mIsDialogMode) {
+            applyDialogBox();
+        }
+    }
+
+    /**
+     * A menu is shown on the side: the video goes to a box in the rest of the screen, with margins.
+     * The menu window draws its background around the box with rounded corners (see DialogBackdropView).
+     */
+    protected void enterDialogMode(boolean dialogOnLeft) {
+        if (mVideoSurfaceRoot == null) {
+            return;
+        }
+
+        if (!mIsDialogMode) {
+            mUserZoom = mVideoSurfaceRoot.getZoom();
+        }
+
+        mIsDialogMode = true;
+        mIsDialogOnLeft = dialogOnLeft;
+        mVideoSurfaceRoot.setZoom(100);
+        applyDialogBox();
+    }
+
+    protected void exitDialogMode() {
+        if (!mIsDialogMode || mVideoSurfaceRoot == null) {
+            return;
+        }
+
+        mIsDialogMode = false;
+
+        setBox(mVideoSurfaceRoot, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER, 0, 0);
+        mVideoSurfaceRoot.setZoom(mUserZoom);
+        setBox(mLeanbackSubtitles, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER, 0, 0);
+        ViewUtil.setPadding(mLeanbackSubtitles, mSubtitlesPadding);
+
+        notifyVideoBox();
+    }
+
+    public boolean isDialogMode() {
+        return mIsDialogMode;
+    }
+
+    /**
+     * The video rect on the screen in the dialog mode
+     */
+    public boolean getVideoBox(Rect out) {
+        if (!mIsDialogMode || mVideoSurfaceRoot == null || mVideoSurfaceRoot.getWidth() == 0) {
+            return false;
+        }
+
+        int[] location = new int[2];
+        mVideoSurfaceRoot.getLocationOnScreen(location);
+        out.set(location[0], location[1], location[0] + mVideoSurfaceRoot.getWidth(), location[1] + mVideoSurfaceRoot.getHeight());
+
+        return true;
+    }
+
+    /**
+     * Called when the video box moves or the dialog mode ends (the menu window redraws its background)
+     */
+    public static void setVideoBoxListener(Runnable listener) {
+        sVideoBoxListener = listener;
+    }
+
+    private static void notifyVideoBox() {
+        if (sVideoBoxListener != null) {
+            sVideoBoxListener.run();
+        }
+    }
+
+    private void applyDialogBox() {
+        View parent = (View) mVideoSurfaceRoot.getParent();
+
+        if (parent == null) {
+            return;
+        }
+
+        if (parent.getWidth() == 0 || parent.getHeight() == 0) {
+            parent.post(() -> {
+                if (mIsDialogMode) {
+                    applyDialogBox();
+                }
+            });
+            return;
+        }
+
+        Resources res = getResources();
+        int panelWidth = res.getDimensionPixelSize(androidx.leanback.preference.R.dimen.lb_settings_pane_width);
+        int marginOuter = res.getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.dialog_video_margin_outer);
+        int marginInner = res.getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.dialog_video_margin_inner);
+        int marginVertical = res.getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.dialog_video_margin_vertical);
+
+        int boxWidth = parent.getWidth() - panelWidth - marginOuter - marginInner;
+        int boxHeight = parent.getHeight() - marginVertical * 2;
+        float aspect = calculateAspectRatio() > 0 ? calculateAspectRatio() : 16 / 9f;
+
+        int width = boxWidth;
+        int height = Math.round(width / aspect);
+
+        if (height > boxHeight) {
+            height = boxHeight;
+            width = Math.round(height * aspect);
+        }
+
+        int sideMargin = marginOuter + (boxWidth - width) / 2;
+        int gravity = (mIsDialogOnLeft ? Gravity.END : Gravity.START) | Gravity.CENTER_VERTICAL;
+
+        setBox(mVideoSurfaceRoot, width, height, gravity, mIsDialogOnLeft ? 0 : sideMargin, mIsDialogOnLeft ? sideMargin : 0);
+        // Subtitles: over the video box, the side paddings scaled like the video
+        setBox(mLeanbackSubtitles, width, height, gravity, mIsDialogOnLeft ? 0 : sideMargin, mIsDialogOnLeft ? sideMargin : 0);
+        ViewUtil.setPadding(mLeanbackSubtitles, mSubtitlesPadding * width / parent.getWidth());
+    }
+
+    private static void setBox(View view, int width, int height, int gravity, int marginStart, int marginEnd) {
+        if (view == null || !(view.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
+            return;
+        }
+
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) view.getLayoutParams();
+        params.width = width;
+        params.height = height;
+        params.gravity = gravity;
+        params.leftMargin = marginStart;
+        params.rightMargin = marginEnd;
+        view.setLayoutParams(params);
     }
 
     protected void setRotation(int angle) {

@@ -226,4 +226,24 @@
     <dimen name="channel_back_top">241dp</dimen>
     <!-- Same without the search bar: the rows start at the screen top (the search frame takes 63dp) -->
     <dimen name="channel_back_top_no_search">178dp</dimen>
+    <!-- Player menus (AppDialog): cards -->
+    <dimen name="dialog_item_radius">10dp</dimen>
+    <dimen name="dialog_item_margin_horizontal">16dp</dimen>
+    <dimen name="dialog_item_margin_vertical">3dp</dimen>
+    <dimen name="dialog_item_min_height">46dp</dimen>
+    <dimen name="dialog_item_padding_start">16dp</dimen>
+    <dimen name="dialog_item_padding_end">14dp</dimen>
+    <dimen name="dialog_title_margin_top">26dp</dimen>
+    <dimen name="dialog_title_margin_bottom">10dp</dimen>
+    <!-- No shadow at the menu edge: the menu and the background around the video are one colour -->
+    <dimen name="lb_preference_decor_elevation">0dp</dimen>
+    <dimen name="lb_preference_decor_title_container_elevation">0dp</dimen>
+    <!-- Video next to a player menu: box margins (outer = screen edge side, inner = menu side) and corners -->
+    <dimen name="dialog_video_margin_outer">24dp</dimen>
+    <!-- The cards are 16dp inside the menu, so the visible gap is bigger -->
+    <dimen name="dialog_video_margin_inner">4dp</dimen>
+    <!-- Menu width (leanback 360dp): narrower, so the video next to it is bigger -->
+    <dimen name="lb_settings_pane_width">320dp</dimen>
+    <dimen name="dialog_video_margin_vertical">24dp</dimen>
+    <dimen name="dialog_video_radius">14dp</dimen>
 </resources>

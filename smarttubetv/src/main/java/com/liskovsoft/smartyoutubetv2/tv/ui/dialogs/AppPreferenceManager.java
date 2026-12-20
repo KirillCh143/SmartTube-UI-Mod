@@ -175,16 +175,37 @@ public class AppPreferenceManager {
         pref.setEntryValues(prefData.values);
         pref.setValue(prefData.defaultValue);
 
+        // The current value under the title (the player menus look)
+        pref.setSummary(toSummary(getSelectedTitle(category.options)));
+
         pref.setOnPreferenceChangeListener((preference, newValue) -> {
             for (OptionItem optionItem : category.options) {
                 if (newValue.equals(optionItem.toString())) {
                     optionItem.onSelect(true);
+                    preference.setSummary(toSummary(optionItem.getTitle()));
                     break;
                 }
             }
 
             return true;
         });
+    }
+
+    /**
+     * ListPreference uses its summary as a format string (the selected entry is the argument)
+     */
+    private static String toSummary(CharSequence title) {
+        return title != null ? title.toString().replace("%", "%%") : null;
+    }
+
+    private static CharSequence getSelectedTitle(List<OptionItem> items) {
+        for (OptionItem item : items) {
+            if (item.isSelected()) {
+                return item.getTitle();
+            }
+        }
+
+        return null;
     }
 
     private void initMultiSelectListPreference(OptionCategory category, MultiSelectListPreference pref) {
@@ -274,6 +295,8 @@ public class AppPreferenceManager {
     }
 
     private void initDialogPreference(OptionCategory category, DialogPreference pref) {
+        // Opens a sub menu: the chevron on the right
+        pref.setWidgetLayoutResource(R.layout.preference_widget_chevron);
         pref.setPersistent(false);
         pref.setTitle(category.title);
         pref.setDialogTitle(category.title);

@@ -54,5 +54,10 @@ public interface PlayerEngine extends PlayerConstants {
     void setRotationAngle(int angle);
     void setVideoFlipEnabled(boolean enabled);
     void setVideoGravity(int gravity);
+    /**
+     * A menu is shown on the side: the video goes to a box with margins and rounded corners next to it
+     */
+    void enterVideoDialogMode(boolean dialogOnLeft);
+    void exitVideoDialogMode();
     Throwable getUnthrownError();
 }

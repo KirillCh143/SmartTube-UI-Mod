@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player menus: the widget of an item that opens a sub menu -->
+<ImageView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="22dp"
+    android:layout_height="22dp"
+    android:duplicateParentState="true"
+    android:importantForAccessibility="no"
+    android:src="@drawable/dialog_chevron"/>

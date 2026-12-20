@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player menus: "opens a sub menu" mark on the right of a card -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/dialog_chevron_dark"/>
+    <item android:drawable="@drawable/dialog_chevron_light"/>
+</selector>

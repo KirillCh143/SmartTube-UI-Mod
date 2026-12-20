@@ -87,4 +87,10 @@
     <color name="lb_search_bar_hint_speech_mode">#777777</color>
     <integer name="lb_search_bar_speech_mode_background_alpha">255</integer>
     <integer name="lb_search_bar_text_mode_background_alpha">255</integer>
+    <!-- Player menus (AppDialog) -->
+    <color name="dialog_panel_bg">#F2121212</color>
+    <!-- The same colour as the panel over it -->
+    <color name="dialog_backdrop">#121212</color>
+    <color name="dialog_item_bg">#1FFFFFFF</color>
+    <color name="dialog_item_focused_bg">#FFFFFF</color>
 </resources>

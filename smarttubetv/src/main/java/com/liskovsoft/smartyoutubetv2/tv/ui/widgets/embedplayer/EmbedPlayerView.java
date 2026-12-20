@@ -493,6 +493,16 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public void enterVideoDialogMode(boolean dialogOnLeft) {
+
+    }
+
+    @Override
+    public void exitVideoDialogMode() {
+
+    }
+
+    @Override
     public Throwable getUnthrownError() {
         return mExoPlayerController.getUnthrownError();
     }

@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+
+import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -27,6 +29,8 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     private long mTimeoutMs;
     private boolean mIsTransparent;
     private boolean mIsOverlay;
+    // The dialog is opened over the player: the video is placed next to it
+    private boolean mIsOverPlayer;
     private List<OptionCategory> mCategories;
     private boolean mIsExpandable = true;
     private int mId;
@@ -74,7 +78,15 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     public void onFinish() {
         super.onFinish();
         Utils.runMyCallbacks(mOnFinish);
+        restoreVideo();
         clear();
+    }
+
+    private void restoreVideo() {
+        if (mIsOverPlayer) {
+            mIsOverPlayer = false;
+            PlaybackPresenter.instance(getContext()).restoreVideoAfterDialog();
+        }
     }
 
     private void clear() {
@@ -111,6 +123,11 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     public void onViewInitialized() {
         getView().show(mBackupCategories, mBackupTitle, mBackupIsExpandable, mBackupIsTransparent, mBackupIsOverlay, mBackupId);
         Utils.runMyCallbacks(mOnStart);
+
+        // Every menu over the player (not the notifications) puts the video next to it
+        if (mIsOverPlayer && !mBackupIsOverlay && !mBackupIsTransparent) {
+            PlaybackPresenter.instance(getContext()).fitVideoIntoDialog(isComments());
+        }
     }
 
     /**
@@ -119,6 +136,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     @Override
     public void onViewDestroyed() {
         super.onViewDestroyed();
+        restoreVideo();
         clear();
     }
 
@@ -144,6 +162,10 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
 
         mTitle = dialogTitle;
         mOnFinish.add(onFinish);
+
+        if (!isDialogShown()) {
+            mIsOverPlayer = getViewManager().getTopView() == PlaybackView.class;
+        }
         
         backupData(); // overlapped dialog fix
         resetData(); // prepare to new call

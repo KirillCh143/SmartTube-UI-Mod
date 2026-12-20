@@ -39,42 +39,6 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 public abstract class BasePlayerController implements PlayerEventListener {
     private PlaybackPresenter mMainController;
     private Context mContext;
-    private final Runnable mFitVideoStart = () -> {
-        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
-        if (getPlayer() == null || settingsPresenter.isOverlay() || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
-            return;
-        }
-        FormatItem videoFormat = getPlayer().getVideoFormat();
-        Format format = videoFormat != null && videoFormat.getTrack() != null ? videoFormat.getTrack().format : null;
-        if (format == null) {
-            return;
-        }
-        getPlayer().showControls(false);
-        // Dialog takes up 37% of the screen space
-        float dialogWidth = Helpers.isCutoutMode(getContext()) ? 33 : 37 * getMainUIData().getUIScale();
-        float initialZoom = 100;
-        float totalZoom = initialZoom - dialogWidth;
-        float ratio = format.width / (float) format.height;
-        float targetRatio = 16/9f;
-        float multiplier = targetRatio / ratio;
-        if (multiplier > 1) { // skip cinema ratio
-            totalZoom *= multiplier;
-        }
-        if (totalZoom > 130) {
-            return; // shorts overzoom fix
-        }
-        getPlayer().setZoomPercents(Math.round(totalZoom));
-        getPlayer().setVideoGravity(settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft() ?
-                Gravity.END | Gravity.CENTER_VERTICAL : Gravity.START | Gravity.CENTER_VERTICAL);
-    };
-    private final Runnable mFitVideoFinish = () -> {
-        if (getPlayer() == null || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
-            return;
-        }
-        getPlayer().setZoomPercents(getPlayerData().getZoomPercents());
-        getPlayer().setVideoGravity(Gravity.CENTER);
-    };
-
     public void setMainController(PlaybackPresenter mainController) {
         mMainController = mainController;
     }
@@ -375,15 +339,10 @@ public abstract class BasePlayerController implements PlayerEventListener {
         return null;
     }
 
+    /**
+     * NOTE: every menu over the player puts the video next to it now (AppDialogPresenter, PlaybackPresenter.fitVideoIntoDialog)
+     */
     protected void fitVideoIntoDialog() {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
-
-        settingsPresenter.setOnStart(mFitVideoStart);
-
-        settingsPresenter.setOnFinish(mFitVideoFinish);
+        // NOP
     }
 }

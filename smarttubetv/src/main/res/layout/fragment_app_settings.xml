@@ -2,6 +2,10 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
+    <!-- A menu over the player: the menu colour around the video box (rounded corners) -->
+    <com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.DialogBackdropView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
     <fragment
         android:id="@+id/app_settings_fragment"
         android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogFragment"

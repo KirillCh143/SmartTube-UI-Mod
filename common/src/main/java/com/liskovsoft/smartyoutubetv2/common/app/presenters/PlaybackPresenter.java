@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils.ChainProcessor;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils.Processor;
@@ -143,6 +144,26 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
 
     public boolean isInPipMode() {
         return getView() != null && getView().isInPIPMode();
+    }
+
+    /**
+     * A menu is opened over the player: the video goes to a box next to it
+     */
+    public void fitVideoIntoDialog(boolean isComments) {
+        PlayerTweaksData tweaksData = PlayerTweaksData.instance(getContext());
+
+        if (getView() == null || tweaksData.isDontResizeVideoToFitDialogEnabled()) {
+            return;
+        }
+
+        getView().showControls(false);
+        getView().enterVideoDialogMode(isComments && tweaksData.isCommentsPlacedLeft());
+    }
+
+    public void restoreVideoAfterDialog() {
+        if (getView() != null) {
+            getView().exitVideoDialogMode();
+        }
     }
 
     public boolean isOverlayShown() {
