@@ -31,6 +31,11 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     private boolean mIsOverlay;
     // The dialog is opened over the player: the video is placed next to it
     private boolean mIsOverPlayer;
+    // Optional header of a menu over a page: the video thumbnail, the title and a subtitle (e.g. the author)
+    private String mHeaderImageUrl;
+    private CharSequence mHeaderSubtitle;
+    private String mBackupHeaderImageUrl;
+    private CharSequence mBackupHeaderSubtitle;
     private List<OptionCategory> mCategories;
     private boolean mIsExpandable = true;
     private int mId;
@@ -82,6 +87,29 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         clear();
     }
 
+    /**
+     * Header of the next dialog (shown when the dialog is over a page): a 16:9 picture above the title, a subtitle below it
+     */
+    public void setHeader(String imageUrl, CharSequence subtitle) {
+        mHeaderImageUrl = imageUrl;
+        mHeaderSubtitle = subtitle;
+    }
+
+    public String getHeaderImageUrl() {
+        return mBackupHeaderImageUrl;
+    }
+
+    public CharSequence getHeaderSubtitle() {
+        return mBackupHeaderSubtitle;
+    }
+
+    /**
+     * The dialog is opened over the player (the video is placed next to it)
+     */
+    public boolean isOverPlayer() {
+        return mIsOverPlayer;
+    }
+
     private void restoreVideo() {
         if (mIsOverPlayer) {
             mIsOverPlayer = false;
@@ -108,6 +136,8 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         mBackupIsExpandable = mIsExpandable;
         mBackupIsTransparent = mIsTransparent;
         mBackupIsOverlay = mIsOverlay;
+        mBackupHeaderImageUrl = mHeaderImageUrl;
+        mBackupHeaderSubtitle = mHeaderSubtitle;
     }
 
     private void resetData() {
@@ -115,6 +145,8 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         mIsExpandable = true;
         mIsTransparent = false;
         mIsOverlay = false;
+        mHeaderImageUrl = null;
+        mHeaderSubtitle = null;
         mId = 0;
         mTitle = null;
     }

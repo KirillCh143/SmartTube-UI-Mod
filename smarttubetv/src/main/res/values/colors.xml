@@ -91,6 +91,9 @@
     <color name="dialog_panel_bg">#F2121212</color>
     <!-- The same colour as the panel over it -->
     <color name="dialog_backdrop">#121212</color>
+    <!-- A text over a page: the card and the dimmed page behind it -->
+    <color name="dialog_floating_bg">#181818</color>
+    <color name="dialog_floating_scrim">#A6000000</color>
     <color name="dialog_item_bg">#1FFFFFFF</color>
     <color name="dialog_item_focused_bg">#FFFFFF</color>
 </resources>

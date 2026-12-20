@@ -9,7 +9,7 @@ import android.widget.LinearLayout;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
- * The channel info row. The focus that comes into the row (page start, Up from the videos) goes to Subscribe.
+ * The channel info row. The focus that comes into the row (page start, Up from the videos) goes to About (Subscribe when there's no About).
  */
 public class ChannelInfoView extends LinearLayout {
     public ChannelInfoView(Context context) {
@@ -26,6 +26,12 @@ public class ChannelInfoView extends LinearLayout {
 
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
+        View about = findViewById(R.id.channel_about);
+
+        if (about != null && about.getVisibility() == View.VISIBLE && about.requestFocus()) {
+            return true;
+        }
+
         View subscribe = findViewById(R.id.channel_subscribe);
 
         if (subscribe != null && subscribe.getVisibility() == View.VISIBLE && subscribe.requestFocus()) {

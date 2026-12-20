@@ -3,6 +3,14 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.dialogs;
 import android.app.Fragment;
 import android.app.FragmentTransaction;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Outline;
+import android.view.ViewOutlineProvider;
+import android.widget.ImageView;
+import android.widget.TextView;
+import com.bumptech.glide.Glide;
+import android.os.Build.VERSION;
+import androidx.core.content.ContextCompat;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -44,6 +52,8 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
     private boolean mIsTransparent;
     private boolean mIsOverlay;
     private boolean mIsPaused;
+    // A text (e.g. the channel description) over a page: a floating card over the dimmed page (YouTube TV look)
+    private boolean mIsFloating;
     private int mId;
 
     private static final String PREFERENCE_FRAGMENT_TAG =
@@ -119,6 +129,9 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         fragment.setCategories(categories);
         fragment.setTitle(title);
         fragment.enableTransparent(mIsTransparent);
+        if (mIsFloating) {
+            fragment.setHeader(mPresenter.getHeaderImageUrl(), mPresenter.getHeaderSubtitle());
+        }
         return fragment;
     }
 
@@ -133,6 +146,12 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         mIsTransparent = stackIsEmpty ? isTransparent : mIsTransparent;
         mIsOverlay = isOverlay;
         mId = id;
+
+        if (stackIsEmpty) {
+            // Every menu over a page (not over the player, not a notification)
+            mIsFloating = !mPresenter.isOverPlayer() && !isOverlay && !isTransparent;
+            applyFloating(mIsFloating);
+        }
 
         if (isExpandable && categories != null && categories.size() == 1) {
             OptionCategory category = categories.get(0);
@@ -157,6 +176,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
             StringListPreference listPreference = (StringListPreference) pref;
             StringListPreferenceDialogFragment f = StringListPreferenceDialogFragment.newInstanceStringList(listPreference.getKey());
             f.enableTransparent(mIsTransparent);
+            f.enableFloating(mIsFloating);
             f.setTargetFragment(caller, 0);
             f.setPreference(pref);
             startPreferenceFragment(f);
@@ -214,6 +234,55 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
 
         //return super.onPreferenceDisplayDialog(caller, pref);
         return true;
+    }
+
+    private static boolean isLongText(List<OptionCategory> categories) {
+        return categories != null && categories.size() == 1 && categories.get(0).type == OptionCategory.TYPE_LONG_TEXT;
+    }
+
+    /**
+     * Floating: the menu is a card with margins and rounded corners, the rest of the screen is dimmed
+     */
+    private void applyFloating(boolean floating) {
+        View root = getView();
+        View container = root != null ? root.findViewById(R.id.settings_preference_fragment_container) : null;
+
+        if (container == null || !(container.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+
+        int margin = floating ? getResources().getDimensionPixelSize(R.dimen.dialog_floating_margin) : 0;
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) container.getLayoutParams();
+        params.width = getResources().getDimensionPixelSize(floating ? R.dimen.dialog_floating_width : androidx.leanback.preference.R.dimen.lb_settings_pane_width);
+        params.topMargin = margin;
+        params.bottomMargin = margin;
+        params.rightMargin = margin;
+        container.setLayoutParams(params);
+
+        container.setBackgroundResource(floating ? R.drawable.dialog_floating_bg : 0);
+
+        // The pages of the menu are added to the container: in the floating mode the card behind has the colour
+        if (container instanceof ViewGroup) {
+            ((ViewGroup) container).setOnHierarchyChangeListener(!floating ? null : new ViewGroup.OnHierarchyChangeListener() {
+                @Override
+                public void onChildViewAdded(View parent, View child) {
+                    View mainFrame = child.findViewById(androidx.leanback.preference.R.id.main_frame);
+                    if (mainFrame != null) {
+                        mainFrame.setBackgroundColor(Color.TRANSPARENT);
+                    }
+                }
+
+                @Override
+                public void onChildViewRemoved(View parent, View child) {
+                    // NOP
+                }
+            });
+        }
+        if (VERSION.SDK_INT >= 21) {
+            container.setClipToOutline(floating);
+        }
+
+        root.setBackgroundColor(floating ? ContextCompat.getColor(root.getContext(), R.color.dialog_floating_scrim) : Color.TRANSPARENT);
     }
 
     /**
@@ -301,6 +370,8 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         private AppPreferenceManager mManager;
         private CharSequence mTitle;
         private boolean mIsTransparent;
+        private String mHeaderImageUrl;
+        private CharSequence mHeaderSubtitle;
 
         @Override
         public void onCreatePreferences(Bundle bundle, String s) {
@@ -325,7 +396,69 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
                 ViewUtil.enableTransparentDialog(getActivity(), view);
             }
 
+            addHeader(inflater, view);
+
             return view;
+        }
+
+        /**
+         * The thumbnail, the title and the subtitle instead of the plain title
+         */
+        private void addHeader(LayoutInflater inflater, View view) {
+            if (view == null || (mHeaderImageUrl == null && mHeaderSubtitle == null)) {
+                return;
+            }
+
+            ViewGroup titleContainer = view.findViewById(androidx.leanback.preference.R.id.decor_title_container);
+
+            if (titleContainer == null) {
+                return;
+            }
+
+            View titleView = titleContainer.findViewById(androidx.leanback.preference.R.id.decor_title);
+            if (titleView != null) {
+                titleView.setVisibility(View.GONE);
+            }
+
+            View header = inflater.inflate(R.layout.dialog_menu_header, titleContainer, false);
+            titleContainer.addView(header);
+
+            ((TextView) header.findViewById(R.id.dialog_header_title)).setText(mTitle);
+
+            TextView subtitle = header.findViewById(R.id.dialog_header_subtitle);
+            subtitle.setText(mHeaderSubtitle);
+            subtitle.setVisibility(mHeaderSubtitle != null ? View.VISIBLE : View.GONE);
+
+            ImageView image = header.findViewById(R.id.dialog_header_image);
+
+            if (mHeaderImageUrl == null) {
+                image.setVisibility(View.GONE);
+                return;
+            }
+
+            // 16:9, rounded corners
+            image.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                int height = (right - left) * 9 / 16;
+                if (height > 0 && v.getLayoutParams().height != height) {
+                    v.getLayoutParams().height = height;
+                    v.post(v::requestLayout);
+                }
+            });
+            if (VERSION.SDK_INT >= 21) {
+                float radius = getResources().getDimension(R.dimen.dialog_header_image_radius);
+                image.setOutlineProvider(new ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View v, Outline outline) {
+                        outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+                    }
+                });
+                image.setClipToOutline(true);
+            }
+
+            Glide.with(image.getContext())
+                    .load(mHeaderImageUrl)
+                    .apply(ViewUtil.glideCachedOptions())
+                    .into(image);
         }
 
         private void initPrefs() {
@@ -369,6 +502,11 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
 
         public void enableTransparent(boolean enable) {
             mIsTransparent = enable;
+        }
+
+        public void setHeader(String imageUrl, CharSequence subtitle) {
+            mHeaderImageUrl = imageUrl;
+            mHeaderSubtitle = subtitle;
         }
     }
 }

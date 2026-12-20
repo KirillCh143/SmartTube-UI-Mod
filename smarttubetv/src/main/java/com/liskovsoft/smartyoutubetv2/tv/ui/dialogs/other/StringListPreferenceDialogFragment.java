@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +16,7 @@ import java.util.Set;
 
 public class StringListPreferenceDialogFragment extends LeanbackListPreferenceDialogFragment {
     private boolean mIsTransparent;
+    private boolean mIsFloating;
 
     public static StringListPreferenceDialogFragment newInstanceStringList(String key) {
         final Bundle args = new Bundle(1);
@@ -41,11 +43,21 @@ public class StringListPreferenceDialogFragment extends LeanbackListPreferenceDi
             ViewUtil.enableTransparentDialog(getActivity(), view);
         }
 
+        // The card behind has its own colour
+        View mainFrame = mIsFloating && view != null ? view.findViewById(androidx.leanback.preference.R.id.main_frame) : null;
+        if (mainFrame != null) {
+            mainFrame.setBackgroundColor(Color.TRANSPARENT);
+        }
+
         return view;
     }
 
     public void enableTransparent(boolean enable) {
         mIsTransparent = enable;
+    }
+
+    public void enableFloating(boolean enable) {
+        mIsFloating = enable;
     }
 
     public class AdapterMultiStrings extends AdapterMulti {

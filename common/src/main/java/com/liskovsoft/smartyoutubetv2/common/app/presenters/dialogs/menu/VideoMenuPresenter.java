@@ -193,6 +193,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
             // No need to add author because: 1) This could be a channel card. 2) This info isn't so important.
+            setVideoHeader();
             mDialogPresenter.showDialog(title);
         }
     }
@@ -213,7 +214,22 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
+            setVideoHeader();
             mDialogPresenter.showDialog(title);
+        }
+    }
+
+    /**
+     * YouTube TV look of the menu over a page: the video thumbnail and the author above the items
+     */
+    private void setVideoHeader() {
+        if (mVideo != null && mVideo.videoId != null) {
+            String author = mVideo.getAuthor();
+            // Only the author: the card info may come as "author   views   date" without bullets
+            if (author != null) {
+                author = author.split("\\s{2,}|[\u00A0\u2002\u2003\u2009\u2007]")[0].trim();
+            }
+            mDialogPresenter.setHeader(mVideo.getCardImageUrl(), author != null && !author.isEmpty() ? author : null);
         }
     }
 

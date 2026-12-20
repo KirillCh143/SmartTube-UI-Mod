@@ -246,4 +246,13 @@
     <dimen name="lb_settings_pane_width">320dp</dimen>
     <dimen name="dialog_video_margin_vertical">24dp</dimen>
     <dimen name="dialog_video_radius">14dp</dimen>
+    <!-- A text over a page (channel description): a floating card like on YouTube TV (684x1002 px at 36 px from the edges) -->
+    <dimen name="dialog_floating_width">342dp</dimen>
+    <dimen name="dialog_floating_margin">18dp</dimen>
+    <dimen name="dialog_floating_radius">16dp</dimen>
+    <dimen name="dialog_floating_padding">18dp</dimen>
+    <dimen name="dialog_header_image_radius">10dp</dimen>
+    <!-- Long texts: the scroll bar is 8dp from the menu edge, the text ends 12dp before it -->
+    <dimen name="dialog_scroll_margin_end">8dp</dimen>
+    <dimen name="dialog_scroll_text_gap">20dp</dimen>
 </resources>

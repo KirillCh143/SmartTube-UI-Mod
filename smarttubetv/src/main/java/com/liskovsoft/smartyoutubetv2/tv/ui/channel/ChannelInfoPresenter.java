@@ -91,7 +91,14 @@ public class ChannelInfoPresenter extends RowPresenter {
 
                 // About: when there is something to show
                 boolean hasAbout = header != null && (header.getFullDescription() != null || header.getMoreInfo() != null);
-                view.findViewById(R.id.channel_about).setVisibility(hasAbout ? View.VISIBLE : View.GONE);
+                View about = view.findViewById(R.id.channel_about);
+                boolean wasHidden = about.getVisibility() != View.VISIBLE;
+                about.setVisibility(hasAbout ? View.VISIBLE : View.GONE);
+
+                // The page starts with the focus on About: it appears with the loaded header, Subscribe had the focus till then
+                if (hasAbout && wasHidden && subscribe.isFocused()) {
+                    about.requestFocus();
+                }
 
                 String avatarUrl = header != null ? header.getAvatarUrl() : null;
                 if (!Helpers.equals(avatarUrl, mAvatarUrl)) {

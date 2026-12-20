@@ -318,7 +318,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             return;
         }
 
-        String title = getChannelTitle() != null ? getChannelTitle() : getContext().getString(R.string.channel_about);
+        // Like the YouTube TV channel page: the panel is titled "Description"
+        String title = getContext().getString(R.string.player_description_short);
 
         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
         dialogPresenter.appendLongTextCategory(title, UiOptionItem.from(text.toString()));
